@@ -1,0 +1,29 @@
+{
+  "updated_at": "2026-12-07",
+  "source_note": "Snapshot daftar penyelenggara LPBBTI berizin OJK untuk demo teknis BuktiTagih AI v2, dilengkapi entitas sintetis khusus pengujian agar tidak mencemarkan entitas nyata.",
+  "legal_ojk": [
+    {"name": "AdaKami", "company": "PT Pembiayaan Digital Indonesia", "is_synthetic_demo": false},
+    {"name": "Asetku", "company": "PT Pintar Inovasi Digital", "is_synthetic_demo": false},
+    {"name": "Danamas", "company": "PT Pasar Dana Pinjaman", "is_synthetic_demo": false},
+    {"name": "Dompet Kilat", "company": "PT Indo Fin Tek", "is_synthetic_demo": false},
+    {"name": "Easycash", "company": "PT Indonesia Fintopia Technology", "is_synthetic_demo": false},
+    {"name": "Findaya", "company": "PT Mapan Global Reksa", "is_synthetic_demo": false},
+    {"name": "Indodana", "company": "PT Artha Dana Teknologi", "is_synthetic_demo": false},
+    {"name": "Investree", "company": "PT Investree Radhika Jaya", "is_synthetic_demo": false},
+    {"name": "JULO", "company": "PT Julo Teknologi Finansial", "is_synthetic_demo": false},
+    {"name": "KoinWorks", "company": "PT Lunaria Annua Teknologi", "is_synthetic_demo": false},
+    {"name": "Kredit Pintar", "company": "PT Kredit Pintar Indonesia", "is_synthetic_demo": false},
+    {"name": "Kredivo", "company": "PT FinAccel Digital Indonesia", "is_synthetic_demo": false},
+    {"name": "Maucash", "company": "PT Astra Welab Digital Arta", "is_synthetic_demo": false},
+    {"name": "Modalku", "company": "PT Mitrausaha Indonesia Grup", "is_synthetic_demo": false},
+    {"name": "Rupiah Cepat", "company": "PT Kredit Utama Fintech Indonesia", "is_synthetic_demo": false},
+    {"name": "Spinjam", "company": "PT Lentera Dana Nusantara", "is_synthetic_demo": false},
+    {"name": "UangMe", "company": "PT Uangme Fintek Indonesia", "is_synthetic_demo": false},
+    {"name": "PinjamAman Resmi", "company": "PT PinjamAman Simulasi Indonesia (Data Sintetis)", "is_synthetic_demo": true}
+  ],
+  "illegal_satgas_pasti": [
+    {"name": "PinjamKilat Abadi", "note": "Entitas fiktif/sintetis untuk simulasi Satgas PASTI", "is_synthetic_demo": true},
+    {"name": "DanaCepat Express", "note": "Entitas fiktif/sintetis untuk simulasi Satgas PASTI", "is_synthetic_demo": true},
+    {"name": "KreditKilat 24Jam", "note": "Entitas fiktif/sintetis untuk simulasi Satgas PASTI", "is_synthetic_demo": true}
+  ]
+}

@@ -1,0 +1,178 @@
+[
+  {
+    "chunk_id": "uu-ite-pasal-29",
+    "law": "UU No. 11/2008 jo. UU No. 19/2016 jo. UU No. 1/2024 (UU ITE)",
+    "article": "Pasal 29",
+    "note": "Larangan mengirim informasi elektronik atau pesan yang berisi ancaman kekerasan atau menakut-nakuti yang ditujukan secara pribadi.",
+    "citation_snippet": "Setiap orang dengan sengaja dan tanpa hak mengirimkan Informasi Elektronik dan/atau Dokumen Elektronik secara langsung kepada korban yang berisi ancaman kekerasan atau menakut-nakuti yang ditujukan secara pribadi.",
+    "sanction_or_remedy": "Pelaporan pidana ke Patroli Siber Polri / Bareskrim dengan bukti hash tangkapan layar dan nomor pengirim.",
+    "applicable_categories": ["THREAT"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["ancaman", "bersyarat", "kekerasan", "menakut-nakuti", "ancam", "bayar atau", "sebar"]
+  },
+  {
+    "chunk_id": "uu-ite-pasal-27b",
+    "law": "UU No. 1/2024 (Perubahan Kedua UU ITE)",
+    "article": "Pasal 27B ayat (1)-(2)",
+    "note": "Larangan mendistribusikan informasi elektronik dengan maksud menguntungkan diri secara melawan hukum melalui ancaman pengungkapan rahasia atau pencemaran agar korban membayar.",
+    "citation_snippet": "Setiap Orang dengan sengaja dan tanpa hak mendistribusikan Informasi Elektronik dengan ancaman membuka rahasia untuk memaksa korban menyerahkan sejumlah uang.",
+    "sanction_or_remedy": "Laporan tindak pidana siber (pemerasan/pengancaman digital) ke Patroli Siber Polri serta pemblokiran nomor oleh Komdigi.",
+    "applicable_categories": ["THREAT", "DATA_EXPOSURE"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["pemerasan", "mengungkap rahasia", "sebar ktp", "kalau tidak bayar", "ancam sebar", "paksa bayar"]
+  },
+  {
+    "chunk_id": "pojk-22-2023-pasal-62-2ab",
+    "law": "POJK No. 22 Tahun 2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+    "article": "Pasal 62 ayat (2) huruf a-b",
+    "note": "Pelaku Usaha Jasa Keuangan (PUJK) dilarang melakukan penagihan dengan ancaman, kekerasan fisik/verbal, mempermalukan konsumen, atau merendahkan martabat.",
+    "citation_snippet": "PUJK wajib memastikan penagihan dilakukan tanpa penggunaan cara ancaman, kekerasan, dan/atau tindakan yang bersifat mempermalukan konsumen.",
+    "sanction_or_remedy": "Sanksi administratif OJK (peringatan tertulis, denda, hingga pencabutan izin usaha) melalui laporan resmi APPK OJK.",
+    "applicable_categories": ["HARASSMENT", "THREAT"],
+    "applies_to_legality": ["LEGAL_OJK"],
+    "keywords": ["intimidasi", "kasar", "mempermalukan", "menghina", "penagih", "ojk", "berizin"]
+  },
+  {
+    "chunk_id": "pojk-22-2023-pasal-62-2c",
+    "law": "POJK No. 22 Tahun 2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+    "article": "Pasal 62 ayat (2) huruf c",
+    "note": "Penagihan oleh fintech legal hanya dapat ditujukan langsung kepada konsumen, dilarang menekan keluarga, atasan, rekan kerja, atau daftar kontak pihak lain.",
+    "citation_snippet": "Penagihan dilarang dilakukan menggunakan tekanan secara fisik maupun verbal serta dilarang menagih kepada pihak selain konsumen.",
+    "sanction_or_remedy": "Pengaduan pelanggaran perilaku penagihan langsung ke Portal APPK OJK (157) dan Majelis Etik AFPI.",
+    "applicable_categories": ["DATA_EXPOSURE", "HARASSMENT"],
+    "applies_to_legality": ["LEGAL_OJK"],
+    "keywords": ["pihak ketiga", "keluarga", "atasan", "kantor", "kontak darurat", "rekan kerja", "bukan peminjam"]
+  },
+  {
+    "chunk_id": "pojk-22-2023-pasal-62-2d",
+    "law": "POJK No. 22 Tahun 2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+    "article": "Pasal 62 ayat (2) huruf d",
+    "note": "Larangan melakukan penagihan secara terus-menerus yang bersifat mengganggu, termasuk menghubungi konsumen melebihi batas wajar lebih dari 3 kali dalam satu hari.",
+    "citation_snippet": "PUJK dilarang melakukan penagihan dengan cara terus-menerus yang bersifat mengganggu ketenangan konsumen.",
+    "sanction_or_remedy": "Sertakan kronologi stempel waktu multi-bukti ke APPK OJK 157 untuk pembuktian pelanggaran frekuensi kontak.",
+    "applicable_categories": ["SPAM", "HARASSMENT"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["flooding", "spam", "berulang", "frekuensi", "terus-menerus", "berkali-kali", "dalam 1 hari"]
+  },
+  {
+    "chunk_id": "pojk-22-2023-pasal-62-2e",
+    "law": "POJK No. 22 Tahun 2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+    "article": "Pasal 62 ayat (2) huruf e",
+    "note": "Penagihan di alamat atau komunikasi ke konsumen hanya boleh dilakukan pada hari Senin-Sabtu di luar hari libur nasional pukul 08.00-20.00 waktu setempat.",
+    "citation_snippet": "Penagihan dilakukan pada pukul 08.00 sampai dengan pukul 20.00 wilayah waktu alamat konsumen kecuali atas persetujuan terlebih dahulu.",
+    "sanction_or_remedy": "Dokumentasikan tangkapan layar penagihan malam hari/subuh (>20.00 WIB/WITA/WIT) untuk laporan ke APPK OJK & AFPI.",
+    "applicable_categories": ["HARASSMENT", "SPAM"],
+    "applies_to_legality": ["LEGAL_OJK"],
+    "keywords": ["malam hari", "jam wajar", "20.00", "dini hari", "waktu setempat", "hari libur"]
+  },
+  {
+    "chunk_id": "pojk-22-2023-pasal-61",
+    "law": "POJK No. 22 Tahun 2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+    "article": "Pasal 61",
+    "note": "Fintech berizin OJK bertanggung jawab penuh atas pelanggaran yang dilakukan agen penagih pihak ketiga / desk collection alih daya yang ditunjuknya.",
+    "citation_snippet": "PUJK wajib bertanggung jawab atas seluruh tindakan pihak lain yang bekerja untuk dan atas nama PUJK dalam proses penagihan.",
+    "sanction_or_remedy": "Platform legal tidak boleh melempar tanggung jawab ke agen alih daya; sampaikan nama aplikasi utama saat melapor ke APPK OJK.",
+    "applicable_categories": ["HARASSMENT", "THREAT", "DATA_EXPOSURE", "SPAM"],
+    "applies_to_legality": ["LEGAL_OJK"],
+    "keywords": ["alih daya", "pihak ketiga", "desk collection", "tanggung jawab perusahaan", "legal ojk"]
+  },
+  {
+    "chunk_id": "pojk-10-2022-pasal-105",
+    "law": "POJK No. 10/POJK.05/2022 tentang Layanan Pendanaan Bersama Berbasis Teknologi Informasi (LPBBTI)",
+    "article": "Pasal 105 jo. Ketentuan Akses Data Pribadi",
+    "note": "Penyelenggara LPBBTI hanya diperbolehkan mengakses kamera, mikrofon, dan lokasi (CAMILAN) serta dilarang menyedot daftar kontak atau galeri perangkat pengguna.",
+    "citation_snippet": "Penyelenggara wajib menerapkan prinsip kerahasiaan data dan hanya mengakses fitur perangkat yang diizinkan regulasi OJK.",
+    "sanction_or_remedy": "Laporkan aplikasi berizin yang meminta akses daftar kontak/galeri ke APPK OJK untuk audit kepatuhan.",
+    "applicable_categories": ["DATA_EXPOSURE"],
+    "applies_to_legality": ["LEGAL_OJK"],
+    "keywords": ["akses kontak", "galeri", "aplikasi", "izin akses", "privasi", "lpbbti"]
+  },
+  {
+    "chunk_id": "uu-ite-pasal-27a",
+    "law": "UU No. 1/2024 (Perubahan Kedua UU ITE)",
+    "article": "Pasal 27A",
+    "note": "Larangan menyerang kehormatan atau nama baik orang lain dengan menuduhkan suatu hal melalui sistem elektronik agar diketahui umum (seperti pesan massal ke atasan atau grup).",
+    "citation_snippet": "Setiap Orang dengan sengaja menyerang kehormatan atau nama baik orang lain dengan cara menuduhkan suatu hal supaya hal tersebut diketahui umum dalam bentuk Informasi Elektronik.",
+    "sanction_or_remedy": "Kumpulkan bukti tangkapan layar dari saksi penerima (atasan/keluarga) sebagai barang bukti pelaporan pencemaran nama baik.",
+    "applicable_categories": ["HARASSMENT", "DATA_EXPOSURE"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["kehormatan", "nama baik", "penghinaan", "malu", "grup", "broadcast", "fitnah"]
+  },
+  {
+    "chunk_id": "uu-pdp-pasal-65-2",
+    "law": "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
+    "article": "Pasal 65 ayat (2) jo. Pasal 67 ayat (2)",
+    "note": "Larangan mengungkapkan data pribadi yang bukan miliknya secara melawan hukum, termasuk foto KTP, nomor HP pribadi, alamat, maupun status utang kepada pihak lain.",
+    "citation_snippet": "Setiap Orang dilarang secara melawan hukum mengungkapkan Data Pribadi yang bukan miliknya; pelanggaran diancam pidana penjara maksimal 4 tahun dan/atau denda.",
+    "sanction_or_remedy": "Pastikan data sensitif Anda disensor sebelum dibagikan ke pihak lain dan laporkan penyebaran KTP/status utang ke Polri & Komdigi.",
+    "applicable_categories": ["DATA_EXPOSURE", "THREAT"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["data pribadi", "ktp", "foto", "kontak", "atasan", "keluarga", "penyebaran", "status utang", "privasi"]
+  },
+  {
+    "chunk_id": "uu-pdp-pasal-65-1",
+    "law": "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
+    "article": "Pasal 65 ayat (1) jo. Pasal 67 ayat (1)",
+    "note": "Larangan memperoleh atau mengumpulkan data pribadi yang bukan miliknya secara melawan hukum untuk tujuan mempermalukan atau memaksa pembayaran.",
+    "citation_snippet": "Setiap Orang dilarang secara melawan hukum memperoleh atau mengumpulkan Data Pribadi yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain.",
+    "sanction_or_remedy": "Segera cabut izin aplikasi pinjol ilegal di pengaturan ponsel, ganti kata sandi akun penting, dan arsipkan bukti pengumpulan kontak tanpa izin.",
+    "applicable_categories": ["DATA_EXPOSURE"],
+    "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["kumpul data", "ambil kontak", "sadapan kontak", "ilegal", "tanpa izin"]
+  },
+  {
+    "chunk_id": "uu-ite-pasal-32",
+    "law": "UU No. 11/2008 jo. UU No. 1/2024 (UU ITE)",
+    "article": "Pasal 32",
+    "note": "Tindakan tanpa hak mengubah, menambah, mengurangi, melakukan transmisi, merusak, menghilangkan, atau memindahkan dokumen elektronik milik orang lain.",
+    "citation_snippet": "Setiap Orang dengan sengaja dan tanpa hak memindahkan atau mentransfer Informasi Elektronik dan/atau Dokumen Elektronik kepada Sistem Elektronik Orang lain yang tidak berhak.",
+    "sanction_or_remedy": "Amankan bukti transfer/pengiriman foto KTP atau manipulasi foto oleh penagih untuk laporan siber.",
+    "applicable_categories": ["DATA_EXPOSURE"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["dokumen elektronik", "transfer", "edit foto", "rekayasa", "tanpa hak"]
+  },
+  {
+    "chunk_id": "kuhp-pasal-335",
+    "law": "KUHP",
+    "article": "Pasal 335 ayat (1)",
+    "note": "Pemaksaan terhadap seseorang supaya melakukan, tidak melakukan, atau membiarkan sesuatu dengan memakai kekerasan atau ancaman kekerasan/perbuatan melawan hukum.",
+    "citation_snippet": "Barang siapa secara melawan hukum memaksa orang lain supaya melakukan, tidak melakukan, atau membiarkan sesuatu dengan memakai kekerasan atau ancaman perbuatan lain.",
+    "sanction_or_remedy": "Cocok dilampirkan dalam laporan polisi untuk teror penagihan yang menimbulkan ketakutan dan intimidasi fisik.",
+    "applicable_categories": ["THREAT", "HARASSMENT"],
+    "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["pemaksaan", "ketakutan", "teror", "datang ke rumah", "ilegal"]
+  },
+  {
+    "chunk_id": "kuhp-pasal-368-369",
+    "law": "KUHP",
+    "article": "Pasal 368 jo. Pasal 369",
+    "note": "Pemerasan dan pengancaman dengan ancaman pencemaran atau membuka rahasia agar korban menyerahkan sejumlah uang secara melawan hukum.",
+    "citation_snippet": "Dengan maksud untuk menguntungkan diri sendiri secara melawan hukum, memaksa seseorang dengan ancaman pencemaran lisan/tertulis atau membuka rahasia untuk memberikan sesuatu barang/uang.",
+    "sanction_or_remedy": "Jangan transfer uang tebusan penghapusan data; laporkan ke SPKT/Reskrim Polri dengan kronologi lengkap dan rekening tujuan pelaku.",
+    "applicable_categories": ["THREAT", "DATA_EXPOSURE"],
+    "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["peras", "tebusan", "bunga mencekik", "ancaman pencemaran", "transfer paksa"]
+  },
+  {
+    "chunk_id": "afpi-etika-penagihan",
+    "law": "Kode Etik AFPI (Pedoman Perilaku Penyelenggara LPBBTI)",
+    "article": "Standar Etika & Jam Penagihan",
+    "note": "Penagih anggota AFPI wajib menjaga kerahasiaan data debitur, dilarang mengintimidasi, wajib memakai identitas resmi perusahaan, dan dilarang menagih melebihi kewajaran.",
+    "citation_snippet": "Penyelenggara wajib mematuhi batas frekuensi komunikasi penagihan, jam operasional, dan larangan keras menagih kepada pihak di luar konsumen.",
+    "sanction_or_remedy": "Kirim tembusan laporan ke layanan pengaduan AFPI (pengaduan@afpi.or.id) bersamaan dengan pelaporan APPK OJK 157.",
+    "applicable_categories": ["HARASSMENT", "THREAT", "SPAM", "DATA_EXPOSURE"],
+    "applies_to_legality": ["LEGAL_OJK"],
+    "keywords": ["afpi", "etika", "jam penagihan", "kontak", "penyelenggara resmi"]
+  },
+  {
+    "chunk_id": "uu-p2sk-pasal-237-247",
+    "law": "UU No. 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan (UU P2SK)",
+    "article": "Pasal 237 jo. Pasal 247",
+    "note": "Pinjaman daring tanpa izin resmi OJK termasuk kegiatan usaha sektor keuangan ilegal; Satgas PASTI berwenang memblokir aplikasi, situs, rekening, serta berkoordinasi untuk penegakan hukum pidana.",
+    "citation_snippet": "Setiap pihak dilarang melakukan penghimpunan dana, penyaluran pinjaman, atau kegiatan sektor keuangan tanpa izin otoritas berwenang.",
+    "sanction_or_remedy": "Laporkan nama aplikasi, tautan unduhan APK, serta nomor rekening penampung pelaku ke Satgas PASTI (satgaspasti@ojk.go.id) dan aduankonten.id.",
+    "applicable_categories": ["THREAT", "HARASSMENT", "DATA_EXPOSURE", "SPAM"],
+    "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["pinjol ilegal", "tanpa izin", "satgas pasti", "blokir rekening", "apk ilegal", "uu p2sk"]
+  }
+]
