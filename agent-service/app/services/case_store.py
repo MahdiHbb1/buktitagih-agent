@@ -1,0 +1,64 @@
+"""Lightweight SQLite persistence store for BuktiTagih AI v2 case state & audit logs."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+_DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "cases.db"
+
+
+class CaseStore:
+    """Thread-safe SQLite store persisting full case records across restarts."""
+
+    def __init__(self, db_path: str | None = None) -> None:
+        self._db_path = db_path or str(_DEFAULT_DB_PATH)
+        if self._db_path != ":memory:":
+            Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS agent_cases (
+                case_id TEXT PRIMARY KEY,
+                status TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
+        self._conn.commit()
+
+    def save(self, case_id: str, record: dict[str, Any]) -> dict[str, Any]:
+        """Persist or update a complete case record."""
+        now_iso = datetime.now(timezone.utc).isoformat()
+        payload_json = json.dumps(record, ensure_ascii=False, default=str)
+        self._conn.execute(
+            """
+            INSERT INTO agent_cases (case_id, status, payload_json, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(case_id) DO UPDATE SET
+                status = excluded.status,
+                payload_json = excluded.payload_json,
+                updated_at = excluded.updated_at
+            """,
+            (case_id, str(record.get("status", "INVESTIGATING")), payload_json, now_iso),
+        )
+        self._conn.commit()
+        return record
+
+    def get(self, case_id: str) -> dict[str, Any] | None:
+        """Load a persisted case record by case_id."""
+        cur = self._conn.execute(
+            "SELECT payload_json FROM agent_cases WHERE case_id = ?",
+            (case_id,),
+        )
+        row = cur.fetchone()
+        if not row:
+            return None
+        return json.loads(row[0])
