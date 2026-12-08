@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "buktitagih-agent-service"
+version = "2.1.0"
+description = "Autonomous Evidence Investigation Agent, Hybrid RAG & HITL Execution Service for BuktiTagih AI v2"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.104.0",
+  "uvicorn>=0.30.0",
+  "pydantic>=2.5.0",
+  "httpx>=0.28.0",
+  "python-dotenv>=1.0.0",
+  "scikit-learn>=1.4.0",
+  "numpy>=1.26.0",
+  "google-genai>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-cov>=5.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
