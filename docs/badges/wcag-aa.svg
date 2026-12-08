@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="20" role="img" aria-label="WCAG AA: Contrast Verified">
+  <title>WCAG AA: Contrast Verified</title>
+  <g shape-rendering="crispEdges">
+    <rect width="70" height="20" fill="#334155" />
+    <rect x="70" width="126" height="20" fill="#1d4ed8" />
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-rendering="geometricPrecision">
+    <text x="35.0" y="14" fill="#ffffff">WCAG AA</text>
+    <text x="133.0" y="14" fill="#ffffff" font-weight="700">Contrast Verified</text>
+  </g>
+</svg>

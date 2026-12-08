@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="20" role="img" aria-label="Hybrid RAG: 16 Laws">
+  <title>Hybrid RAG: 16 Laws</title>
+  <g shape-rendering="crispEdges">
+    <rect width="84" height="20" fill="#334155" />
+    <rect x="84" width="64" height="20" fill="#166534" />
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-rendering="geometricPrecision">
+    <text x="42.0" y="14" fill="#ffffff">Hybrid RAG</text>
+    <text x="116.0" y="14" fill="#ffffff" font-weight="700">16 Laws</text>
+  </g>
+</svg>

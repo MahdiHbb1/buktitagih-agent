@@ -1,5 +1,9 @@
 <div align="center">
-  <img src="public/logo-buktitagih.svg" alt="BuktiTagih AI Monogram B Logo" width="84" height="84" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo-buktitagih-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="public/logo-buktitagih.svg" />
+    <img src="public/logo-buktitagih.svg" alt="BuktiTagih AI Monogram B Logo" width="84" height="84" />
+  </picture>
   <h1>BuktiTagih AI</h1>
   <p>
     <strong>Agentic Digital-Forensics &amp; Human-in-the-Loop Legal Companion for Consumer Debt-Collection Protection.</strong>
@@ -9,21 +13,22 @@
   </p>
 
   <p>
-    <a href="#-quickstart-30-seconds"><img src="https://img.shields.io/badge/Next.js-15-0f172a?style=flat-square&logo=nextdotjs" alt="Next.js 15" /></a>
-    <a href="#-architecture"><img src="https://img.shields.io/badge/FastAPI-Agent%20Service-102a43?style=flat-square&logo=fastapi" alt="FastAPI Agent Service" /></a>
-    <a href="#-hybrid-rag--ai-engineering"><img src="https://img.shields.io/badge/Google%20Gemini-3.5--Flash--Lite%20%2F%203.6--Flash-b45309?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini" /></a>
-    <a href="#-hybrid-rag--ai-engineering"><img src="https://img.shields.io/badge/Hybrid%20RAG-TF--IDF%20%2B%20Metadata%20(16%20Laws)-166534?style=flat-square" alt="Hybrid RAG 16 Laws" /></a>
-    <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Pytest-28%2F28%20Passing-166534?style=flat-square&logo=pytest" alt="28/28 Pytest Passing" /></a>
-    <a href="DESIGN.md"><img src="https://img.shields.io/badge/WCAG%20AA-16.96%3A1%20Light%20%7C%2018.33%3A1%20Dark-1d4ed8?style=flat-square" alt="WCAG AA Contrast Verified" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
+    <a href="https://github.com/MahdiHbb1/buktitagih-agent/actions/workflows/ci.yml"><img src="https://github.com/MahdiHbb1/buktitagih-agent/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+    <a href="#quickstart-30-seconds"><img src="docs/badges/nextjs-15.svg" alt="Next.js 15" /></a>
+    <a href="#architecture"><img src="docs/badges/fastapi.svg" alt="FastAPI Agent Service" /></a>
+    <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/gemini.svg" alt="Google Gemini 3.5 Flash" /></a>
+    <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/hybrid-rag.svg" alt="Hybrid RAG 16 Laws" /></a>
+    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 28/28 Passing" /></a>
+    <a href="DESIGN.md"><img src="docs/badges/wcag-aa.svg" alt="WCAG AA Contrast Verified" /></a>
+    <a href="LICENSE"><img src="docs/badges/license-mit.svg" alt="License MIT" /></a>
   </p>
 
   <p>
-    <a href="#-quickstart-30-seconds"><strong>Quickstart</strong></a> ·
-    <a href="#-judge--reviewer-highlights"><strong>Judge Highlights</strong></a> ·
-    <a href="#-guided-3-step-walkthrough"><strong>Walkthrough</strong></a> ·
-    <a href="#-architecture"><strong>Architecture</strong></a> ·
-    <a href="#-api-reference"><strong>API Docs</strong></a>
+    <a href="#quickstart-30-seconds"><strong>Quickstart</strong></a> ·
+    <a href="#judge--reviewer-highlights"><strong>Judge Highlights</strong></a> ·
+    <a href="#guided-3-step-walkthrough"><strong>Walkthrough</strong></a> ·
+    <a href="#architecture"><strong>Architecture</strong></a> ·
+    <a href="#api-reference"><strong>API Docs</strong></a>
   </p>
 </div>
 
@@ -36,7 +41,7 @@
 
 ---
 
-## 🎯 Judge & Reviewer Highlights
+## Judge & Reviewer Highlights
 
 1. **Zero Login Wall + 2 One-Click 100%-Synthetic Simulations:** Open `http://127.0.0.1:3000` and test full autonomous investigation immediately — either an **Illegal Lender (`PinjamKilat Abadi` → Satgas PASTI + Polri + Komdigi)** with an intentional blurry screenshot (`demo-a-ev-3`), or a **Licensed OJK Fintech Flooding case (`PinjamAman Resmi` → APPK OJK + AFPI)** exceeding `3x/day` contacts.
 2. **6-Tool Autonomous Agent with Live SSE Streaming:** Instead of a single fragile prompt, [`orchestrator.py`](agent-service/app/agent/orchestrator.py) decomposes multi-evidence intake (`1–10` files) into 6 observable tool steps with live execution timings (`ms`).
@@ -45,7 +50,7 @@
 
 ---
 
-## 📊 Real-World Urgency & Verified Quality Benchmarks
+## Real-World Urgency & Verified Quality Benchmarks
 
 | Metric | Value | Source / Verification Method |
 |---|---|---|
@@ -58,7 +63,7 @@
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 <p align="center">
   <img src="docs/team/buktitagih-v2-concept-diagram.png" alt="BuktiTagih AI v2 Three-Layer Agentic Architecture" width="95%" />
@@ -88,7 +93,7 @@ flowchart LR
 
 ---
 
-## 🧭 Guided 3-Step Walkthrough
+## Guided 3-Step Walkthrough
 
 ### Step 1 — Instant Verdict, Plain-Language Mitigation & Next Steps
 Once the 6-tool pipeline completes, consumers receive an understandable risk assessment (`KRITIS` / `TINGGI` / `SEDANG` / `RENDAH`), immediate digital-safety actions, *Yang Sebaiknya Dihindari* warnings, ordered reporting portals (`Satgas PASTI OJK`, `APPK OJK 157`, `Patroli Siber Polri`, `Komdigi`, `AFPI`, `LBH`), and Hybrid RAG legal citations with relevance scores.
@@ -113,7 +118,7 @@ Reviewers switch cleanly between **Ringkasan Paket PDF**, **Email Pengaduan**, a
 
 ---
 
-## 🧠 Hybrid RAG & AI Engineering Highlights
+## Hybrid RAG & AI Engineering Highlights
 
 - **Resilient Gemini Model Cascade (`google-genai`):** Configured with fast failover (`HttpOptions(timeout=12_000, retry_options=HttpRetryOptions(attempts=1))`) across **`gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.8-flash`**, preventing single-model `503 UNAVAILABLE` or `429 RESOURCE_EXHAUSTED` stalls from hanging user requests.
 - **Hybrid TF-IDF + Metadata Regulation RAG ([`regulation_rag.py`](agent-service/app/tools/regulation_rag.py)):** Combines `scikit-learn` bigram `TfidfVectorizer` cosine similarity over 16 curated legal articles (`citation_snippet`, `sanction_or_remedy`, `keywords`) with strict `ViolationCategory` + `LegalityStatus` filtering — preventing hallucinated or repealed regulations.
@@ -121,7 +126,7 @@ Reviewers switch cleanly between **Ringkasan Paket PDF**, **Email Pengaduan**, a
 
 ---
 
-## ⚡ Quickstart (30 Seconds)
+## Quickstart (30 Seconds)
 
 ### Prerequisites
 - **Node.js `20+`** and **`npm`**
@@ -169,7 +174,7 @@ npm run build
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 FastAPI interactive Swagger UI is available at `http://127.0.0.1:8001/docs` when running locally.
 
@@ -184,7 +189,7 @@ FastAPI interactive Swagger UI is available at `http://127.0.0.1:8001/docs` when
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 buktitagih-agent/
@@ -220,7 +225,7 @@ buktitagih-agent/
 
 ---
 
-## 🔒 Privacy & Safety Guarantees
+## Privacy & Safety Guarantees
 
 - **Zero Server-Side Permanence for Raw PII Before Approval:** Real victim uploads can keep sensitive personal identifiers masked behind `[DISENSOR]` across generated PDF chronologies and email bodies before execution.
 - **No Real Spam to Regulators:** Official domains (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) are automatically intercepted by `SandboxEmailDispatcher` and diverted to `demo-sandbox@buktitagih.local`.
