@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiService, AnalysisResult } from '@/app/services/api';
 import styles from './result.module.css';
 
-export default function ResultPage() {
+function ResultPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const evidenceId = searchParams.get('evidence_id');
@@ -63,9 +64,9 @@ export default function ResultPage() {
           <span className={styles.brand}>
             Bukti<span>Tagih</span>
           </span>
-          <a href="/" className={styles.btnBack}>
+          <Link href="/" className={styles.btnBack}>
             ← Upload Baru
-          </a>
+          </Link>
         </nav>
         <div className={styles.page}>
           <div className={styles.pageHeader}>
@@ -93,9 +94,9 @@ export default function ResultPage() {
           <div className={styles.errorCard}>
             <div className={styles.errorTitle}>Gagal memuat hasil analisis</div>
             <div className={styles.errorSub}>{error}</div>
-            <a href="/" className={styles.btnOutline}>
+            <Link href="/" className={styles.btnOutline}>
               ← Kembali ke Upload
-            </a>
+            </Link>
           </div>
         </div>
       </>
@@ -113,9 +114,9 @@ export default function ResultPage() {
         <span className={styles.brand}>
           Bukti<span>Tagih</span>
         </span>
-        <a href="/" className={styles.btnBack}>
+        <Link href="/" className={styles.btnBack}>
           ← Upload Baru
-        </a>
+        </Link>
       </nav>
 
       <div className={styles.page}>
@@ -206,12 +207,12 @@ export default function ResultPage() {
           >
             Download Laporan PDF
           </a>
-          <a href={`/bob?analysis_id=${analysisId || analysis.analysis_id}`} className={styles.btnOutline}>
-            Diskusi dengan Bob
-          </a>
-          <a href="/" className={styles.btnOutline}>
+          <Link href="/" className={styles.btnOutline}>
+            Buka Case Workspace &amp; Co-Pilot
+          </Link>
+          <Link href="/" className={styles.btnOutline}>
             Upload Bukti Lain
-          </a>
+          </Link>
         </div>
 
         <div className={styles.disclaimer}>
@@ -221,5 +222,13 @@ export default function ResultPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function ResultPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: '24px' }}>Memuat hasil analisis...</div>}>
+      <ResultPageInner />
+    </Suspense>
   );
 }

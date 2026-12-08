@@ -58,8 +58,8 @@ export interface UploadResponse {
 
 export interface AnalysisResponse extends AiAnalysis {
   analysis_id: number;
-  category: string;
-  severity: string;
+  category: AiAnalysis['category'];
+  severity: AiAnalysis['severity'];
   reason: string;
   evidence: Evidence;
   regulation_reference: string;
