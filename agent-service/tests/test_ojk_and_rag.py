@@ -1,0 +1,81 @@
+from app.schemas import LegalityStatus
+from app.tools.ojk_legality import check_ojk_legality
+from app.tools.regulation_rag import get_corpus_size, retrieve_regulations, search_regulations_by_query
+
+
+def test_legal_ojk_entity_and_fuzzy_typo_route_to_appk_and_afpi() -> None:
+    exact = check_ojk_legality(["AdaKami"])
+    assert exact.status == LegalityStatus.LEGAL_OJK
+    assert exact.matched_name == "AdaKami"
+    assert "APPK OJK (Kontak 157)" in exact.recommended_channels
+    assert "AFPI" in exact.recommended_channels
+
+    fuzzy = check_ojk_legality(["Ada Kamii"])
+    assert fuzzy.status == LegalityStatus.LEGAL_OJK
+    assert fuzzy.matched_name == "AdaKami"
+
+
+def test_synthetic_illegal_entity_routes_to_satgas_pasti() -> None:
+    result = check_ojk_legality(["PinjamKilat Abadi"])
+    assert result.status == LegalityStatus.ILEGAL_TERIDENTIFIKASI
+    assert result.is_synthetic_demo is True
+    assert "Satgas PASTI OJK" in result.recommended_channels
+    assert "Patroli Siber / Komdigi" in result.recommended_channels
+    assert "LBH" in result.recommended_channels
+
+
+def test_unknown_entity_returns_unregistered_caution() -> None:
+    result = check_ojk_legality(["PinjolMisterius XYZ"])
+    assert result.status == LegalityStatus.TIDAK_TERDAFTAR
+    assert "Satgas PASTI OJK" in result.recommended_channels
+
+
+def test_rag_returns_grounded_pojk_2023_and_uu_pdp_never_legacy_2020() -> None:
+    chunks = retrieve_regulations(
+        categories=["HARASSMENT", "DATA_EXPOSURE"],
+        legality_status=LegalityStatus.LEGAL_OJK,
+    )
+    laws = {chunk.law for chunk in chunks}
+    assert any("POJK No. 22 Tahun 2023" in law for law in laws)
+    assert any("UU No. 27" in law or "Pelindungan Data Pribadi" in law for law in laws)
+    assert all("22/POJK.07/2020" not in law for law in laws)
+    assert all("1/POJK.07/2013" not in law for law in laws)
+
+
+def test_rag_adds_flooding_article_only_when_flooding_present() -> None:
+    normal_clean = retrieve_regulations(
+        categories=["NORMAL"],
+        legality_status=LegalityStatus.LEGAL_OJK,
+        has_flooding=False,
+    )
+    assert normal_clean == []
+
+    flooded = retrieve_regulations(
+        categories=["NORMAL"],
+        legality_status=LegalityStatus.LEGAL_OJK,
+        has_flooding=True,
+    )
+    articles = {chunk.article for chunk in flooded}
+    assert any("Pasal 62 ayat (2) huruf d" in article for article in articles)
+
+
+def test_hybrid_rag_scores_and_free_text_query_search() -> None:
+    assert get_corpus_size() >= 16
+
+    ranked = retrieve_regulations(
+        categories=["THREAT", "DATA_EXPOSURE"],
+        legality_status=LegalityStatus.ILEGAL_TERIDENTIFIKASI,
+        query="ancaman sebar foto KTP ke atasan dan aplikasi pinjol ilegal tanpa izin",
+    )
+    assert len(ranked) >= 3
+    assert all(0.0 < chunk.relevance_score <= 1.0 for chunk in ranked)
+    assert all(chunk.sanction_or_remedy for chunk in ranked)
+    assert all(chunk.match_reason for chunk in ranked)
+
+    hits = search_regulations_by_query(
+        "penagihan malam hari lewat jam 20.00 dan akses kontak darurat",
+        legality_status=LegalityStatus.LEGAL_OJK,
+        top_k=4,
+    )
+    assert len(hits) >= 1
+    assert any("Pasal 62" in hit.article for hit in hits)
