@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { IconMoon, IconSun } from './BuktiIcons';
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const active = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const active = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
     setTheme(active);
     setMounted(true);
   }, []);

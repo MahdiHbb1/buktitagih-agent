@@ -1,0 +1,459 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 66ch;
+}
+
+.sectionTitle {
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--text-primary);
+}
+
+.sectionLead {
+  font-size: 1rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.tile {
+  padding: 24px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tileSpan7 {
+  grid-column: span 7;
+}
+
+.tileSpan5 {
+  grid-column: span 5;
+}
+
+.tileSpan6 {
+  grid-column: span 6;
+}
+
+.tileTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tileTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tileSub {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.monoBadge {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.amberBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background-color: var(--accent-copper-bg);
+  border: 1px solid var(--accent-copper-border);
+  color: var(--accent-copper);
+  white-space: nowrap;
+}
+
+/* Tile 1: OJK Bar Visual */
+.metricRow {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bigStat {
+  font-size: clamp(2.2rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.statDenominator {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.statDenominator span:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.barTrack {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  gap: 3px;
+  background-color: var(--bg-canvas);
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+}
+
+.barFillPrimary {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--brand-primary);
+}
+
+.barFillRest {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--border-strong);
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.swatchPrimary {
+  background-color: var(--brand-primary);
+}
+
+.swatchRest {
+  background-color: var(--border-strong);
+}
+
+.sourceFootnote {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Tile 2: 2 Human Gates */
+.gateStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gateNode {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.gateTag {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background-color: var(--accent-copper-bg);
+  border: 1px solid var(--accent-copper-border);
+  color: var(--accent-copper);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.gateCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+}
+
+.gateCopy strong {
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.gateCopy span {
+  color: var(--text-secondary);
+  line-height: 1.42;
+}
+
+.gateConnector {
+  align-self: center;
+  color: var(--text-secondary);
+  transform: rotate(90deg);
+}
+
+.empiricalProof {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-ink);
+  font-size: 0.82rem;
+  line-height: 1.42;
+}
+
+/* Tile 3: Hybrid RAG Interactive Tabs */
+.lawTabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lawTabBtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lawTabBtn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+}
+
+.lawTabBtnActive {
+  background-color: var(--bg-subtle);
+  border-color: var(--link-accent);
+  color: var(--text-primary);
+}
+
+.lawDetailBox {
+  flex: 1;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lawDetailHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lawFullTitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.lawArticles {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--link-accent);
+}
+
+.lawScope {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.lawRemedy {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Tile 4: Deterministic Fuzzy Routing Table */
+.routeTable {
+  margin-top: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.routeHead,
+.routeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) 104px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.routeHead {
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.routeRow {
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.routeRow:last-child {
+  border-bottom: none;
+}
+
+.routeInput {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 0;
+}
+
+.routeInput small {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.statusLegal {
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-ink);
+}
+
+.statusIllegal {
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-ink);
+}
+
+.routeDest {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+@media (max-width: 1023px) {
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .tileSpan7,
+  .tileSpan5,
+  .tileSpan6 {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .tile {
+    padding: 18px;
+  }
+
+  .routeHead {
+    display: none;
+  }
+
+  .routeRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .statusPill {
+    justify-self: flex-start;
+  }
+}
