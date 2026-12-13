@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import {
   IconAlert,
   IconArrowLeft,
@@ -44,6 +44,19 @@ function applyPreviewRedaction(text: string, values: string[]): string {
     out = out.split(val).join('[DISENSOR]');
   }
   return out;
+}
+
+function renderRedactedSpans(text: string): ReactNode {
+  const parts = text.split(/(\[DISENSOR\])/g);
+  return parts.map((part, idx) =>
+    part === '[DISENSOR]' ? (
+      <mark key={idx} className={styles.redactedMark}>
+        [DISENSOR]
+      </mark>
+    ) : (
+      part
+    ),
+  );
 }
 
 function formatAppkOjkText(drafts: DraftPackage, values: string[]): string {
@@ -149,23 +162,42 @@ export function ApprovalActionCenter({
             </button>
           </div>
 
-          <div role="tabpanel" className={styles.previewDocument}>
-            {activeTab === 'pdf' && (
-              <>
-                <strong>{drafts.pdf_summary_title}</strong>
-                {'\n\n'}
-                {applyPreviewRedaction(drafts.pdf_chronology, redactedValues)}
-              </>
-            )}
-            {activeTab === 'email' && (
-              <>
-                <strong>Subjek: {applyPreviewRedaction(drafts.email_subject, redactedValues)}</strong>
-                {'\n\n'}
-                {applyPreviewRedaction(drafts.email_body, redactedValues)}
-              </>
-            )}
-            {activeTab === 'reply' && drafts.reply_draft_to_collector}
-          </div>
+          {activeTab === 'reply' ? (
+            <div role="tabpanel" className={styles.previewDocument}>
+              {drafts.reply_draft_to_collector}
+            </div>
+          ) : (
+            <div role="tabpanel" className={styles.paperPreviewSheet}>
+              <div className={styles.paperPreviewHead}>
+                <span className={styles.paperPreviewTitle}>
+                  {activeTab === 'pdf'
+                    ? 'PRATINJAU BERKAS RESMI · SIAP AUDIT'
+                    : `EMAIL PENGADUAN (${drafts.email_recipient_channel})`}
+                </span>
+                <span className={styles.paperPreviewCount}>
+                  {redactedValues.length} data pribadi disensor
+                </span>
+              </div>
+              <div className={styles.paperPreviewBody}>
+                {activeTab === 'pdf' ? (
+                  <>
+                    <strong>{renderRedactedSpans(applyPreviewRedaction(drafts.pdf_summary_title, redactedValues))}</strong>
+                    {'\n\n'}
+                    {renderRedactedSpans(applyPreviewRedaction(drafts.pdf_chronology, redactedValues))}
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      Subjek:{' '}
+                      {renderRedactedSpans(applyPreviewRedaction(drafts.email_subject, redactedValues))}
+                    </strong>
+                    {'\n\n'}
+                    {renderRedactedSpans(applyPreviewRedaction(drafts.email_body, redactedValues))}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className={styles.previewUtilityRow}>
             <p className={styles.privacyDisclosure}>

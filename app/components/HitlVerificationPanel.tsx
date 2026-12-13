@@ -174,7 +174,13 @@ export function HitlVerificationPanel({
                             disabled={locked}
                             onChange={() => onToggleRedaction(currentVal)}
                           />
-                          <span>{isRedacted ? '[DISENSOR]' : 'Tampilkan'}</span>
+                          <span
+                            className={`${styles.piiStatusPill} ${
+                              isRedacted ? styles.piiStatusRedacted : styles.piiStatusVisible
+                            }`}
+                          >
+                            {isRedacted ? '[DISENSOR]' : 'Tampilkan'}
+                          </span>
                         </label>
                       </td>
                     </tr>

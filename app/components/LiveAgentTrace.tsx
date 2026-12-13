@@ -96,133 +96,147 @@ export function LiveAgentTrace({
           <p className={styles.mutedText} style={{ color: 'inherit' }}>
             {legality.rationale}
           </p>
-          <p style={{ fontSize: '0.88rem', fontWeight: 600 }}>
-            Kanal Rekomendasi: {legality.recommended_channels.join(', ')}
-          </p>
-        </div>
-      )}
-
-      {guidance && (
-        <div className={styles.subSection}>
-          <h3 className={styles.subTitle}>
-            <IconShieldSeal size={18} />
-            <span>Pahami Situasi Anda Sekarang</span>
-          </h3>
-          <p className={styles.plainSummary}>{guidance.plain_summary}</p>
-          {guidance.key_violations_explained.length > 0 && (
-            <ul className={styles.hairlineList}>
-              {guidance.key_violations_explained.map((item, idx) => (
-                <li key={idx} className={styles.hairlineItem}>
-                  <p className={styles.mutedText} style={{ color: 'var(--text-primary)' }}>
-                    {item}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
-      {guidance && guidance.immediate_mitigation.length > 0 && (
-        <div className={styles.subSection}>
-          <h3 className={styles.subTitle}>
-            <IconAlert size={18} />
-            <span>Langkah Mitigasi Darurat Sekarang</span>
-          </h3>
-          <ul className={styles.hairlineList}>
-            {guidance.immediate_mitigation.map((step, idx) => (
-              <li key={idx} className={styles.hairlineItem}>
-                <div className={styles.itemTopRow}>
-                  <strong style={{ fontSize: '0.94rem' }}>{step.title}</strong>
-                  <span
-                    className={`${styles.badgeChip} ${
-                      step.priority === 'SEGERA' ? styles.statusDanger : styles.statusCopper
-                    }`}
-                  >
-                    {step.priority}
-                  </span>
-                </div>
-                <p className={styles.mutedText}>{step.action_detail}</p>
-              </li>
+          <div className={styles.channelChipList} aria-label="Kanal pelaporan rekomendasi">
+            {legality.recommended_channels.map((ch) => (
+              <span key={ch} className={styles.channelChip}>
+                {ch}
+              </span>
             ))}
-          </ul>
-
-          {guidance.safety_boundaries.length > 0 && (
-            <div className={`${styles.callout} ${styles.statusCopper}`}>
-              <strong style={{ fontSize: '0.9rem' }}>Yang Sebaiknya Dihindari (Jangan Lakukan)</strong>
-              <ul className={styles.bulletCompactList}>
-                {guidance.safety_boundaries.map((warn, idx) => (
-                  <li key={idx}>{warn}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          </div>
         </div>
       )}
 
-      {guidance && guidance.next_steps.length > 0 && (
-        <div className={styles.subSection}>
-          <h3 className={styles.subTitle}>
-            <IconArrowRight size={18} />
-            <span>Langkah Selanjutnya &amp; Kanal Pelaporan Resmi</span>
-          </h3>
-          <ol className={styles.nextStepList}>
-            {guidance.next_steps.map((act) => (
-              <li key={act.step_order} className={styles.nextStepRow}>
-                <span className={styles.nextStepNum}>{act.step_order}</span>
-                <div className={styles.nextStepContent}>
-                  <div className={styles.itemTopRow}>
-                    <strong style={{ fontSize: '0.95rem' }}>{act.channel_name}</strong>
-                    <span className="monoCode">{act.contact_or_portal}</span>
-                  </div>
-                  <p className={styles.mutedText}>
-                    <strong>Lampiran:</strong> {act.what_to_send}
-                  </p>
-                  <p className={styles.mutedText}>{act.why_this_channel}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+      {(guidance || legality) && (
+        <div className={styles.step1Grid}>
+          <div className={styles.step1Col}>
+            {guidance && (
+              <div className={styles.subSection}>
+                <h3 className={styles.subTitle}>
+                  <IconShieldSeal size={18} />
+                  <span>Pahami Situasi Anda Sekarang</span>
+                </h3>
+                <p className={styles.plainSummary}>{guidance.plain_summary}</p>
+                {guidance.key_violations_explained.length > 0 && (
+                  <ul className={styles.hairlineList}>
+                    {guidance.key_violations_explained.map((item, idx) => (
+                      <li key={idx} className={styles.hairlineItem}>
+                        <p className={styles.mutedText} style={{ color: 'var(--text-primary)' }}>
+                          {item}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
-      {legality && (
-        <div className={styles.subSection}>
-          <h3 className={styles.subTitle}>
-            <IconLawBook size={18} />
-            <span>Rujukan Pasal Hukum Hybrid RAG ({regulations.length} pasal terverifikasi)</span>
-          </h3>
-          {regulations.length === 0 ? (
-            <p className={styles.mutedText}>
-              Tidak ditemukan pelanggaran pasal regulasi pada bukti yang diunggah.
-            </p>
-          ) : (
-            <ul className={styles.hairlineList}>
-              {regulations.map((reg) => {
-                const scorePct = Math.round((reg.relevance_score ?? 0) * 100);
-                return (
-                  <li key={reg.chunk_id} className={styles.hairlineItem}>
-                    <div className={styles.itemTopRow}>
-                      <strong style={{ fontSize: '0.94rem' }}>
-                        {reg.law} ({reg.article})
-                      </strong>
-                      {scorePct > 0 && (
-                        <span className={`${styles.badgeChip} tabularNums`}>
-                          Relevansi RAG: {scorePct}%
+            {guidance && guidance.immediate_mitigation.length > 0 && (
+              <div className={styles.subSection}>
+                <h3 className={styles.subTitle}>
+                  <IconAlert size={18} />
+                  <span>Langkah Mitigasi Darurat Sekarang</span>
+                </h3>
+                <ul className={styles.hairlineList}>
+                  {guidance.immediate_mitigation.map((step, idx) => (
+                    <li key={idx} className={styles.hairlineItem}>
+                      <div className={styles.itemTopRow}>
+                        <strong style={{ fontSize: '0.94rem' }}>{step.title}</strong>
+                        <span
+                          className={`${styles.badgeChip} ${
+                            step.priority === 'SEGERA' ? styles.statusDanger : styles.statusCopper
+                          }`}
+                        >
+                          {step.priority}
                         </span>
-                      )}
-                    </div>
-                    <p className={styles.mutedText}>{reg.note}</p>
-                    {reg.sanction_or_remedy && (
-                      <p className={styles.mutedText}>
-                        <strong>Tindak Lanjut:</strong> {reg.sanction_or_remedy}
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                      </div>
+                      <p className={styles.mutedText}>{step.action_detail}</p>
+                    </li>
+                  ))}
+                </ul>
+
+                {guidance.safety_boundaries.length > 0 && (
+                  <div className={`${styles.callout} ${styles.statusCopper}`}>
+                    <strong style={{ fontSize: '0.9rem' }}>
+                      Yang Sebaiknya Dihindari (Jangan Lakukan)
+                    </strong>
+                    <ul className={styles.bulletCompactList}>
+                      {guidance.safety_boundaries.map((warn, idx) => (
+                        <li key={idx}>{warn}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className={styles.step1Col}>
+            {guidance && guidance.next_steps.length > 0 && (
+              <div className={styles.subSection}>
+                <h3 className={styles.subTitle}>
+                  <IconArrowRight size={18} />
+                  <span>Langkah Selanjutnya &amp; Kanal Pelaporan Resmi</span>
+                </h3>
+                <ol className={styles.nextStepList}>
+                  {guidance.next_steps.map((act) => (
+                    <li key={act.step_order} className={styles.nextStepRow}>
+                      <span className={styles.nextStepNum}>{act.step_order}</span>
+                      <div className={styles.nextStepContent}>
+                        <div className={styles.itemTopRow}>
+                          <strong style={{ fontSize: '0.95rem' }}>{act.channel_name}</strong>
+                          <span className="monoCode">{act.contact_or_portal}</span>
+                        </div>
+                        <p className={styles.mutedText}>
+                          <strong>Lampiran:</strong> {act.what_to_send}
+                        </p>
+                        <p className={styles.mutedText}>{act.why_this_channel}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {legality && (
+              <div className={styles.subSection}>
+                <h3 className={styles.subTitle}>
+                  <IconLawBook size={18} />
+                  <span>Rujukan Pasal Hukum Hybrid RAG ({regulations.length} pasal terverifikasi)</span>
+                </h3>
+                {regulations.length === 0 ? (
+                  <p className={styles.mutedText}>
+                    Tidak ditemukan pelanggaran pasal regulasi pada bukti yang diunggah.
+                  </p>
+                ) : (
+                  <ul className={styles.hairlineList}>
+                    {regulations.map((reg) => {
+                      const scorePct = Math.round((reg.relevance_score ?? 0) * 100);
+                      return (
+                        <li key={reg.chunk_id} className={styles.hairlineItem}>
+                          <div className={styles.itemTopRow}>
+                            <strong style={{ fontSize: '0.94rem' }}>
+                              {reg.law} ({reg.article})
+                            </strong>
+                            {scorePct > 0 && (
+                              <span className={`${styles.badgeChip} tabularNums`}>
+                                Relevansi RAG: {scorePct}%
+                              </span>
+                            )}
+                          </div>
+                          <p className={styles.mutedText}>{reg.note}</p>
+                          {reg.sanction_or_remedy && (
+                            <p className={styles.mutedText}>
+                              <strong>Tindak Lanjut:</strong> {reg.sanction_or_remedy}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -260,16 +274,30 @@ export function LiveAgentTrace({
             {toolResults.length === 0 ? (
               <p className={styles.mutedText}>Belum ada pemanggilan tool yang selesai.</p>
             ) : (
-              <ul className={styles.hairlineList}>
-                {toolResults.map((ev, idx) => (
-                  <li key={`${ev.tool_name}-${idx}`} className={styles.hairlineItem}>
-                    <div className={styles.itemTopRow}>
-                      <span className={styles.toolName}>{ev.tool_name}</span>
-                      <span className={styles.durationTag}>{ev.duration_ms ?? 0} ms</span>
-                    </div>
-                    <p className={styles.mutedText}>{ev.summary}</p>
-                  </li>
-                ))}
+              <ul className={styles.traceLogList}>
+                {toolResults.map((ev, idx) => {
+                  const hasAlert =
+                    ev.tool_name === 'ojk_legality_tool' ||
+                    (ev.summary?.toLowerCase().includes('buram') ?? false) ||
+                    (ev.summary?.toLowerCase().includes('ilegal') ?? false);
+                  return (
+                    <li key={`${ev.tool_name}-${idx}`} className={styles.traceLogCard}>
+                      <div className={styles.traceLogTop}>
+                        <span className={styles.traceDotWrap}>
+                          <span
+                            className={`${styles.traceDot} ${
+                              hasAlert ? styles.traceDotWarn : styles.traceDotOk
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className={styles.toolName}>{ev.tool_name}</span>
+                        </span>
+                        <span className={styles.durationTag}>{ev.duration_ms ?? 0} ms</span>
+                      </div>
+                      <p className={styles.mutedText}>{ev.summary}</p>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

@@ -245,7 +245,7 @@ function CaseWorkspaceInner() {
       <header className={`${styles.topbar} noPrint`}>
         <nav className={styles.topbarInner} aria-label="Navigasi ruang kasus">
           <Link href="/" className="brandLockup" aria-label="Kembali ke beranda BuktiTagih AI">
-            <BrandLogo variant="full" size={32} />
+            <BrandLogo variant="full" size={30} />
           </Link>
 
           <div className={styles.topbarControls}>
@@ -266,28 +266,50 @@ function CaseWorkspaceInner() {
         </nav>
       </header>
 
+      <section className={styles.caseHeroBand} aria-labelledby="case-title">
+        <div className={styles.caseHeroBackdrop} aria-hidden="true" />
+        <div className={styles.caseHeroInner}>
+          <div className={styles.caseSummaryBar}>
+            <div>
+              <h1 id="case-title" className={styles.caseTitle}>
+                Ruang Investigasi Kasus
+              </h1>
+              <div className={styles.caseMetaChips}>
+                <span className={styles.caseIdChip}>ID: {caseId}</span>
+                {caseRecord && (
+                  <span className={styles.caseIdChip}>
+                    {caseRecord.evidences.length} berkas bukti
+                  </span>
+                )}
+                {caseRecord?.legality?.status && (
+                  <span
+                    className={`${styles.caseLegalityChip} ${
+                      caseRecord.legality.status === 'LEGAL_OJK'
+                        ? styles.statusSuccess
+                        : styles.statusDanger
+                    }`}
+                  >
+                    {caseRecord.legality.status}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className={`${styles.statusPill} ${statusClass}`} role="status">
+              {currentStatus === 'EXECUTED' ? (
+                <IconCheck size={16} />
+              ) : currentStatus === 'REJECTED' ? (
+                <IconAlert size={16} />
+              ) : (
+                <IconHitlGate size={16} />
+              )}
+              <span>Status: {currentStatus}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <main className={styles.main}>
-        <section className={styles.caseSummaryBar} aria-labelledby="case-title">
-          <div>
-            <h1 id="case-title" className={styles.caseTitle}>
-              Ruang Investigasi Kasus
-            </h1>
-            <p className={styles.caseSub}>
-              ID Kasus: <span className="monoCode">{caseId}</span>
-              {caseRecord ? ` · ${caseRecord.evidences.length} berkas bukti` : ''}
-            </p>
-          </div>
-          <div className={`${styles.statusPill} ${statusClass}`} role="status">
-            {currentStatus === 'EXECUTED' ? (
-              <IconCheck size={16} />
-            ) : currentStatus === 'REJECTED' ? (
-              <IconAlert size={16} />
-            ) : (
-              <IconHitlGate size={16} />
-            )}
-            <span>Status: {currentStatus}</span>
-          </div>
-        </section>
 
         {errorMsg && (
           <div className={`${styles.callout} ${styles.statusDanger}`} role="alert">
