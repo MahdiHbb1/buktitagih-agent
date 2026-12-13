@@ -12,7 +12,12 @@ COPY app ./app
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir .
 
-RUN mkdir -p /app/data
+RUN groupadd --gid 10001 appgroup \
+    && useradd --uid 10001 --gid appgroup --no-create-home --shell /bin/false appuser \
+    && mkdir -p /app/data \
+    && chown -R 10001:10001 /app
+
+USER 10001
 
 EXPOSE 8001
 

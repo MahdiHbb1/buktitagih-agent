@@ -1,0 +1,10 @@
+schemaVersion: 1.2
+endpoints:
+  - name: buktitagih-agent-api
+    displayName: BuktiTagih Agent API
+    service:
+      basePath: /
+      port: 8001
+      type: REST
+    networkVisibilities:
+      - Public
