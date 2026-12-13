@@ -28,7 +28,6 @@ export interface EvidenceInputPayload {
   file_name: string;
   mime_type: string;
   sha256: string;
-  file_path?: string | null;
   raw_text?: string | null;
   content_base64?: string | null;
 }

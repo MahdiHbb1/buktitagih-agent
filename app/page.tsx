@@ -118,9 +118,19 @@ export default function HomePage() {
     setQueuedFiles((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const createRandomCaseId = (prefix: string): string => {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return `${prefix}-${crypto.randomUUID()}`;
+    }
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${prefix}-${hex}`;
+  };
+
   const handleLaunchDemo = (scenarioId: string) => {
     setStartingCase(true);
-    const caseId = `case-${scenarioId}-${Date.now().toString(36)}`;
+    const caseId = createRandomCaseId(`case-${scenarioId}`);
     try {
       window.sessionStorage.setItem(
         `buktitagih_prefs_${caseId}`,
@@ -139,7 +149,7 @@ export default function HomePage() {
       return;
     }
     setStartingCase(true);
-    const caseId = `case-custom-${Date.now().toString(36)}`;
+    const caseId = createRandomCaseId('case-custom');
     const evidences: EvidenceInputPayload[] = queuedFiles.map((q) => ({
       evidence_id: q.id,
       file_name: q.file.name,

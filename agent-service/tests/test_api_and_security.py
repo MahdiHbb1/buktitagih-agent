@@ -104,3 +104,121 @@ def test_rate_limiter_blocks_burst_requests(monkeypatch: pytest.MonkeyPatch) -> 
     assert r2.status_code == 200
     assert r3.status_code == 429
     assert "Terlalu banyak permintaan" in r3.json()["detail"]
+
+
+def test_evidence_input_disallows_server_file_path_read(tmp_path) -> None:
+    from app.schemas import EvidenceInput
+    from app.tools.vision_analyzer import GoogleGenAIClient
+
+    assert "file_path" not in EvidenceInput.model_fields
+    secret_file = tmp_path / "secret.txt"
+    secret_file.write_text("TOP_SECRET_TOKEN_VALUE", encoding="utf-8")
+
+    # Passing file_path gets ignored safely by Pydantic / analyzer without reading disk
+    ev = EvidenceInput(
+        evidence_id="ev-safe-1",
+        file_name="chat.png",
+        mime_type="image/png",
+        sha256="a" * 64,
+        raw_text="Bayar hari ini atau kami sebar!",
+        file_path=str(secret_file),  # type: ignore[call-arg]
+    )
+    assert not hasattr(ev, "file_path")
+
+    class _FakeTypes:
+        class Part:
+            @staticmethod
+            def from_bytes(data: bytes, mime_type: str):
+                return (data, mime_type)
+
+        class GenerateContentConfig:
+            def __init__(self, **kwargs):
+                self.kwargs = kwargs
+
+    captured_parts: list = []
+
+    class _FakeModels:
+        def generate_content(self, *, model: str, contents: list, config):
+            captured_parts.extend(contents)
+            return type("Resp", (), {"text": "{}"})()
+
+    dummy_client = GoogleGenAIClient.__new__(GoogleGenAIClient)
+    dummy_client._types = _FakeTypes
+    dummy_client._client = type("C", (), {"models": _FakeModels()})()
+    dummy_client.generate(model="m", system_prompt="sys", evidence=ev)
+    assert all("TOP_SECRET_TOKEN_VALUE" not in str(p) for p in captured_parts)
+
+
+def test_investigate_and_copilot_enforce_input_bounds_and_case_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("RATE_LIMIT_MAX_REQUESTS", "0")
+    app = create_app(case_store=CaseStore(":memory:"))
+
+    bad_id = _request(
+        app,
+        "POST",
+        "/agent/cases/bad$id/investigate",
+        {"demo_scenario_id": "demo-illegal-satgas", "stream": False},
+    )
+    assert bad_id.status_code == 422
+
+    too_many = _request(
+        app,
+        "POST",
+        "/agent/cases/case-too-many-ev/investigate",
+        {
+            "evidences": [
+                {
+                    "evidence_id": f"ev-{i}",
+                    "file_name": "chat.txt",
+                    "mime_type": "text/plain",
+                    "sha256": f"{i:064x}",
+                    "raw_text": "contoh bukti",
+                }
+                for i in range(11)
+            ],
+            "stream": False,
+        },
+    )
+    assert too_many.status_code == 422
+
+    long_msg = _request(
+        app,
+        "POST",
+        "/agent/cases/case-long-msg/copilot",
+        {"message": "x" * 2001},
+    )
+    assert long_msg.status_code == 422
+
+
+def test_delete_case_erasure_and_security_headers(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RATE_LIMIT_MAX_REQUESTS", "0")
+    store = CaseStore(":memory:")
+    app = create_app(case_store=store)
+
+    inv = _request(
+        app,
+        "POST",
+        "/agent/cases/case-erase-01/investigate",
+        {"demo_scenario_id": "demo-illegal-satgas", "stream": False},
+    )
+    assert inv.status_code == 200
+    assert inv.headers.get("x-content-type-options") == "nosniff"
+    assert inv.headers.get("cache-control") == "no-store"
+
+    deleted = _request(app, "DELETE", "/agent/cases/case-erase-01")
+    assert deleted.status_code == 200
+    assert deleted.json()["deleted"] is True
+
+    after_get = _request(app, "GET", "/agent/cases/case-erase-01")
+    assert after_get.status_code == 404
+
+    store.save("fresh-case", {"status": "INVESTIGATING"})
+    store._conn.execute(
+        "UPDATE agent_cases SET updated_at = '2020-01-01T00:00:00+00:00' WHERE case_id = 'fresh-case'"
+    )
+    store._conn.commit()
+    pruned = store.prune_expired(24)
+    assert pruned == 1
+    assert store.get("fresh-case") is None
