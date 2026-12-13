@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import tempfile
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -12,11 +14,21 @@ from typing import Any
 _DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "cases.db"
 
 
+def _resolve_default_db_path() -> str:
+    """Resolve SQLite path, falling back to /tmp when running in Vercel's read-only filesystem."""
+    explicit_path = os.getenv("CASE_DB_PATH", "").strip()
+    if explicit_path:
+        return explicit_path
+    if os.getenv("VERCEL", "").strip():
+        return str(Path(tempfile.gettempdir()) / "buktitagih_cases.db")
+    return str(_DEFAULT_DB_PATH)
+
+
 class CaseStore:
     """Thread-safe SQLite store persisting full case records with UU PDP retention & erasure."""
 
     def __init__(self, db_path: str | None = None) -> None:
-        self._db_path = db_path or str(_DEFAULT_DB_PATH)
+        self._db_path = db_path or _resolve_default_db_path()
         if self._db_path != ":memory:":
             Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()

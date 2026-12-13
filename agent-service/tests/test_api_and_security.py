@@ -222,3 +222,24 @@ def test_delete_case_erasure_and_security_headers(monkeypatch: pytest.MonkeyPatc
     pruned = store.prune_expired(24)
     assert pruned == 1
     assert store.get("fresh-case") is None
+
+
+def test_resolve_default_db_path_for_local_vercel_and_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import tempfile
+    from pathlib import Path
+    from app.services.case_store import _DEFAULT_DB_PATH, _resolve_default_db_path
+
+    monkeypatch.delenv("CASE_DB_PATH", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+    assert _resolve_default_db_path() == str(_DEFAULT_DB_PATH)
+
+    monkeypatch.setenv("VERCEL", "1")
+    vercel_path = Path(_resolve_default_db_path())
+    assert vercel_path.parent == Path(tempfile.gettempdir())
+    assert vercel_path.name == "buktitagih_cases.db"
+
+    monkeypatch.setenv("CASE_DB_PATH", "/custom/cases.db")
+    assert _resolve_default_db_path() == "/custom/cases.db"
+
