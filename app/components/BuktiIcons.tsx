@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Copy,
   EyeOff,
   FileText,
   GitBranch,
@@ -106,4 +107,8 @@ export function IconChevronDown({ size = 18 }: IconProps) {
 
 export function IconFileText({ size = 18 }: IconProps) {
   return <FileText {...iconProps(size)} />;
+}
+
+export function IconCopy({ size = 18 }: IconProps) {
+  return <Copy {...iconProps(size)} />;
 }

@@ -5,11 +5,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import threading
+import time
+from collections import deque
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -40,6 +43,42 @@ class CopilotRequest(BaseModel):
     message: str = Field(min_length=1)
 
 
+class _SlidingWindowRateLimiter:
+    """Thread-safe per-IP sliding window rate limiter guarding public write routes."""
+
+    def __init__(self, max_requests: int, window_seconds: int) -> None:
+        self.max_requests = max(0, max_requests)
+        self.window_seconds = max(1, window_seconds)
+        self._hits: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def check(self, client_key: str) -> None:
+        if self.max_requests <= 0:
+            return
+        now = time.monotonic()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            bucket = self._hits.setdefault(client_key, deque())
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if len(bucket) >= self.max_requests:
+                raise HTTPException(
+                    status_code=429,
+                    detail=(
+                        f"Terlalu banyak permintaan dari alamat ini (batas {self.max_requests} "
+                        f"permintaan per {self.window_seconds} detik). Tunggu sebentar lalu coba lagi."
+                    ),
+                )
+            bucket.append(now)
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").strip()
+    if forwarded:
+        return forwarded.split(",", 1)[0].strip() or "unknown"
+    return request.client.host if request.client else "unknown"
+
+
 def create_app(
     case_store: CaseStore | None = None,
     email_dispatcher: SandboxEmailDispatcher | None = None,
@@ -65,6 +104,10 @@ def create_app(
         allow_headers=["*"],
     )
 
+    max_rpm = int(os.getenv("RATE_LIMIT_MAX_REQUESTS", "60"))
+    window_sec = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+    limiter = _SlidingWindowRateLimiter(max_requests=max_rpm, window_seconds=window_sec)
+
     store = case_store or CaseStore()
     dispatcher = email_dispatcher or SandboxEmailDispatcher()
     orchestrator = InvestigationOrchestrator(store=store, dispatcher=dispatcher)
@@ -82,6 +125,8 @@ def create_app(
             "fallback_model": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.6-flash"),
             "rag_engine": "hybrid-tfidf-metadata",
             "rag_corpus_chunks": get_corpus_size(),
+            "pii_redaction_stage": "post-extraction-pre-export",
+            "rate_limit_rpm": max_rpm,
         }
 
     @application.get("/agent/demo-scenarios")
@@ -89,7 +134,8 @@ def create_app(
         return list_demo_scenarios()
 
     @application.post("/agent/cases/{case_id}/investigate")
-    def investigate_case(case_id: str, body: InvestigateRequest) -> Any:
+    def investigate_case(case_id: str, body: InvestigateRequest, request: Request) -> Any:
+        limiter.check(_client_ip(request))
         evidences = list(body.evidences)
         if body.demo_scenario_id:
             evidences = get_demo_evidence_inputs(body.demo_scenario_id)
@@ -117,14 +163,16 @@ def create_app(
         return record
 
     @application.post("/agent/cases/{case_id}/copilot")
-    def ask_copilot(case_id: str, body: CopilotRequest) -> dict[str, Any]:
+    def ask_copilot(case_id: str, body: CopilotRequest, request: Request) -> dict[str, Any]:
+        limiter.check(_client_ip(request))
         try:
             return copilot.handle_message(case_id, body.message)
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @application.post("/agent/cases/{case_id}/execute")
-    def execute_case(case_id: str, body: HitlApprovalPayload) -> dict[str, Any]:
+    def execute_case(case_id: str, body: HitlApprovalPayload, request: Request) -> dict[str, Any]:
+        limiter.check(_client_ip(request))
         try:
             return orchestrator.execute_after_approval(case_id, body)
         except HitlGuardError as exc:

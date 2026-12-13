@@ -6,6 +6,7 @@ import {
   IconArrowLeft,
   IconCheck,
   IconCopilot,
+  IconCopy,
   IconFileText,
   IconHitlGate,
   IconMail,
@@ -45,6 +46,25 @@ function applyPreviewRedaction(text: string, values: string[]): string {
   return out;
 }
 
+function formatAppkOjkText(drafts: DraftPackage, values: string[]): string {
+  const title = applyPreviewRedaction(drafts.pdf_summary_title, values);
+  const subject = applyPreviewRedaction(drafts.email_subject, values);
+  const body = applyPreviewRedaction(drafts.email_body, values);
+  const chronology = applyPreviewRedaction(drafts.pdf_chronology, values);
+  return [
+    '=== FORMAT RINGKAS PORTAL PENGADUAN APPK OJK (kontak157.ojk.go.id) ===',
+    `Judul Laporan: ${title}`,
+    `Kanal Rekomendasi: ${drafts.email_recipient_channel}`,
+    `Subjek Ringkas: ${subject}`,
+    '',
+    '--- RINGKASAN KRONOLOGI & PASAL ---',
+    chronology,
+    '',
+    '--- URAIAN PENGADUAN ---',
+    body,
+  ].join('\n');
+}
+
 export function ApprovalActionCenter({
   status,
   drafts,
@@ -63,8 +83,24 @@ export function ApprovalActionCenter({
   onPrevStep,
 }: ApprovalActionCenterProps) {
   const [activeTab, setActiveTab] = useState<DraftTab>('pdf');
+  const [checkFacts, setCheckFacts] = useState(false);
+  const [checkPii, setCheckPii] = useState(false);
+  const [checkSandbox, setCheckSandbox] = useState(false);
+  const [copiedAppk, setCopiedAppk] = useState(false);
 
   const isTerminal = status === 'EXECUTED' || status === 'REJECTED';
+  const allConfirmed = checkFacts && checkPii && checkSandbox;
+
+  const handleCopyAppk = async () => {
+    if (!drafts || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(formatAppkOjkText(drafts, redactedValues));
+      setCopiedAppk(true);
+      window.setTimeout(() => setCopiedAppk(false), 2600);
+    } catch {
+      setCopiedAppk(false);
+    }
+  };
 
   return (
     <section className={styles.sheet} aria-labelledby="step3-heading">
@@ -131,6 +167,23 @@ export function ApprovalActionCenter({
             {activeTab === 'reply' && drafts.reply_draft_to_collector}
           </div>
 
+          <div className={styles.previewUtilityRow}>
+            <p className={styles.privacyDisclosure}>
+              <strong>Transparansi Privasi (UU PDP 27/2022):</strong> Penyensoran{' '}
+              <span className="monoCode">[DISENSOR]</span> diterapkan sesudah ekstraksi bukti dan
+              sebelum ekspor PDF, email sandbox, serta salinan APPK OJK. Simulasi demo menggunakan
+              100% data fiktif.
+            </p>
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={handleCopyAppk}
+            >
+              {copiedAppk ? <IconCheck size={16} /> : <IconCopy size={16} />}
+              <span>{copiedAppk ? 'Tersalin ke Clipboard' : 'Salin Format Portal APPK OJK'}</span>
+            </button>
+          </div>
+
           {!isTerminal && (
             <div className={styles.subSection}>
               <h3 className={styles.subTitle}>
@@ -170,6 +223,43 @@ export function ApprovalActionCenter({
                 </div>
               </div>
 
+              <fieldset className={styles.confirmChecklist}>
+                <legend className={styles.confirmLegend}>
+                  Konfirmasi Wajib Sebelum Eksekusi (Gerbang HITL #2)
+                </legend>
+                <label className={styles.confirmItem}>
+                  <input
+                    type="checkbox"
+                    className={styles.piiCheckbox}
+                    checked={checkFacts}
+                    onChange={(e) => setCheckFacts(e.target.checked)}
+                  />
+                  <span>Saya sudah memeriksa fakta, entitas, dan bukti yang ingin dilampirkan.</span>
+                </label>
+                <label className={styles.confirmItem}>
+                  <input
+                    type="checkbox"
+                    className={styles.piiCheckbox}
+                    checked={checkPii}
+                    onChange={(e) => setCheckPii(e.target.checked)}
+                  />
+                  <span>
+                    Saya sudah mengecek sensor data pribadi (<span className="monoCode">[DISENSOR]</span>) pada pratinjau.
+                  </span>
+                </label>
+                <label className={styles.confirmItem}>
+                  <input
+                    type="checkbox"
+                    className={styles.piiCheckbox}
+                    checked={checkSandbox}
+                    onChange={(e) => setCheckSandbox(e.target.checked)}
+                  />
+                  <span>
+                    Saya paham email demo dikirim ke sandbox uji aman, bukan langsung ke server OJK/Polri produksi.
+                  </span>
+                </label>
+              </fieldset>
+
               {actionError && (
                 <div className={`${styles.callout} ${styles.statusDanger}`} role="alert">
                   <div className={styles.calloutRow}>
@@ -183,7 +273,7 @@ export function ApprovalActionCenter({
                 <button
                   type="button"
                   className={styles.btnPrimary}
-                  disabled={submitting}
+                  disabled={submitting || !allConfirmed}
                   onClick={onApprove}
                 >
                   <IconCheck size={18} />
@@ -227,7 +317,7 @@ export function ApprovalActionCenter({
               : '.'}
           </p>
           <p className="monoCode">Message ID: {executionReceipt.message_id}</p>
-          <div style={{ marginTop: '8px' }} className="noPrint">
+          <div style={{ marginTop: '8px' }} className={`${styles.actionBar} noPrint`}>
             <button
               type="button"
               className={styles.btnSecondary}
@@ -236,6 +326,16 @@ export function ApprovalActionCenter({
               <IconPrint size={18} />
               <span>Cetak / Simpan Paket Bukti PDF</span>
             </button>
+            {drafts && (
+              <button
+                type="button"
+                className={styles.btnSecondary}
+                onClick={handleCopyAppk}
+              >
+                {copiedAppk ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                <span>{copiedAppk ? 'Tersalin ke Clipboard' : 'Salin Format Portal APPK OJK'}</span>
+              </button>
+            )}
           </div>
         </div>
       )}

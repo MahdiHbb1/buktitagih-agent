@@ -317,7 +317,7 @@ class InvestigationOrchestrator:
                     if analysis["entities"][idx].get("is_pii_redacted"):
                         redacted_values.append(analysis["entities"][idx]["entity_value"])
 
-        draft_pkg = dict(record["draft_package"])
+        draft_pkg = redact_dict(dict(record["draft_package"]), redacted_values)
         redacted_subject = redact_text(draft_pkg["email_subject"], redacted_values)
         redacted_email_body = redact_text(draft_pkg["email_body"], redacted_values)
 
@@ -367,6 +367,7 @@ class InvestigationOrchestrator:
         )
 
         record["status"] = CaseStatus.EXECUTED.value
+        record["draft_package"] = draft_pkg
         record["final_pdf_data"] = final_pdf_data
         record["execution_receipt"] = dispatch_receipt
         return self._store.save(case_id, record)
