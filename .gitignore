@@ -26,3 +26,4 @@ graphify-out/
 agent-service/.pytest_cache/
 agent-service/data/*.db
 docs/diagram/
+tsconfig.tsbuildinfo
