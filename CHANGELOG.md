@@ -2,6 +2,22 @@
 
 All notable changes to **BuktiTagih AI** (`MahdiHbb1/buktitagih-agent`) are documented in this file.
 
+## [2.1.0] - 2026-12-17
+
+### Added
+- **PWA completeness:** PNG icons (`192x192`, `512x512`, maskable, Apple touch), expanded `public/manifest.json`, offline app-shell service worker (`public/sw.js`), and client registration via `ServiceWorkerRegistrar`.
+- **HITL Gate 1 `/verify` persistence:** entity edits, `[DISENSOR]` selections, held blurry evidence, and audit record are saved before Gate 2 and rehydrated on reload; Gate 1 redactions are applied fail-safe during execution.
+- **Complete Audit Trail:** `actor`, `action`, `result`, and final `document_hash` fields on audit records, with timestamp (`WIB`), actor, action, result, and hash displayed in the UI and persisted in SQLite/PostgreSQL/Supabase schema.
+- **Rate limiting (ADR-003):** per-IP sliding-window middleware (`60 req / 60s` default, `X-Forwarded-For` aware, friendly `429` + `Retry-After`).
+- **Persistent storage (ADR-004):** `/health` diagnostics, `/agent/cases` summary listing, optional Supabase/PostgreSQL store via `DATABASE_URL` and normalized schema.
+
+### Fixed
+- Entity edits now match backend originals using `evidence_id` + `original_value`; edited redacted entities also mask their pre-edit value in drafts.
+- Client preview redaction now matches backend behavior (case-insensitive literals + normalized `08`/`+62`/`62` phone variants) and covers all three draft tabs.
+- Terminal cases (`EXECUTED` / `REJECTED`) reject further `/copilot` or `/execute` mutations with `HTTP 409`.
+- Setuptools package discovery excludes top-level `supabase/` directory.
+- README restructured with all 9 mandatory Guidebook sections plus `docs/DEPLOYMENT.md`; test counts updated to `34/34`.
+
 ## [2.0.0] - 2026-12-08
 
 ### Added

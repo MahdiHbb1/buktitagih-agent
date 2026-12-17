@@ -39,6 +39,8 @@ export interface EntityItem {
   confidence: number;
   is_pii_redacted?: boolean;
   verified_by_human?: boolean;
+  original_value?: string | null;
+  evidence_id?: string | null;
 }
 
 export interface RegulationChunk {
@@ -137,6 +139,10 @@ export interface AuditRecord {
   redacted_count: number;
   decided_at: string;
   reviewer_note?: string | null;
+  actor?: string;
+  action?: string;
+  result?: string;
+  document_hash?: string | null;
 }
 
 export interface ExecutionReceipt {
@@ -169,6 +175,12 @@ export interface TraceEvent {
   message?: string;
 }
 
+export interface GateOneRedactionState {
+  redacted_entity_values: string[];
+  held_evidence_ids: string[];
+  saved_at?: string;
+}
+
 export interface CaseRecord {
   case_id: string;
   status: CaseStatus;
@@ -177,13 +189,14 @@ export interface CaseRecord {
   trace_events: TraceEvent[];
   analyses: EvidenceAnalysis[];
   legality: LegalityResult;
-  timeline: TimelineFinding;
+  timeline: TimelineFinding & { held_evidence_ids?: string[] };
   regulations: RegulationChunk[];
   guidance?: CaseGuidance | null;
   draft_package: DraftPackage;
   audit_logs: AuditRecord[];
   execution_receipt: ExecutionReceipt | null;
   final_pdf_data: Record<string, unknown> | null;
+  gate_one_redaction?: GateOneRedactionState | null;
 }
 
 export interface DemoScenario {
@@ -201,6 +214,13 @@ export interface CopilotResponse {
   reply: string;
   draft_package: DraftPackage;
   audit_logs: AuditRecord[];
+}
+
+export interface HitlVerifyRequest {
+  redacted_entity_values: string[];
+  edited_entities: EntityItem[];
+  held_evidence_ids: string[];
+  reviewer_note?: string | null;
 }
 
 export interface HitlApprovalRequest {
@@ -335,6 +355,25 @@ export async function askCopilot(caseId: string, message: string): Promise<Copil
   if (!res.ok) {
     const errText = await res.text();
     throw new Error(errText || `Case Co-Pilot gagal merespons (HTTP ${res.status})`);
+  }
+  return res.json();
+}
+
+export async function verifyCaseGateOne(
+  caseId: string,
+  payload: HitlVerifyRequest,
+): Promise<CaseRecord> {
+  const res = await fetch(
+    `${AGENT_API_BASE}/agent/cases/${encodeURIComponent(caseId)}/verify`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(errText || `Verifikasi Gate 1 ditolak (HTTP ${res.status})`);
   }
   return res.json();
 }

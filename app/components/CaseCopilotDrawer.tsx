@@ -18,9 +18,9 @@ interface CaseCopilotDrawerProps {
 }
 
 const QUICK_PROMPTS = [
-  'Tambahkan catatan bahwa penagih menghubungi di luar jam wajar (malam hari).',
-  'Jelaskan pasal regulasi apa saja yang dilanggar pada kasus ini.',
-  'Persingkat kronologi agar siap disalin ke formulir APPK OJK.',
+  'Buat lebih singkat agar siap disalin ke APPK OJK.',
+  'Tambahkan kronologi bahwa penagih menghubungi di luar jam wajar.',
+  'Ubah nada draf balasan agar lebih formal dan tegas.',
 ];
 
 export function CaseCopilotDrawer({
@@ -32,7 +32,7 @@ export function CaseCopilotDrawer({
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'copilot',
-      text: 'Saya Case Co-Pilot. Anda bisa menanyakan pasal pelanggaran pada kasus ini atau meminta revisi nada maupun isi draf sebelum menyetujui pengiriman.',
+      text: 'Saya Case Co-Pilot. Kamu bisa menanyakan pasal pelanggaran pada kasus ini atau meminta revisi nada dan isi draf sebelum menyetujui pengiriman.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -84,7 +84,7 @@ export function CaseCopilotDrawer({
         <div className={styles.drawerHeader}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <IconCopilot size={20} />
-            <h2 id="copilot-drawer-title" style={{ fontSize: '1.05rem', fontWeight: 600 }}>
+            <h2 id="copilot-drawer-title" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
               Case Co-Pilot
             </h2>
           </div>
@@ -111,11 +111,11 @@ export function CaseCopilotDrawer({
           ))}
           {sending && (
             <div className={`${styles.msgBubble} ${styles.msgCopilot}`} role="status">
-              Menyusun jawaban dan memeriksa draf...
+              Menyusun jawaban dan memperbarui draf...
             </div>
           )}
           {errorMsg && (
-            <div className={`${styles.callout} ${styles.statusDanger}`} role="alert">
+            <div className={`${styles.callout} ${styles.calloutDanger}`} role="alert">
               {errorMsg}
             </div>
           )}
@@ -155,7 +155,7 @@ export function CaseCopilotDrawer({
             />
             <button
               type="submit"
-              className={styles.btnPrimary}
+              className={styles.primaryBtn}
               disabled={sending || !input.trim()}
             >
               Kirim

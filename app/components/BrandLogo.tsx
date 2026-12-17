@@ -5,22 +5,30 @@ interface BrandLogoProps {
   size?: number;
 }
 
-export function BrandLogo({ variant = 'full', size = 32 }: BrandLogoProps) {
+export function BrandLogo({ variant = 'full', size = 34 }: BrandLogoProps) {
   const icon = (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 256 256"
+      viewBox="0 0 40 40"
       fill="none"
       aria-hidden="true"
       style={{ flexShrink: 0 }}
     >
+      <rect width="40" height="40" rx="11" fill="var(--primary)" />
       <path
-        fill="var(--logo-primary)"
-        fillRule="evenodd"
-        d="M44 24 H174 A38 38 0 0 0 222 82 C222 104 206 119 186 126 C212 134 228 153 228 180 C228 214 198 232 154 232 H44 A16 16 0 0 1 28 216 V40 A16 16 0 0 1 44 24 Z M84 68 V106 H128 C142 106 150 99 150 87 C150 75 142 68 128 68 H84 Z M84 148 V190 H148 C166 190 176 182 176 169 C176 156 166 148 148 148 H84 Z"
+        d="M20 8.5L11.5 12V19.2C11.5 24.75 15.12 29.9 20 31.5C24.88 29.9 28.5 24.75 28.5 19.2V12L20 8.5Z"
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
       />
-      <circle cx="204" cy="48" r="24" fill="var(--logo-seal)" />
+      <path
+        d="M16.4 20.1L18.9 22.6L23.8 17.5"
+        stroke="#CCFBF1"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 
@@ -32,8 +40,7 @@ export function BrandLogo({ variant = 'full', size = 32 }: BrandLogoProps) {
     <span className="brandLockup">
       {icon}
       <span className="brandWordmark">
-        Bukti<span className="brandAccent">Tagih</span>
-        <span className="brandTag">AI</span>
+        BuktiTagih <span className="brandAccent">AI</span>
       </span>
     </span>
   );

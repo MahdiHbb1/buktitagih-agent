@@ -77,6 +77,8 @@ class EntityItem(BaseModel):
     confidence: int = Field(ge=0, le=100)
     is_pii_redacted: bool = False
     verified_by_human: bool = False
+    original_value: str | None = None
+    evidence_id: str | None = None
 
 
 class RegulationChunk(BaseModel):
@@ -187,6 +189,15 @@ class DraftPackage(BaseModel):
     pii_candidates: list[str] = Field(default_factory=list)
 
 
+class HitlVerifyPayload(BaseModel):
+    """Human verification and PII redaction payload submitted at HITL Gate 1."""
+
+    redacted_entity_values: list[str] = Field(default_factory=list)
+    edited_entities: list[EntityItem] = Field(default_factory=list)
+    held_evidence_ids: list[str] = Field(default_factory=list)
+    reviewer_note: str | None = None
+
+
 class HitlApprovalPayload(BaseModel):
     """Explicit human decision submitted at HITL Gate 1 & Gate 2."""
 
@@ -206,3 +217,7 @@ class AuditRecord(BaseModel):
     redacted_count: int = 0
     decided_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     reviewer_note: str | None = None
+    actor: str = "human:pelapor-anonim"
+    action: str = ""
+    result: str = ""
+    document_hash: str | None = None

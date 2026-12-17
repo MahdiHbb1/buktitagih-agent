@@ -1,24 +1,38 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/source-serif-4';
-import '@fontsource-variable/public-sans';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
+import { ServiceWorkerRegistrar } from './components/ServiceWorkerRegistrar';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'BuktiTagih AI | Susun Bukti Penagihan Jadi Laporan Resmi',
+  title: 'BuktiTagih AI | Asisten Pengaduan Pinjol & Bukti Digital',
   description:
-    'Platform pendamping hukum digital dengan kendali penuh manusia untuk memverifikasi legalitas pinjaman daring OJK, menyensor data pribadi, dan menyusun laporan resmi.',
+    'Rapikan bukti penagihan pinjol langkah demi langkah menjadi berkas pengaduan resmi. Cek legalitas OJK, sensor data pribadi, dan kendali penuh persetujuan di tangan Anda.',
+  manifest: '/manifest.json',
+  applicationName: 'BuktiTagih AI',
+  appleWebApp: {
+    capable: true,
+    title: 'BuktiTagih AI',
+    statusBarStyle: 'default',
+  },
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#0f766e',
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('buktitagih_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('buktitagih_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
 export default function RootLayout({
   children,
@@ -30,7 +44,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <ServiceWorkerRegistrar />
+        {children}
+      </body>
     </html>
   );
 }

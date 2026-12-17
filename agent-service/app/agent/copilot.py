@@ -9,10 +9,14 @@ from typing import Any
 
 from app.prompts.evidence_analyzer import CASE_COPILOT_SYSTEM_PROMPT
 from app.schemas import AuditRecord, CaseStatus, LegalityStatus
-from app.services.case_store import CaseStore
+from app.services.case_store import CaseStoreProtocol
 from app.tools.regulation_rag import search_regulations_by_query
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", flags=re.IGNORECASE | re.MULTILINE)
+
+
+class CaseLockedError(Exception):
+    """Raised when a Co-Pilot revision is attempted on a terminal (executed/rejected) case."""
 
 
 def update_complaint_draft(
@@ -50,7 +54,7 @@ def update_complaint_draft(
 class CaseCopilot:
     """RAG-grounded Case Co-Pilot explaining violations, mitigation, next steps, and revising drafts."""
 
-    def __init__(self, store: CaseStore) -> None:
+    def __init__(self, store: CaseStoreProtocol) -> None:
         self._store = store
 
     def _ask_gemini_structured(
@@ -146,6 +150,12 @@ class CaseCopilot:
         if not record:
             raise ValueError(f"Case '{case_id}' tidak ditemukan.")
 
+        current_status = CaseStatus(record["status"])
+        if current_status in {CaseStatus.EXECUTED, CaseStatus.REJECTED}:
+            raise CaseLockedError(
+                f"Kasus '{case_id}' sudah berstatus terminal '{current_status.value}' dan tidak dapat direvisi lagi."
+            )
+
         msg = user_message.strip()
         lowered = msg.lower()
         legality_status = LegalityStatus(record["legality"]["status"])
@@ -182,6 +192,9 @@ class CaseCopilot:
                     decision="REVISED",
                     redacted_count=0,
                     reviewer_note=f"Revisi AI via Case Co-Pilot: {msg[:110]}",
+                    actor="agent:case-copilot",
+                    action="REVISE_DRAFT",
+                    result="DRAFT_UPDATED",
                 )
                 record["audit_logs"].append(audit.model_dump(mode="json"))
         else:
@@ -216,6 +229,9 @@ class CaseCopilot:
                     decision="REVISED",
                     redacted_count=0,
                     reviewer_note="Kronologi dipadatkan agar siap disalin ke APPK OJK.",
+                    actor="agent:case-copilot",
+                    action="REVISE_DRAFT",
+                    result="DRAFT_UPDATED",
                 )
                 record["audit_logs"].append(audit.model_dump(mode="json"))
                 reply = (
@@ -242,6 +258,9 @@ class CaseCopilot:
                     decision="REVISED",
                     redacted_count=0,
                     reviewer_note=f"Revisi via Case Co-Pilot: {clean_note[:110]}",
+                    actor="agent:case-copilot",
+                    action="REVISE_DRAFT",
+                    result="DRAFT_UPDATED",
                 )
                 record["audit_logs"].append(audit.model_dump(mode="json"))
                 reply = (

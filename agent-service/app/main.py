@@ -9,16 +9,17 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.agent.copilot import CaseCopilot
+from app.agent.copilot import CaseCopilot, CaseLockedError
 from app.agent.orchestrator import HitlGuardError, InvestigationOrchestrator
 from app.data.demo_scenarios import get_demo_evidence_inputs, list_demo_scenarios
-from app.schemas import EvidenceInput, HitlApprovalPayload
-from app.services.case_store import CaseStore
+from app.middleware.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
+from app.schemas import EvidenceInput, HitlApprovalPayload, HitlVerifyPayload
+from app.services.case_store import CaseStoreProtocol, create_case_store
 from app.services.email_dispatcher import SandboxEmailDispatcher
 from app.tools.regulation_rag import get_corpus_size
 
@@ -40,9 +41,22 @@ class CopilotRequest(BaseModel):
     message: str = Field(min_length=1)
 
 
+def _parse_positive_int(env_key: str, default: int) -> int:
+    raw = os.getenv(env_key, "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = int(raw)
+        return parsed if parsed > 0 else default
+    except ValueError:
+        return default
+
+
 def create_app(
-    case_store: CaseStore | None = None,
+    case_store: CaseStoreProtocol | None = None,
     email_dispatcher: SandboxEmailDispatcher | None = None,
+    rate_limit_max_requests: int | None = None,
+    rate_limit_window_seconds: int | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     application = FastAPI(
@@ -57,6 +71,11 @@ def create_app(
     )
     allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
+    max_reqs = rate_limit_max_requests or _parse_positive_int("RATE_LIMIT_MAX_REQUESTS", 60)
+    window_secs = rate_limit_window_seconds or _parse_positive_int("RATE_LIMIT_WINDOW_SECONDS", 60)
+    limiter = SlidingWindowRateLimiter(max_requests=max_reqs, window_seconds=window_secs)
+
+    application.add_middleware(RateLimitMiddleware, limiter=limiter)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
@@ -65,7 +84,7 @@ def create_app(
         allow_headers=["*"],
     )
 
-    store = case_store or CaseStore()
+    store = case_store or create_case_store()
     dispatcher = email_dispatcher or SandboxEmailDispatcher()
     orchestrator = InvestigationOrchestrator(store=store, dispatcher=dispatcher)
     copilot = CaseCopilot(store=store)
@@ -82,11 +101,31 @@ def create_app(
             "fallback_model": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.6-flash"),
             "rag_engine": "hybrid-tfidf-metadata",
             "rag_corpus_chunks": get_corpus_size(),
+            "storage_backend": store.backend_name,
+            "supabase_configured": bool(os.getenv("DATABASE_URL", "").strip()),
+            "rate_limit": {
+                "max_requests": max_reqs,
+                "window_seconds": window_secs,
+                "proxy_header": "X-Forwarded-For",
+            },
+            "pii_redaction": {
+                "stage": "post-extraction-pre-export",
+                "token": "[DISENSOR]",
+                "notice": (
+                    "Vision AI membaca bukti untuk mengekstrak entitas, lalu redact_text() dan redact_dict() "
+                    "menyensor seluruh PII terpilih menjadi [DISENSOR] sebelum final_pdf_data, draft_package "
+                    "ter-redaksi, dan email sandbox disimpan atau dikirim."
+                ),
+            },
         }
 
     @application.get("/agent/demo-scenarios")
     def demo_scenarios() -> list[dict[str, Any]]:
         return list_demo_scenarios()
+
+    @application.get("/agent/cases")
+    def list_cases(limit: int = Query(default=20, ge=1, le=100)) -> list[dict[str, Any]]:
+        return store.list_cases(limit=limit)
 
     @application.post("/agent/cases/{case_id}/investigate")
     def investigate_case(case_id: str, body: InvestigateRequest) -> Any:
@@ -94,10 +133,16 @@ def create_app(
         if body.demo_scenario_id:
             evidences = get_demo_evidence_inputs(body.demo_scenario_id)
             if not evidences:
-                raise HTTPException(status_code=404, detail=f"Demo scenario '{body.demo_scenario_id}' not found")
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Demo scenario '{body.demo_scenario_id}' not found",
+                )
 
         if not evidences:
-            raise HTTPException(status_code=422, detail="Provide at least one evidence item or demo_scenario_id")
+            raise HTTPException(
+                status_code=422,
+                detail="Provide at least one evidence item or demo_scenario_id",
+            )
 
         if not body.stream:
             return orchestrator.run_investigation(case_id, evidences)
@@ -116,10 +161,19 @@ def create_app(
             raise HTTPException(status_code=404, detail=f"Case '{case_id}' not found")
         return record
 
+    @application.post("/agent/cases/{case_id}/verify")
+    def verify_case_gate_one(case_id: str, body: HitlVerifyPayload) -> dict[str, Any]:
+        try:
+            return orchestrator.verify_gate_one(case_id, body)
+        except HitlGuardError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
     @application.post("/agent/cases/{case_id}/copilot")
     def ask_copilot(case_id: str, body: CopilotRequest) -> dict[str, Any]:
         try:
             return copilot.handle_message(case_id, body.message)
+        except CaseLockedError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
