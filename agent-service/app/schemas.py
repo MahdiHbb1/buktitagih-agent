@@ -60,13 +60,12 @@ EntityType = Literal[
 class EvidenceInput(BaseModel):
     """Single uploaded evidence item passed to the vision analyzer."""
 
-    evidence_id: str = Field(min_length=1)
-    file_name: str = Field(min_length=1)
-    mime_type: str = Field(min_length=1)
+    evidence_id: str = Field(min_length=1, max_length=128)
+    file_name: str = Field(min_length=1, max_length=255)
+    mime_type: str = Field(min_length=1, max_length=100)
     sha256: str = Field(min_length=64, max_length=64)
-    file_path: str | None = None
-    raw_text: str | None = None
-    content_base64: str | None = None
+    raw_text: str | None = Field(default=None, max_length=12_000)
+    content_base64: str | None = Field(default=None, max_length=6_000_000)
 
 
 class EntityItem(BaseModel):
@@ -202,10 +201,10 @@ class HitlApprovalPayload(BaseModel):
     """Explicit human decision submitted at HITL Gate 1 & Gate 2."""
 
     decision: Literal["APPROVED", "REVISED", "REJECTED"]
-    recipient_email: str | None = None
-    redacted_entity_values: list[str] = Field(default_factory=list)
-    edited_entities: list[EntityItem] = Field(default_factory=list)
-    reviewer_note: str | None = None
+    recipient_email: str | None = Field(default=None, max_length=254)
+    redacted_entity_values: list[str] = Field(default_factory=list, max_length=100)
+    edited_entities: list[EntityItem] = Field(default_factory=list, max_length=100)
+    reviewer_note: str | None = Field(default=None, max_length=1000)
 
 
 class AuditRecord(BaseModel):

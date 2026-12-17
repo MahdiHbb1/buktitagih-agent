@@ -46,7 +46,7 @@ Mengadopsi **6-Tool Explicit Orchestrator** di [agent-service/app/agent/orchestr
 
 * **Positif:** Setiap tahap bisa diaudit latensinya (ms) di UI *Live Agent Trace*, angka pelanggaran tidak dikarang LLM, dan sistem tetap stabil jika API eksternal sibuk.
 
-* **Negatif / Mitigasi:** Menambah jumlah kontrak Pydantic (schemas.py), dimitigasi oleh 34 Pytest otomatis yang memvalidasi kontrak ujung-ke-ujung.
+* **Negatif / Mitigasi:** Menambah jumlah kontrak Pydantic (schemas.py), dimitigasi oleh 41 Pytest otomatis yang memvalidasi kontrak ujung-ke-ujung.
 
 # **ADR-002: Hybrid TF-IDF \+ Metadata Regulation RAG (16 Pasal Hukum RI)**
 

@@ -1,72 +1,73 @@
-# Deployment Guide — BuktiTagih AI v2
+# Deployment Guide — BuktiTagih AI v2 (Vercel + Python Agent Service)
 
-Architecture: **Next.js 15 PWA frontend** (Vercel) + **Python FastAPI agent-service** (Render / Railway / Google Cloud Run) + optional **Supabase PostgreSQL**. Target: publicly reachable, zero-login, active through 30 Jan 2027.
+Panduan ini menjawab langsung cara deploy **BuktiTagih AI v2** ke produksi secara stabil dan gratis/berbiaya minimal hingga akhir kompetisi **Tech League 2026 (30 Januari 2027)**.
 
-## 1. Environment Variables
+---
 
-### Frontend (Vercel Project Settings)
+## Ringkasan Jawaban: Apakah Bisa di Vercel?
 
-| Variable | Example | Notes |
-|---|---|---|
-| `NEXT_PUBLIC_AGENT_API_URL` | `https://buktitagih-agent.onrender.com` | Public base URL of the FastAPI service (browser `fetch`). |
+- **Frontend (`app/` Next.js 15 + PWA):** **100% Bisa & Direkomendasikan langsung di Vercel Hobby (Gratis).** Tidak butuh login, CDN global cepat, mendukung HTTPS otomatis untuk Web Crypto `SHA-256`.
+- **Backend (`agent-service/` FastAPI + Hybrid RAG + SSE + SQLite):** **Disarankan di host khusus Python (Render / Railway / Google Cloud Run)** dengan blueprint [`agent-service/Dockerfile`](../agent-service/Dockerfile) daripada Vercel Python Serverless, karena 4 alasan teknis:
+  1. **Ukuran Dependency:** `scikit-learn` + `numpy` + `scipy` mudah mendekati/melewati batas ukuran bundle `250 MB` Vercel Python Serverless.
+  2. **Streaming SSE Jangka Panjang:** Pipeline 6-tool streaming (`/investigate`) lebih stabil pada proses `uvicorn` standar daripada Serverless function yang rawan timeout.
+  3. **Persistensi Database (`SQLite`):** Sistem file `/tmp` di Serverless terhapus tiap *cold start*, sedangkan di Render/Railway (atau Cloud Run + Postgres) status kasus tetap persisten (*sesuai saran mentoring Hacktiv8: jangan in-memory!*).
+  4. **Rate Limiter Per-IP:** Memori sliding-window rate limiter bekerja akurat di 1 instance proses berjalan.
 
-### Agent Service (Backend host)
+> **Opsional Vercel Python runtime:** [`agent-service/vercel.json`](../agent-service/vercel.json) tetap disediakan untuk deployment cepat/fallback. Pada Vercel, `CaseStore` otomatis memakai SQLite di `/tmp` (`CASE_DB_PATH` atau `/tmp/buktitagih_cases.db`) sehingga data tidak persisten antar cold start. Gunakan `DATABASE_URL` (Supabase/PostgreSQL) untuk persistensi penuh.
 
-| Variable | Required | Notes |
-|---|---|---|
-| `ALLOWED_ORIGINS` | Yes | Comma-separated frontend origins, e.g. `https://buktitagih.vercel.app`. Include a preview URL only if needed. |
-| `GEMINI_API_KEY` | Optional | Demos work without a key via cached synthetic analyses + deterministic fallback. Set for fresh uploads / live Co-Pilot. |
-| `GEMINI_PRIMARY_MODEL` | No | Default `gemini-3.5-flash-lite`. |
-| `GEMINI_FALLBACK_MODEL` | No | Default `gemini-3.6-flash`. |
-| `GEMINI_MODEL_CASCADE` | No | Default `gemini-3.5-flash,gemini-3.8-flash`. |
-| `DATABASE_URL` | No | Supabase Session/Transaction Pooler URI. When empty, SQLite is used at `agent-service/data/cases.db`. |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | No | Server-side metadata only; never expose to the browser. |
-| `RATE_LIMIT_MAX_REQUESTS` | No | Default `60` requests per IP per window. |
-| `RATE_LIMIT_WINDOW_SECONDS` | No | Default `60` seconds. |
-| `RESEND_API_KEY` | No | Optional; official regulator domains are always diverted to sandbox and never sent through Resend. |
-| `SANDBOX_ALLOWED_RECIPIENTS` | No | Default `demo-sandbox@buktitagih.local`. |
+---
 
-## 2. Deploy the Agent Service (Render Web Service / Cloud Run)
+## Langkah 1 — Deploy Backend (`agent-service/`) ke Render / Railway / Cloud Run
 
-1. Build command: `pip install -e .` inside `agent-service/`.
-2. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (Render) or `--port 8080` (Cloud Run).
-3. Health check path: `/health`.
-4. Set environment variables above. Add `ALLOWED_ORIGINS` with the exact Vercel production URL.
-5. For persistent storage on ephemeral hosts (Render free/Cloud Run), configure Supabase:
-   - Create a Supabase project.
-   - Run `agent-service/supabase/schema.sql` in the SQL editor (or let `PostgresCaseStore` apply it on startup).
-   - Set `DATABASE_URL` to the pooler connection string.
-6. Verify `GET https://<backend>/health` returns `status: ok`, `rag_corpus_chunks: 16`, and the expected `storage_backend` (`postgresql` or `sqlite`).
+Gunakan [`agent-service/Dockerfile`](../agent-service/Dockerfile) dengan **Root Directory = `agent-service`**:
 
-> SSE note: keep the host on a platform that supports long-lived streaming responses (Render or Cloud Run). Avoid serverless Python functions for the agent service (bundle size, timeout, ephemeral SQLite).
+### Opsi A: Render Web Service (Paling Praktis / Gratis)
+1. Buat **New Web Service** di Render, sambungkan ke repo `MahdiHbb1/buktitagih-agent`.
+2. Set:
+   - **Root Directory:** `agent-service`
+   - **Runtime:** `Docker` (otomatis membaca `agent-service/Dockerfile`)
+   - **Health Check Path:** `/health`
+3. Tambahkan **Environment Variables** berikut:
+   - `GEMINI_API_KEY` = *API key Google AI Studio (`AQ...`)* *(opsional bila hanya ingin menjalankan 2 skenario demo sintetis; wajib agar upload screenshot baru berjalan live)*
+   - `ALLOWED_ORIGINS` = `http://localhost:3000,https://<domain-vercel-kamu>.vercel.app`
+   - `RATE_LIMIT_MAX_REQUESTS` = `60` *(isi `0` untuk menonaktifkan limiter saat load test)*
+   - `RATE_LIMIT_WINDOW_SECONDS` = `60`
+   - `CASE_RETENTION_HOURS` = `24`
+   - `SANDBOX_ALLOWED_RECIPIENTS` = `demo-sandbox@buktitagih.local`
+   - `DATABASE_URL` = *(opsional)* Session/Transaction Pooler URI Supabase/PostgreSQL; bila kosong memakai SQLite
+   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` = *(opsional, server-side saja; jangan pernah diekspos ke browser)*
+   - `RESEND_API_KEY` = *(opsional)* untuk pengiriman email sandbox non-regulator; domain regulator resmi selalu dialihkan ke sandbox
+4. Setelah deploy hijau, uji `https://<url-backend>.onrender.com/health` dan pastikan muncul `"status": "ok"`, `rag_corpus_chunks: 16`, serta `storage_backend` (`sqlite` atau `postgresql`).
 
-## 3. Deploy the Frontend (Vercel)
+### Catatan Anti Cold-Start (Pelajaran dari Video Mentoring)
+Tier gratis Render/hosting tertidur setelah ~15 menit idle. **Selalu buka URL aplikasi (`/` + klik `/health`) 3–5 menit sebelum jadwal demo/live Final Zoom** agar container sudah hangat (*warm-up*).
 
-1. Import the repository in Vercel; framework preset **Next.js**, root directory repository root.
-2. Set `NEXT_PUBLIC_AGENT_API_URL` to the backend HTTPS URL.
-3. Build command `npm run build`, output handled automatically by Next.js.
-4. After deployment, confirm:
-   - Landing page loads with both 1-click demo cards (requires backend reachable).
-   - `manifest.json`, `sw.js`, and `/icons/icon-192.png` return `200`.
-   - No mixed-content warnings (backend must be HTTPS).
-   - Service worker registers and the app is installable ("Tambahkan ke Layar Utama").
+---
 
-## 4. Sandbox & Safety Checklist
+## Langkah 2 — Deploy Frontend (`Next.js 15`) ke Vercel
 
-- `/execute` returns `HTTP 409` until Gate 1/2 state is valid; terminal cases remain locked.
-- Sending to `@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, or `@afpi.or.id` is diverted to `demo-sandbox@buktitagih.local` with `sandbox_diverted: true`.
-- PII selected at Gate 1/2 is replaced with `[DISENSOR]` in persisted `draft_package`, `final_pdf_data`, and the email body/receipt; restored Gate 1 selections persist across reloads.
-- Rate limiter protects public endpoints; `/health`, `/docs`, `/openapi.json` are exempt.
+1. Masuk ke Vercel → **Add New Project** → impor repo `MahdiHbb1/buktitagih-agent`.
+2. Biarkan **Root Directory** pada root repositori (`.`). Vercel otomatis mendeteksi Next.js 15 dan memakai [`vercel.json`](../vercel.json).
+3. Tambahkan **Environment Variable**:
+   - `NEXT_PUBLIC_AGENT_API_URL` = `https://<url-backend>.onrender.com` *(tanpa garis miring `/` di akhir)*
+4. Klik **Deploy**.
+5. Setelah mendapat URL produksi (mis. `https://buktitagih-agent.vercel.app`), **kembali ke pengaturan backend (`ALLOWED_ORIGINS`)** dan pastikan domain Vercel tersebut tercantum persis lalu *restart/redeploy* backend.
 
-## 5. Post-Deploy QA
+---
 
-```bash
-# Backend
-cd agent-service && pytest tests/ -v   # expect 34 passed
+## Langkah 3 — Database Persisten (Supabase / PostgreSQL, Opsional)
 
-# Frontend
-npm run lint
-npm run build
-```
+- **SQLite (default):** tanpa konfigurasi, data tersimpan di `agent-service/data/cases.db` (lokal) atau `/tmp/buktitagih_cases.db` (Vercel). Cocok untuk demo lokal.
+- **Supabase / PostgreSQL:** buat project Supabase, jalankan [`agent-service/supabase/schema.sql`](../agent-service/supabase/schema.sql) di SQL Editor (atau biarkan `PostgresCaseStore` menerapkan DDL saat startup), lalu set `DATABASE_URL` ke connection string pooler.
+- Tabel ternormalisasi mencakup `cases`, `evidence`, `extracted_entities` (dengan `confidence NUMERIC(5,2)`), `agent_runs`, `agent_steps`, `analyses`, `drafts`, `approval_logs` (termasuk kolom audit `actor`, `action`, `result`, `document_hash`), `regulations`, dan `legality_registry`.
+- **Retensi & penghapusan (UU PDP 27/2022):** kasus lebih tua dari `CASE_RETENTION_HOURS` dibersihkan otomatis; pengguna dapat menghapus kasus via `DELETE /agent/cases/{case_id}`.
 
-Manual QA: run both 1-click demos, edit one entity + toggle PII at Gate 1, verify the preview updates on PDF/email/reply tabs, save Gate 1, approve Gate 2, confirm the receipt + audit trail (timestamp/actor/action/result/document hash), print PDF, and check the browser console for 0 errors.
+---
+
+## Langkah 4 — Smoke Test Wajib Setelah Deploy
+
+Jalankan pemeriksaan ini setelah deploy sebelum menaruh URL di Proposal, Poster QR Code, dan Dashboard Tech League:
+1. Buka `https://<domain-vercel>.vercel.app` lewat HP (atau Mode Incognito) — pastikan halaman langsung terbuka **tanpa login** dan scroll vertikal mulus.
+2. Klik kartu simulasi **Pinjol Ilegal (`PinjamKilat Abadi`)** — verifikasi live trace 6 tool selesai, status kasus muncul, & `GET /health` backend aktif.
+3. Di Langkah 2 & 3, centang redaksi PII `[DISENSOR]`, centang **3 checkbox wajib Gate 2**, coba tombol **Salin Format Portal APPK OJK**, lalu klik **Setujui & Eksekusi Laporan**. Pastikan audit trail menampilkan aktor, aksi, hasil, dan hash dokumen final.
+4. Cek DevTools Console (`0` error), pastikan manifest + service worker PWA terpasang, dan verifikasi bahwa bukti QR pada poster langsung menuju URL Vercel aktif hingga **30 Januari 2027**.

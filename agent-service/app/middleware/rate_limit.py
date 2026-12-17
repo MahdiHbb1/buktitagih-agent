@@ -22,7 +22,7 @@ class SlidingWindowRateLimiter:
         window_seconds: int = 60,
         clock: Callable[[], float] | None = None,
     ) -> None:
-        self.max_requests = max(1, max_requests)
+        self.max_requests = max(0, max_requests)
         self.window_seconds = max(1, window_seconds)
         self._clock = clock or time.monotonic
         self._hits: dict[str, deque[float]] = defaultdict(deque)
@@ -31,9 +31,14 @@ class SlidingWindowRateLimiter:
     def check(self, client_ip: str) -> tuple[bool, int, int]:
         """Check whether a request from client_ip is allowed.
 
+        A max_requests value of 0 disables rate limiting.
+
         Returns:
             Tuple of (allowed, remaining_requests, retry_after_seconds).
         """
+        if self.max_requests <= 0:
+            return True, 0, 0
+
         now = self._clock()
         cutoff = now - self.window_seconds
 

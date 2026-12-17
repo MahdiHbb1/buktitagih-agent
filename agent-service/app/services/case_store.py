@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-from datetime import datetime, timezone
+import tempfile
+import threading
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -27,6 +29,22 @@ class CaseStoreProtocol(Protocol):
     def list_cases(self, limit: int = 20) -> list[dict[str, Any]]:
         """List recent case summaries without exposing raw PII entities."""
 
+    def delete(self, case_id: str) -> bool:
+        """Erase a persisted case record (UU PDP 27/2022 right to erasure)."""
+
+    def prune_expired(self, ttl_hours: int) -> int:
+        """Purge expired case records older than ttl_hours for data minimization."""
+
+
+def _resolve_default_db_path() -> str:
+    """Resolve SQLite path, falling back to /tmp when running in Vercel's read-only filesystem."""
+    explicit_path = os.getenv("CASE_DB_PATH", "").strip()
+    if explicit_path:
+        return explicit_path
+    if os.getenv("VERCEL", "").strip():
+        return str(Path(tempfile.gettempdir()) / "buktitagih_cases.db")
+    return str(_DEFAULT_DB_PATH)
+
 
 def _summarize_case_row(case_id: str, status: str, payload: dict[str, Any], updated_at: str) -> dict[str, Any]:
     legality = payload.get("legality") or {}
@@ -47,62 +65,91 @@ class CaseStore:
     backend_name = "sqlite"
 
     def __init__(self, db_path: str | None = None) -> None:
-        self._db_path = db_path or str(_DEFAULT_DB_PATH)
+        self._db_path = db_path or _resolve_default_db_path()
         if self._db_path != ":memory:":
             Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._init_schema()
 
     def _init_schema(self) -> None:
-        self._conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS agent_cases (
-                case_id TEXT PRIMARY KEY,
-                status TEXT NOT NULL,
-                payload_json TEXT NOT NULL,
-                updated_at TEXT NOT NULL
+        with self._lock:
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS agent_cases (
+                    case_id TEXT PRIMARY KEY,
+                    status TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
-        self._conn.commit()
+            self._conn.commit()
 
     def save(self, case_id: str, record: dict[str, Any]) -> dict[str, Any]:
         """Persist or update a complete case record."""
         now_iso = datetime.now(timezone.utc).isoformat()
         payload_json = json.dumps(record, ensure_ascii=False, default=str)
-        self._conn.execute(
-            """
-            INSERT INTO agent_cases (case_id, status, payload_json, updated_at)
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT(case_id) DO UPDATE SET
-                status = excluded.status,
-                payload_json = excluded.payload_json,
-                updated_at = excluded.updated_at
-            """,
-            (case_id, str(record.get("status", "INVESTIGATING")), payload_json, now_iso),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO agent_cases (case_id, status, payload_json, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(case_id) DO UPDATE SET
+                    status = excluded.status,
+                    payload_json = excluded.payload_json,
+                    updated_at = excluded.updated_at
+                """,
+                (case_id, str(record.get("status", "INVESTIGATING")), payload_json, now_iso),
+            )
+            self._conn.commit()
         return record
 
     def get(self, case_id: str) -> dict[str, Any] | None:
         """Load a persisted case record by case_id."""
-        cur = self._conn.execute(
-            "SELECT payload_json FROM agent_cases WHERE case_id = ?",
-            (case_id,),
-        )
-        row = cur.fetchone()
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT payload_json FROM agent_cases WHERE case_id = ?",
+                (case_id,),
+            )
+            row = cur.fetchone()
         if not row:
             return None
         return json.loads(row[0])
 
+    def delete(self, case_id: str) -> bool:
+        """Erase a persisted case record cleanly (UU PDP 27/2022 right to erasure)."""
+        with self._lock:
+            cur = self._conn.execute(
+                "DELETE FROM agent_cases WHERE case_id = ?",
+                (case_id,),
+            )
+            self._conn.commit()
+            return cur.rowcount > 0
+
+    def prune_expired(self, ttl_hours: int) -> int:
+        """Purge expired case records older than ttl_hours for data minimization."""
+        if ttl_hours <= 0:
+            return 0
+        cutoff_iso = (datetime.now(timezone.utc) - timedelta(hours=ttl_hours)).isoformat()
+        with self._lock:
+            cur = self._conn.execute(
+                "DELETE FROM agent_cases WHERE updated_at < ?",
+                (cutoff_iso,),
+            )
+            self._conn.commit()
+            return int(cur.rowcount or 0)
+
     def list_cases(self, limit: int = 20) -> list[dict[str, Any]]:
         """List recent case summaries without exposing raw PII entities."""
-        cur = self._conn.execute(
-            "SELECT case_id, status, payload_json, updated_at FROM agent_cases ORDER BY updated_at DESC LIMIT ?",
-            (max(1, min(limit, 100)),),
-        )
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT case_id, status, payload_json, updated_at FROM agent_cases ORDER BY updated_at DESC LIMIT ?",
+                (max(1, min(limit, 100)),),
+            )
+            rows = cur.fetchall()
         items: list[dict[str, Any]] = []
-        for case_id, status, payload_json, updated_at in cur.fetchall():
+        for case_id, status, payload_json, updated_at in rows:
             payload = json.loads(payload_json)
             items.append(_summarize_case_row(case_id, status, payload, updated_at))
         return items
@@ -369,6 +416,27 @@ class PostgresCaseStore:
                         )
                     )
                 return items
+
+    def delete(self, case_id: str) -> bool:
+        """Erase a persisted case record and cascaded child rows."""
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM cases WHERE case_id = %s", (case_id,))
+                deleted = cur.rowcount > 0
+            conn.commit()
+        return deleted
+
+    def prune_expired(self, ttl_hours: int) -> int:
+        """Purge expired case records older than ttl_hours."""
+        if ttl_hours <= 0:
+            return 0
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=ttl_hours)
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM cases WHERE updated_at < %s", (cutoff,))
+                pruned = int(cur.rowcount or 0)
+            conn.commit()
+        return pruned
 
 
 def create_case_store() -> CaseStoreProtocol:

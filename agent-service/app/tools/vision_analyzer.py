@@ -7,7 +7,6 @@ import json
 import os
 import re
 import time
-from pathlib import Path
 from typing import Any, Protocol
 
 from app.data.demo_scenarios import get_demo_cached_analyses
@@ -61,9 +60,6 @@ class GoogleGenAIClient:
             if "," in payload and payload.startswith("data:"):
                 payload = payload.split(",", 1)[1]
             raw_bytes = base64.b64decode(payload)
-            parts.append(self._types.Part.from_bytes(data=raw_bytes, mime_type=evidence.mime_type))
-        elif evidence.file_path and Path(evidence.file_path).exists():
-            raw_bytes = Path(evidence.file_path).read_bytes()
             parts.append(self._types.Part.from_bytes(data=raw_bytes, mime_type=evidence.mime_type))
 
         response = self._client.models.generate_content(
