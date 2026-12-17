@@ -344,6 +344,7 @@ buktitagih-agent/
 │   ├── ADR.md                      # Consolidated Architecture Decision Records ADR-001..005
 │   ├── adr/                        # Per-ADR records (ADR-001..005 + index)
 │   ├── evaluation-worksheet.md     # Measured 24-case synthetic benchmark results
+│   ├── worksheet-2026-12-17.md     # Daily implementation & verification worksheet
 │   ├── DEPLOYMENT.md               # Deployment guide (Vercel + FastAPI host + Supabase)
 │   ├── PRD.md                      # Product requirements
 │   ├── screenshots/                # Synthetic UI captures shown in README
