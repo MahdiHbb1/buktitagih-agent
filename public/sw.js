@@ -1,14 +1,14 @@
 /* BuktiTagih AI PWA service worker: offline app shell with network-first navigations. */
-const CACHE_NAME = 'buktitagih-shell-v1';
+const CACHE_NAME = 'buktitagih-shell-v2';
 const PRECACHE_URLS = [
   '/',
   '/kasus/baru',
   '/bantuan',
   '/manifest.json',
-  '/favicon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
+  '/icons/maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {

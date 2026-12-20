@@ -2,6 +2,12 @@
 
 Panduan ini menjawab langsung cara deploy **BuktiTagih AI v2** ke produksi secara stabil dan gratis/berbiaya minimal hingga akhir kompetisi **Tech League 2026 (30 Januari 2027)**.
 
+## Deployment Aktif Saat Ini
+
+- **Frontend (Vercel):** https://buktitagih-ai.vercel.app/
+- **Backend API (Vercel Python runtime):** https://buktitagih-agent-api.vercel.app/ — cek `https://buktitagih-agent-api.vercel.app/health`
+- Backend sudah mengizinkan origin frontend (`ALLOWED_ORIGINS`), tetapi saat ini `gemini_api_configured=false` dan `storage_backend=sqlite` (`/tmp`, tidak persisten antar cold start). Untuk produksi penuh, isi `GEMINI_API_KEY` dan `DATABASE_URL` (Supabase/PostgreSQL) di Environment Variables project backend lalu redeploy. Alternatif yang disarankan untuk persistensi file: pindahkan backend ke Render/Railway/Cloud Run dengan Dockerfile.
+
 ---
 
 ## Ringkasan Jawaban: Apakah Bisa di Vercel?

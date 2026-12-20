@@ -38,7 +38,7 @@ Zero external runtime font network dependency during CI or production builds:
 | `--accent-copper` | `#92400E` | Burnished Seal Amber for HITL accents | `6.37:1` on `#FEF3C7` |
 
 ## 4. Custom Brand Mark & Uniform Iconography
-- **Logo ("Monogram B + Amber Seal"):** [`public/logo-buktitagih.svg`](public/logo-buktitagih.svg), [`public/favicon.svg`](public/favicon.svg), and [`app/components/BrandLogo.tsx`](app/components/BrandLogo.tsx). Audited at **100/100** (`svg_audit.py`), `evenodd` architectural counters framing a Burnished Amber seal (`r=24`).
+- **Logo ("Shield Check + Amber Dot"):** [`public/icons/icon-512.png`](public/icons/icon-512.png), [`public/icons/icon-192.png`](public/icons/icon-192.png), [`public/icons/maskable-512.png`](public/icons/maskable-512.png), [`public/icons/apple-touch-icon.png`](public/icons/apple-touch-icon.png), and [`app/components/BrandLogo.tsx`](app/components/BrandLogo.tsx). BrandLogo renders the new icon + theme-aware wordmark; all PWA/favicon metadata points at the new PNG set.
 - **UI Icon Set (`app/components/BuktiIcons.tsx`):** Uniform `lucide-react` strokes calibrated at `strokeWidth={1.75}` with `flexShrink: 0`.
 
 ## 5. UX Architecture

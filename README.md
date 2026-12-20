@@ -1,9 +1,5 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/logo-buktitagih-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="public/logo-buktitagih.svg" />
-    <img src="public/logo-buktitagih.svg" alt="BuktiTagih AI Monogram B Logo" width="84" height="84" />
-  </picture>
+  <img src="public/icons/icon-512.png" alt="Logo BuktiTagih AI" width="88" height="88" />
   <h1>BuktiTagih AI</h1>
   <p>
     <strong>Agentic Digital-Forensics &amp; Human-in-the-Loop Legal Companion for Consumer Debt-Collection Protection.</strong>
@@ -24,6 +20,7 @@
   </p>
 
   <p>
+    <a href="https://buktitagih-ai.vercel.app/"><strong>Live Demo</strong></a> ·
     <a href="#key-features"><strong>Key Features</strong></a> ·
     <a href="#tech-stack"><strong>Tech Stack</strong></a> ·
     <a href="#getting-started"><strong>Getting Started</strong></a> ·
@@ -44,7 +41,7 @@
 
 ## Key Features
 
-1. **Zero Login Wall + 2 One-Click 100%-Synthetic Simulations:** Open `http://127.0.0.1:3000` and test full autonomous investigation immediately — either an **Illegal Lender (`PinjamKilat Abadi` → Satgas PASTI + Polri + Komdigi)** with an intentional blurry screenshot (`demo-a-ev-3`), or a **Licensed OJK Fintech Flooding case (`PinjamAman Resmi` → APPK OJK + AFPI)** exceeding `3x/day` contacts.
+1. **Zero Login Wall + 2 One-Click 100%-Synthetic Simulations:** Open **https://buktitagih-ai.vercel.app/** (or `http://127.0.0.1:3000` locally) and test full autonomous investigation immediately — either an **Illegal Lender (`PinjamKilat Abadi` → Satgas PASTI + Polri + Komdigi)** with an intentional blurry screenshot (`demo-a-ev-3`), or a **Licensed OJK Fintech Flooding case (`PinjamAman Resmi` → APPK OJK + AFPI)** exceeding `3x/day` contacts.
 2. **6-Tool Autonomous Agent with Live SSE Streaming:** Instead of a single fragile prompt, [`orchestrator.py`](agent-service/app/agent/orchestrator.py) decomposes multi-evidence intake (`3–10` files) into 6 observable tool steps with live execution timings (`ms`):
    `analyze_evidence_vision` → `check_ojk_legality` → `correlate_case_timeline` → `retrieve_regulations` → `synthesize_case_guidance` → `prepare_complaint_plan`.
 3. **Two Mandatory Human-in-the-Loop Gates (`HTTP 409` Lock):**
