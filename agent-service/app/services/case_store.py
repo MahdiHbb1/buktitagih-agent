@@ -167,7 +167,9 @@ class PostgresCaseStore:
     def _connect(self):
         import psycopg
 
-        return psycopg.connect(self._database_url, autocommit=False)
+        # Disable server-side prepared statements so Supabase's transaction
+        # pooler (PgBouncer/Supavisor) can reuse connections safely in serverless.
+        return psycopg.connect(self._database_url, autocommit=False, prepare_threshold=None)
 
     def _init_schema(self) -> None:
         if not _SCHEMA_SQL_PATH.exists():
