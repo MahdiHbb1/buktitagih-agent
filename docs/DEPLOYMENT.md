@@ -35,7 +35,7 @@ Gunakan [`agent-service/Dockerfile`](../agent-service/Dockerfile) dengan **Root 
    - `CASE_RETENTION_HOURS` = `24`
    - `SANDBOX_ALLOWED_RECIPIENTS` = `demo-sandbox@buktitagih.local`
    - `DATABASE_URL` = *(opsional)* Session/Transaction Pooler URI Supabase/PostgreSQL; bila kosong memakai SQLite
-   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` = *(opsional, server-side saja; jangan pernah diekspos ke browser)*
+   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` = *(belum dipakai runtime saat ini; disiapkan untuk integrasi Supabase Storage berikutnya — server-side saja, jangan pernah diekspos ke browser)*
    - `RESEND_API_KEY` = *(opsional)* untuk pengiriman email sandbox non-regulator; domain regulator resmi selalu dialihkan ke sandbox
 4. Setelah deploy hijau, uji `https://<url-backend>.onrender.com/health` dan pastikan muncul `"status": "ok"`, `rag_corpus_chunks: 16`, serta `storage_backend` (`sqlite` atau `postgresql`).
 
@@ -58,7 +58,7 @@ Tier gratis Render/hosting tertidur setelah ~15 menit idle. **Selalu buka URL ap
 ## Langkah 3 — Database Persisten (Supabase / PostgreSQL, Opsional)
 
 - **SQLite (default):** tanpa konfigurasi, data tersimpan di `agent-service/data/cases.db` (lokal) atau `/tmp/buktitagih_cases.db` (Vercel). Cocok untuk demo lokal.
-- **Supabase / PostgreSQL:** buat project Supabase, jalankan [`agent-service/supabase/schema.sql`](../agent-service/supabase/schema.sql) di SQL Editor (atau biarkan `PostgresCaseStore` menerapkan DDL saat startup), lalu set `DATABASE_URL` ke connection string pooler.
+- **Supabase / PostgreSQL:** buat project Supabase, jalankan [`agent-service/supabase/schema.sql`](../agent-service/supabase/schema.sql) di SQL Editor (atau biarkan `PostgresCaseStore` menerapkan DDL saat startup — `Dockerfile` sudah menyalin `supabase/schema.sql` ke image), lalu set `DATABASE_URL` ke connection string pooler.
 - Tabel ternormalisasi mencakup `cases`, `evidence`, `extracted_entities` (dengan `confidence NUMERIC(5,2)`), `agent_runs`, `agent_steps`, `analyses`, `drafts`, `approval_logs` (termasuk kolom audit `actor`, `action`, `result`, `document_hash`), `regulations`, dan `legality_registry`.
 - **Retensi & penghapusan (UU PDP 27/2022):** kasus lebih tua dari `CASE_RETENTION_HOURS` dibersihkan otomatis; pengguna dapat menghapus kasus via `DELETE /agent/cases/{case_id}`.
 
@@ -69,5 +69,6 @@ Tier gratis Render/hosting tertidur setelah ~15 menit idle. **Selalu buka URL ap
 Jalankan pemeriksaan ini setelah deploy sebelum menaruh URL di Proposal, Poster QR Code, dan Dashboard Tech League:
 1. Buka `https://<domain-vercel>.vercel.app` lewat HP (atau Mode Incognito) — pastikan halaman langsung terbuka **tanpa login** dan scroll vertikal mulus.
 2. Klik kartu simulasi **Pinjol Ilegal (`PinjamKilat Abadi`)** — verifikasi live trace 6 tool selesai, status kasus muncul, & `GET /health` backend aktif.
-3. Di Langkah 2 & 3, centang redaksi PII `[DISENSOR]`, centang **3 checkbox wajib Gate 2**, coba tombol **Salin Format Portal APPK OJK**, lalu klik **Setujui & Eksekusi Laporan**. Pastikan audit trail menampilkan aktor, aksi, hasil, dan hash dokumen final.
-4. Cek DevTools Console (`0` error), pastikan manifest + service worker PWA terpasang, dan verifikasi bahwa bukti QR pada poster langsung menuju URL Vercel aktif hingga **30 Januari 2027**.
+3. Buka **Buat Kasus Baru**, unggah **3 berkas sintetis** (mis. 2 PNG + 1 TXT/PDF, total ≤ 15 MB), pastikan tidak ada error `sessionStorage`/kuota, live trace selesai, dan reload halaman tetap memuat kasus. Uji juga satu berkas > 5 MB atau 2 berkas untuk memastikan validasi menolak dengan pesan jelas.
+4. Di Langkah 2 & 3, centang redaksi PII `[DISENSOR]`, centang **3 checkbox wajib Gate 2**, coba tombol **Salin Format Portal APPK OJK**, lalu klik **Setujui & Eksekusi Laporan**. Pastikan audit trail menampilkan aktor, aksi, hasil, dan hash dokumen final.
+5. Cek DevTools Console (`0` error), pastikan manifest + service worker PWA terpasang, dan verifikasi bahwa bukti QR pada poster langsung menuju URL Vercel aktif hingga **30 Januari 2027**.

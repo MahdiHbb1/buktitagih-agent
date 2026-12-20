@@ -24,7 +24,7 @@ Kumpulan Architecture Decision Records (ADR) ini mendokumentasikan pilihan arsit
 
 * *Kekurangan:* Tidak ada tool calling nyata, rawan halusinasi status OJK/pasal, tidak ada korelasi lintas-bukti (\>3x/hari), dan tidak punya gerbang persetujuan manusia.
 
-1. **6-Tool Explicit Orchestrator (orchestrator.py) dengan Jalur Bercabang:** Memecah investigasi multi-bukti (1–10 berkas) menjadi 6 sub-task berurutan dengan *Server-Sent Events* (SSE) trace dan pemisahan tegas antara komponen probabilistik dan deterministik.
+1. **6-Tool Explicit Orchestrator (orchestrator.py) dengan Jalur Bercabang:** Memecah investigasi multi-bukti (3–10 berkas) menjadi 6 sub-task berurutan dengan *Server-Sent Events* (SSE) trace dan pemisahan tegas antara komponen probabilistik dan deterministik.
 
 ## **Keputusan**
 

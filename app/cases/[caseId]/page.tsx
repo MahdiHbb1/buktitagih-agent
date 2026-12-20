@@ -23,13 +23,14 @@ import {
   CaseStatus,
   CopilotResponse,
   EntityItem,
-  EvidenceInputPayload,
   executeCaseApproval,
   getCase,
   investigateCaseStream,
+  investigateCaseUploadStream,
   TraceEvent,
   verifyCaseGateOne,
 } from '../../services/agentApi';
+import { deleteUploadBatch, getUploadBatch, type UploadBatch } from '../../utils/uploadBatch';
 import styles from './workspace.module.css';
 
 function CaseWorkspaceInner() {
@@ -103,6 +104,13 @@ function CaseWorkspaceInner() {
       }
     };
 
+    const onTraceEvent = (ev: TraceEvent) => {
+      if (ev.event === 'plan_created' && ev.steps) {
+        setPlanSteps(ev.steps);
+      }
+      setTraceEvents((prev) => [...prev, ev]);
+    };
+
     const run = async () => {
       setLoading(true);
       setErrorMsg('');
@@ -119,6 +127,9 @@ function CaseWorkspaceInner() {
           try {
             const existing = await getCase(caseId);
             hydrateFromRecord(existing);
+            if (sourceParam === 'upload') {
+              void deleteUploadBatch(caseId).catch(() => undefined);
+            }
             setLoading(false);
             return;
           } catch {
@@ -126,42 +137,38 @@ function CaseWorkspaceInner() {
           }
         }
 
-        let evidences: EvidenceInputPayload[] | undefined;
+        let finalRec: CaseRecord;
         if (sourceParam === 'upload') {
-          const rawBatch = window.sessionStorage.getItem(`buktitagih_batch_${caseId}`);
-          if (rawBatch) {
-            const parsed = JSON.parse(rawBatch) as {
-              evidences: EvidenceInputPayload[];
-              recipientEmail?: string;
-              autoRedactPii?: boolean;
-            };
-            evidences = parsed.evidences;
-            if (parsed.recipientEmail) setRecipientEmail(parsed.recipientEmail);
-            if (typeof parsed.autoRedactPii === 'boolean') {
-              autoRedactDefault = parsed.autoRedactPii;
-            }
+          let batch: UploadBatch | null = null;
+          try {
+            batch = await getUploadBatch(caseId);
+          } catch {
+            throw new Error(
+              'Penyimpanan lokal browser (IndexedDB) tidak dapat diakses. Izinkan penyimpanan situs lalu unggah ulang berkas.',
+            );
           }
-        }
-
-        if (!demoScenarioId && (!evidences || evidences.length === 0)) {
-          throw new Error(
-            'Kasus tidak ditemukan di penyimpanan agen dan tidak ada berkas unggahan aktif.',
+          if (!batch || batch.files.length === 0) {
+            throw new Error(
+              'Berkas unggahan tidak ditemukan di penyimpanan browser. Silakan unggah ulang dari halaman Buat Kasus.',
+            );
+          }
+          if (batch.recipientEmail) setRecipientEmail(batch.recipientEmail);
+          autoRedactDefault = batch.autoRedactPii;
+          finalRec = await investigateCaseUploadStream(
+            caseId,
+            batch.files,
+            batch.contextHeader,
+            onTraceEvent,
+          );
+          void deleteUploadBatch(caseId).catch(() => undefined);
+        } else {
+          finalRec = await investigateCaseStream(
+            caseId,
+            { demo_scenario_id: demoScenarioId },
+            onTraceEvent,
           );
         }
 
-        const finalRec = await investigateCaseStream(
-          caseId,
-          {
-            demo_scenario_id: demoScenarioId,
-            evidences,
-          },
-          (ev) => {
-            if (ev.event === 'plan_created' && ev.steps) {
-              setPlanSteps(ev.steps);
-            }
-            setTraceEvents((prev) => [...prev, ev]);
-          },
-        );
         try {
           window.sessionStorage.setItem(persistedKey, '1');
         } catch {

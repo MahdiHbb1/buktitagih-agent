@@ -7,7 +7,7 @@
 ## Pilihan yang Dipertimbangkan
 1. **Single-shot Prompt Wrapper (Model v1):** Mengirim 1 gambar ke LLM dan meminta jawaban panjang sekaligus.
    - *Kekurangan:* Tidak ada tool calling nyata, rawan halusinasi status OJK/pasal, tidak ada korelasi lintas-bukti (`>3x/hari`), dan tidak punya gerbang persetujuan manusia.
-2. **6-Tool Explicit Orchestrator (`orchestrator.py`) dengan Jalur Bercabang:** Memecah investigasi multi-bukti (`1–10` berkas) menjadi 6 sub-task berurutan dengan *Server-Sent Events* (`SSE`) trace dan pemisahan tegas antara komponen probabilistik dan deterministik.
+2. **6-Tool Explicit Orchestrator (`orchestrator.py`) dengan Jalur Bercabang:** Memecah investigasi multi-bukti (`3–10` berkas) menjadi 6 sub-task berurutan dengan *Server-Sent Events* (`SSE`) trace dan pemisahan tegas antara komponen probabilistik dan deterministik.
 
 ## Keputusan
 Mengadopsi **6-Tool Explicit Orchestrator** di [`agent-service/app/agent/orchestrator.py`](../../agent-service/app/agent/orchestrator.py):

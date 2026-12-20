@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '../../components/AppShell';
 import {
@@ -14,33 +14,44 @@ import {
   IconUpload,
 } from '../../components/BuktiIcons';
 import { CaseStepper } from '../../components/CaseStepper';
+import { computeSha256Hex } from '../../services/agentApi';
+import { generateCaseId } from '../../utils/caseId';
 import {
-  computeSha256Hex,
-  EvidenceInputPayload,
-  readFileAsBase64,
-  readTextSnippetIfPlain,
-} from '../../services/agentApi';
+  MAX_UPLOAD_FILE_BYTES,
+  MAX_UPLOAD_FILES,
+  MIN_UPLOAD_FILES,
+  saveUploadBatch,
+  StoredUploadFile,
+} from '../../utils/uploadBatch';
 import styles from './upload.module.css';
 
 interface QueuedFile {
   id: string;
   file: File;
   sha256: string;
-  rawText: string | null;
-  contentBase64: string | null;
   tooLarge: boolean;
+  unsupported: boolean;
 }
 
 const ISSUE_CHIPS = ['Ancaman', 'Data disebar', 'Telepon berulang', 'Lainnya'] as const;
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.pdf', '.txt']);
+const MIME_BY_EXTENSION: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain',
+};
+
+function getFileExtension(fileName: string): string {
+  const dotIndex = fileName.lastIndexOf('.');
+  return dotIndex >= 0 ? fileName.slice(dotIndex).toLowerCase() : '';
+}
 
 export default function NewCasePage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const draftCaseId = useMemo(
-    () => `BT-${Math.floor(1000 + Math.random() * 9000)}`,
-    [],
-  );
+  const [draftCaseId, setDraftCaseId] = useState('');
 
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const [hashingFiles, setHashingFiles] = useState(false);
@@ -54,6 +65,11 @@ export default function NewCasePage() {
   const [formError, setFormError] = useState('');
   const [startingCase, setStartingCase] = useState(false);
 
+  useEffect(() => {
+    // Generate after mount so SSR markup and first client render match (no hydration mismatch).
+    setDraftCaseId((prev) => prev || generateCaseId('BT'));
+  }, []);
+
   const toggleIssue = (chip: string) => {
     setSelectedIssues((prev) =>
       prev.includes(chip) ? prev.filter((item) => item !== chip) : [...prev, chip],
@@ -64,15 +80,19 @@ export default function NewCasePage() {
     if (!fileList || fileList.length === 0) return;
     setFormError('');
     const incoming = Array.from(fileList);
-    const remaining = 10 - queuedFiles.length;
+    const remaining = MAX_UPLOAD_FILES - queuedFiles.length;
     if (remaining <= 0) {
-      setFormError('Maksimal 10 berkas bukti per kasus agar penyelidikan tetap terarah.');
+      setFormError(
+        `Maksimal ${MAX_UPLOAD_FILES} berkas bukti per kasus agar penyelidikan tetap terarah.`,
+      );
       return;
     }
 
     const accepted = incoming.slice(0, remaining);
     if (incoming.length > remaining) {
-      setFormError(`Hanya ${remaining} berkas pertama yang ditambahkan (maksimal 10 berkas).`);
+      setFormError(
+        `Hanya ${remaining} berkas pertama yang ditambahkan (maksimal ${MAX_UPLOAD_FILES} berkas).`,
+      );
     }
 
     setHashingFiles(true);
@@ -80,22 +100,25 @@ export default function NewCasePage() {
       const processed: QueuedFile[] = [];
       for (let i = 0; i < accepted.length; i += 1) {
         const f = accepted[i];
-        const tooLarge = f.size > MAX_FILE_BYTES;
-        const [sha256, rawText, contentBase64] = await Promise.all([
-          computeSha256Hex(f),
-          readTextSnippetIfPlain(f),
-          tooLarge ? Promise.resolve(null) : readFileAsBase64(f, MAX_FILE_BYTES),
-        ]);
+        const extension = getFileExtension(f.name);
+        const unsupported = !ALLOWED_EXTENSIONS.has(extension);
+        const tooLarge = f.size > MAX_UPLOAD_FILE_BYTES;
+        const sha256 = unsupported || tooLarge ? '' : await computeSha256Hex(f);
         processed.push({
-          id: `ev-${Date.now()}-${i}`,
+          id: generateCaseId('ev'),
           file: f,
           sha256,
-          rawText,
-          contentBase64,
           tooLarge,
+          unsupported,
         });
       }
       setQueuedFiles((prev) => [...prev, ...processed]);
+      const invalidCount = processed.filter((item) => item.tooLarge || item.unsupported).length;
+      if (invalidCount > 0) {
+        setFormError(
+          `${invalidCount} berkas tidak valid dan tidak akan diunggah (format JPG/PNG/PDF/TXT, maks 5 MB per berkas).`,
+        );
+      }
     } catch {
       setFormError('Gagal menghitung sidik jari SHA-256 pada salah satu berkas.');
     } finally {
@@ -118,15 +141,20 @@ export default function NewCasePage() {
     setQueuedFiles((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const validFiles = queuedFiles.filter((f) => !f.tooLarge);
+  const validFiles = queuedFiles.filter((f) => !f.tooLarge && !f.unsupported);
+  const missingFilesCount = Math.max(0, MIN_UPLOAD_FILES - validFiles.length);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validFiles.length === 0) {
-      setFormError('Unggah minimal 1 berkas bukti yang valid (maks 5 MB/berkas) untuk memulai.');
+    if (!draftCaseId) return;
+    if (validFiles.length < MIN_UPLOAD_FILES) {
+      setFormError(
+        `Unggah minimal ${MIN_UPLOAD_FILES} berkas bukti yang valid (maks ${MAX_UPLOAD_FILES} berkas, 5 MB/berkas) untuk memulai.`,
+      );
       return;
     }
     setStartingCase(true);
+    setFormError('');
 
     const contextHeader = [
       lenderName.trim() ? `Nama aplikasi penagih: ${lenderName.trim()}` : '',
@@ -136,49 +164,55 @@ export default function NewCasePage() {
       .filter(Boolean)
       .join(' | ');
 
-    const evidences: EvidenceInputPayload[] = validFiles.map((q, idx) => ({
-      evidence_id: q.id,
-      file_name: q.file.name,
-      mime_type: q.file.type || 'application/octet-stream',
-      sha256: q.sha256,
-      raw_text:
-        idx === 0 && contextHeader
-          ? `${q.rawText || ''}\n${contextHeader}`.trim()
-          : q.rawText,
-      content_base64: q.contentBase64,
-    }));
+    const storedFiles: StoredUploadFile[] = validFiles.map((q) => {
+      const extension = getFileExtension(q.file.name);
+      return {
+        evidence_id: q.id,
+        file_name: q.file.name,
+        mime_type: q.file.type || MIME_BY_EXTENSION[extension] || 'application/octet-stream',
+        sha256: q.sha256,
+        blob: q.file,
+      };
+    });
 
     const caseUrl = `/cases/${encodeURIComponent(draftCaseId)}?source=upload`;
     try {
-      window.sessionStorage.setItem(
-        `buktitagih_batch_${draftCaseId}`,
-        JSON.stringify({
-          evidences,
-          recipientEmail: recipientEmail.trim(),
-          autoRedactPii,
-          story: story.trim(),
-          lenderName: lenderName.trim(),
-          selectedIssues,
-        }),
-      );
-      window.sessionStorage.setItem('buktitagih_latest_case_id', draftCaseId);
-      window.sessionStorage.setItem('buktitagih_latest_case_url', caseUrl);
+      // Store raw File/Blob objects in IndexedDB (no base64, no ~5 MB sessionStorage limit).
+      await saveUploadBatch({
+        caseId: draftCaseId,
+        createdAt: Date.now(),
+        files: storedFiles,
+        contextHeader,
+        recipientEmail: recipientEmail.trim(),
+        autoRedactPii,
+        story: story.trim(),
+        lenderName: lenderName.trim(),
+        selectedIssues: [...selectedIssues],
+      });
     } catch {
-      setFormError('Browser tidak dapat menyimpan berkas sementara. Coba ulangi.');
+      setFormError(
+        'Browser tidak dapat menyimpan berkas sementara (penyimpanan IndexedDB diblokir atau penuh). Izinkan penyimpanan situs di browser ini, lalu coba lagi.',
+      );
       setStartingCase(false);
       return;
     }
 
+    try {
+      window.sessionStorage.setItem('buktitagih_latest_case_id', draftCaseId);
+      window.sessionStorage.setItem('buktitagih_latest_case_url', caseUrl);
+    } catch {
+      // Ignore storage failures; case IDs remain in the URL.
+    }
     router.push(caseUrl);
   };
 
   return (
-    <AppShell activeNav="kasus" mobileBadge={`#${draftCaseId}`}>
-      <form onSubmit={handleSubmit} className={styles.pageStack}>
+    <AppShell activeNav="kasus" mobileBadge={`#${draftCaseId || 'baru'}`}>
+      <form onSubmit={(e) => void handleSubmit(e)} className={styles.pageStack}>
         <div className={styles.topMetaRow}>
-          <span className={styles.caseIdLabel}>Kasus #{draftCaseId}</span>
+          <span className={styles.caseIdLabel}>Kasus #{draftCaseId || '...'}</span>
           <span className={`${styles.countPill} tabularNums`}>
-            {queuedFiles.length} / 10 berkas
+            {queuedFiles.length} / {MAX_UPLOAD_FILES} berkas
           </span>
         </div>
 
@@ -188,13 +222,19 @@ export default function NewCasePage() {
           <div>
             <h1 className={styles.pageTitle}>Kumpulkan buktinya</h1>
             <p className={styles.pageSub}>
-              Unggah 1–10 berkas tangkapan layar atau PDF (maks 5 MB per berkas).
+              Unggah {MIN_UPLOAD_FILES}–{MAX_UPLOAD_FILES} berkas tangkapan layar, PDF, atau TXT
+              (maks 5 MB per berkas).
             </p>
           </div>
           <button
             type="submit"
             className={`${styles.primaryBtn} ${styles.desktopCta}`}
-            disabled={validFiles.length === 0 || hashingFiles || startingCase}
+            disabled={
+              validFiles.length < MIN_UPLOAD_FILES ||
+              hashingFiles ||
+              startingCase ||
+              !draftCaseId
+            }
           >
             <span>
               {startingCase ? 'Membuka penyelidikan...' : 'Jalankan penyelidikan'}
@@ -250,6 +290,13 @@ export default function NewCasePage() {
           </div>
         )}
 
+        {!hashingFiles && missingFilesCount > 0 && queuedFiles.length > 0 && (
+          <div className={styles.statusBox} role="status">
+            Tambah {missingFilesCount} berkas valid lagi — minimal {MIN_UPLOAD_FILES} bukti agar agen
+            dapat mengorelasikan bukti lintas-berkas.
+          </div>
+        )}
+
         {formError && (
           <div className={styles.alertBox} role="alert">
             <IconAlert size={18} />
@@ -262,16 +309,17 @@ export default function NewCasePage() {
           <div className={styles.vaultGrid} aria-label="Brankas bukti sementara">
             {queuedFiles.map((item) => {
               const isImage = item.file.type.startsWith('image/');
+              const isInvalid = item.tooLarge || item.unsupported;
               return (
                 <article
                   key={item.id}
-                  className={`${styles.fileCard} ${item.tooLarge ? styles.fileCardWarn : ''}`}
+                  className={`${styles.fileCard} ${isInvalid ? styles.fileCardWarn : ''}`}
                 >
                   <div className={styles.fileTop}>
                     <div className={styles.fileLeft}>
                       <span
                         className={`${styles.fileThumbIcon} ${
-                          item.tooLarge ? styles.thumbWarn : styles.thumbNeutral
+                          isInvalid ? styles.thumbWarn : styles.thumbNeutral
                         }`}
                       >
                         {isImage ? <IconFileImage size={19} /> : <IconFileText size={19} />}
@@ -280,12 +328,15 @@ export default function NewCasePage() {
                         <div className={styles.fileName}>{item.file.name}</div>
                         <div className={styles.hashRow}>
                           <span>
-                            sha256:{item.sha256.slice(0, 8)}...{item.sha256.slice(-4)}
+                            {item.sha256
+                              ? `sha256:${item.sha256.slice(0, 8)}...${item.sha256.slice(-4)}`
+                              : 'sha256: —'}
                           </span>
                           <button
                             type="button"
                             className={styles.iconActionBtn}
                             onClick={() => void handleCopyHash(item.id, item.sha256)}
+                            disabled={!item.sha256}
                             aria-label={`Salin hash SHA-256 untuk ${item.file.name}`}
                             title="Salin hash SHA-256"
                           >
@@ -308,14 +359,16 @@ export default function NewCasePage() {
                   <div className={styles.fileBottom}>
                     <span
                       className={`${styles.tagPill} ${
-                        item.tooLarge ? styles.pillWarn : styles.pillIssue
+                        isInvalid ? styles.pillWarn : styles.pillIssue
                       }`}
                     >
-                      {item.tooLarge
-                        ? 'Ukuran > 5 MB'
-                        : selectedIssues[0] || 'Siap diperiksa AI'}
+                      {item.unsupported
+                        ? 'Format tidak didukung'
+                        : item.tooLarge
+                          ? 'Ukuran > 5 MB'
+                          : selectedIssues[0] || 'Siap diperiksa AI'}
                     </span>
-                    {item.tooLarge ? (
+                    {isInvalid ? (
                       <button
                         type="button"
                         className={styles.replaceLink}
@@ -424,7 +477,12 @@ export default function NewCasePage() {
           <button
             type="submit"
             className={styles.primaryBtn}
-            disabled={validFiles.length === 0 || hashingFiles || startingCase}
+            disabled={
+              validFiles.length < MIN_UPLOAD_FILES ||
+              hashingFiles ||
+              startingCase ||
+              !draftCaseId
+            }
           >
             <span>
               {startingCase ? 'Membuka penyelidikan...' : 'Jalankan penyelidikan'}

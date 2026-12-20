@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import importlib.util
 import json
 import os
@@ -10,16 +12,21 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from app.agent.copilot import CaseCopilot, CaseLockedError
 from app.agent.orchestrator import HitlGuardError, InvestigationOrchestrator
 from app.data.demo_scenarios import get_demo_evidence_inputs, list_demo_scenarios
 from app.middleware.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
-from app.schemas import EvidenceInput, HitlApprovalPayload, HitlVerifyPayload
+from app.schemas import (
+    EvidenceInput,
+    EvidenceUploadMeta,
+    HitlApprovalPayload,
+    HitlVerifyPayload,
+)
 from app.services.case_store import CaseStoreProtocol, create_case_store
 from app.services.email_dispatcher import SandboxEmailDispatcher
 from app.tools.regulation_rag import get_corpus_size
@@ -28,6 +35,17 @@ _ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(dotenv_path=_ENV_PATH, override=False)
 
 _CASE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{3,128}$")
+_MIN_UPLOAD_FILES = 3
+_MAX_UPLOAD_FILES = 10
+_MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+_UPLOAD_MIME_BY_EXTENSION = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+}
+_UPLOAD_META_ADAPTER = TypeAdapter(list[EvidenceUploadMeta])
 
 
 def _validate_case_id(case_id: str) -> str:
@@ -37,6 +55,72 @@ def _validate_case_id(case_id: str) -> str:
             detail="Format case_id tidak valid (gunakan 3 sampai 128 karakter alfanumerik, '-', atau '_').",
         )
     return case_id
+
+
+def _parse_upload_metadata(raw_metadata: str) -> list[EvidenceUploadMeta]:
+    try:
+        return _UPLOAD_META_ADAPTER.validate_json(raw_metadata)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail="Metadata unggahan tidak valid.") from exc
+
+
+def _build_upload_evidence(
+    meta: EvidenceUploadMeta,
+    upload: UploadFile,
+    *,
+    context_header: str,
+    is_first: bool,
+) -> EvidenceInput:
+    """Validate one multipart file server-side, verify SHA-256, and build EvidenceInput."""
+    safe_name = Path(upload.filename or meta.file_name or "bukti").name.strip()
+    suffix = Path(safe_name).suffix.lower()
+    if suffix not in _UPLOAD_MIME_BY_EXTENSION:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Format berkas '{safe_name}' tidak didukung. Gunakan JPG, PNG, PDF, atau TXT.",
+        )
+
+    try:
+        data = upload.file.read(_MAX_UPLOAD_BYTES + 1)
+    finally:
+        upload.file.close()
+
+    if len(data) > _MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Berkas '{safe_name}' melebihi batas 5 MB per berkas.",
+        )
+    if not data:
+        raise HTTPException(status_code=422, detail=f"Berkas '{safe_name}' kosong.")
+
+    digest = hashlib.sha256(data).hexdigest()
+    if meta.sha256 and meta.sha256.lower() != digest:
+        raise HTTPException(
+            status_code=422,
+            detail=f"SHA-256 berkas '{safe_name}' tidak cocok dengan hash yang dikirim klien.",
+        )
+
+    mime_type = _UPLOAD_MIME_BY_EXTENSION[suffix]
+    if suffix == ".txt":
+        raw_text = data.decode("utf-8", errors="replace").strip()[:6000]
+        content_base64 = None
+    else:
+        raw_text = f"Bukti gambar/dokumen terlampir: {safe_name} ({mime_type})"
+        content_base64 = base64.b64encode(data).decode("ascii")
+
+    clean_context = context_header.strip()[:4000]
+    if is_first and clean_context:
+        raw_text = f"{raw_text}\n{clean_context}" if raw_text else clean_context
+    raw_text = raw_text[:12_000] or None
+
+    return EvidenceInput(
+        evidence_id=meta.evidence_id,
+        file_name=safe_name,
+        mime_type=mime_type,
+        sha256=digest,
+        raw_text=raw_text,
+        content_base64=content_base64,
+    )
 
 
 class InvestigateRequest(BaseModel):
@@ -113,6 +197,17 @@ def create_app(
     orchestrator = InvestigationOrchestrator(store=store, dispatcher=dispatcher)
     copilot = CaseCopilot(store=store)
 
+    def _investigation_response(case_id: str, evidences: list[EvidenceInput], stream: bool) -> Any:
+        if not stream:
+            return orchestrator.run_investigation(case_id, evidences)
+
+        def _sse_generator():
+            for event in orchestrator.stream_investigation(case_id, evidences):
+                event_name = event.get("event", "message")
+                yield f"event: {event_name}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+        return StreamingResponse(_sse_generator(), media_type="text/event-stream")
+
     @application.middleware("http")
     async def add_security_headers(request: Request, call_next: Any) -> Any:
         response = await call_next(request)
@@ -182,15 +277,50 @@ def create_app(
                 detail="Provide at least one evidence item or demo_scenario_id",
             )
 
-        if not body.stream:
-            return orchestrator.run_investigation(case_id, evidences)
+        return _investigation_response(case_id, evidences, body.stream)
 
-        def _sse_generator():
-            for event in orchestrator.stream_investigation(case_id, evidences):
-                event_name = event.get("event", "message")
-                yield f"event: {event_name}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+    @application.post("/agent/cases/{case_id}/investigate-upload")
+    def investigate_case_upload(
+        case_id: str,
+        files: list[UploadFile] = File(...),
+        metadata: str = Form(...),
+        context_header: str = Form(default=""),
+        stream: bool = Form(default=True),
+    ) -> Any:
+        """Multipart evidence intake: validate files & SHA-256 server-side, then run SSE/JSON."""
+        _validate_case_id(case_id)
+        if callable(prune_expired):
+            prune_expired(retention_hours)
 
-        return StreamingResponse(_sse_generator(), media_type="text/event-stream")
+        if len(files) < _MIN_UPLOAD_FILES or len(files) > _MAX_UPLOAD_FILES:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"Unggah {_MIN_UPLOAD_FILES}–{_MAX_UPLOAD_FILES} berkas bukti per kasus "
+                    f"(diterima {len(files)} berkas)."
+                ),
+            )
+
+        meta_items = _parse_upload_metadata(metadata)
+        if len(meta_items) != len(files):
+            raise HTTPException(
+                status_code=422,
+                detail="Jumlah metadata harus sama dengan jumlah berkas yang diunggah.",
+            )
+        evidence_ids = [item.evidence_id for item in meta_items]
+        if len(set(evidence_ids)) != len(evidence_ids):
+            raise HTTPException(status_code=422, detail="evidence_id tidak boleh duplikat.")
+
+        evidences = [
+            _build_upload_evidence(
+                meta,
+                upload,
+                context_header=context_header,
+                is_first=index == 0,
+            )
+            for index, (meta, upload) in enumerate(zip(meta_items, files))
+        ]
+        return _investigation_response(case_id, evidences, stream)
 
     @application.get("/agent/cases/{case_id}")
     def get_case(case_id: str) -> dict[str, Any]:

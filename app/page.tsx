@@ -15,6 +15,7 @@ import {
 } from './components/BuktiIcons';
 import { CaseStepper } from './components/CaseStepper';
 import { DemoScenario, listDemoScenarios } from './services/agentApi';
+import { generateCaseId } from './utils/caseId';
 import styles from './beranda.module.css';
 
 export default function BerandaPage() {
@@ -58,16 +59,9 @@ export default function BerandaPage() {
     };
   }, []);
 
-  const createCaseId = (prefix: string): string => {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return `${prefix}-${crypto.randomUUID()}`;
-    }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  };
-
   const handleLaunchDemo = (scenarioId: string) => {
     setLaunchingDemoId(scenarioId);
-    const caseId = createCaseId('BT');
+    const caseId = generateCaseId('BT');
     const url = `/cases/${encodeURIComponent(caseId)}?demo=${encodeURIComponent(scenarioId)}`;
     try {
       window.sessionStorage.setItem('buktitagih_latest_case_id', caseId);

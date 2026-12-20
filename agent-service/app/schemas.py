@@ -65,7 +65,16 @@ class EvidenceInput(BaseModel):
     mime_type: str = Field(min_length=1, max_length=100)
     sha256: str = Field(min_length=64, max_length=64)
     raw_text: str | None = Field(default=None, max_length=12_000)
-    content_base64: str | None = Field(default=None, max_length=6_000_000)
+    content_base64: str | None = Field(default=None, max_length=8_000_000)
+
+
+class EvidenceUploadMeta(BaseModel):
+    """Small JSON metadata accompanying a validated multipart evidence upload."""
+
+    evidence_id: str = Field(min_length=1, max_length=128)
+    file_name: str = Field(min_length=1, max_length=255)
+    mime_type: str = Field(default="", max_length=100)
+    sha256: str | None = Field(default=None, min_length=64, max_length=64)
 
 
 class EntityItem(BaseModel):

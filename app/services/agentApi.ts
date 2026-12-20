@@ -3,6 +3,8 @@
  * Mirrors contracts in agent-service/app/schemas.py.
  */
 
+import type { StoredUploadFile } from '../utils/uploadBatch';
+
 export type ViolationCategory = 'NORMAL' | 'HARASSMENT' | 'THREAT' | 'DATA_EXPOSURE' | 'SPAM';
 export type SeverityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 export type LegalityStatus = 'LEGAL_OJK' | 'ILEGAL_TERIDENTIFIKASI' | 'TIDAK_TERDAFTAR';
@@ -241,33 +243,6 @@ export async function computeSha256Hex(file: File): Promise<string> {
   return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function readTextSnippetIfPlain(file: File): Promise<string | null> {
-  if (file.type === 'text/plain' || /\.txt$/i.test(file.name)) {
-    const text = await file.text();
-    return text.slice(0, 6000);
-  }
-  return `Bukti gambar/dokumen terlampir: ${file.name} (${file.type || 'unknown'})`;
-}
-
-export async function readFileAsBase64(file: File, maxBytes = 4 * 1024 * 1024): Promise<string | null> {
-  if (file.type === 'text/plain' || /\.txt$/i.test(file.name)) {
-    return null;
-  }
-  if (file.size > maxBytes) {
-    return null;
-  }
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const commaIdx = result.indexOf(',');
-      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result || null);
-    };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
-  });
-}
-
 export async function listDemoScenarios(): Promise<DemoScenario[]> {
   const res = await fetch(`${AGENT_API_BASE}/agent/demo-scenarios`, {
     cache: 'no-store',
@@ -289,23 +264,34 @@ export async function getCase(caseId: string): Promise<CaseRecord> {
   return res.json();
 }
 
-export async function investigateCaseStream(
+async function extractApiError(res: Response, fallback: string): Promise<string> {
+  const text = await res.text();
+  if (!text) return fallback;
+  try {
+    const parsed = JSON.parse(text) as { detail?: unknown };
+    if (typeof parsed.detail === 'string') return parsed.detail;
+    if (Array.isArray(parsed.detail)) {
+      const messages = parsed.detail
+        .map((item) =>
+          item && typeof item === 'object' && 'msg' in item ? String(item.msg) : '',
+        )
+        .filter(Boolean);
+      if (messages.length > 0) return messages.join('; ');
+    }
+  } catch {
+    // Plain-text error body; return as-is below.
+  }
+  return text;
+}
+
+async function readCaseStreamResponse(
+  res: Response,
   caseId: string,
-  payload: { evidences?: EvidenceInputPayload[]; demo_scenario_id?: string | null },
+  fallbackError: string,
   onEvent: (event: TraceEvent) => void,
 ): Promise<CaseRecord> {
-  const res = await fetch(
-    `${AGENT_API_BASE}/agent/cases/${encodeURIComponent(caseId)}/investigate`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, stream: true }),
-    },
-  );
-
   if (!res.ok || !res.body) {
-    const errText = await res.text();
-    throw new Error(errText || `Gagal menjalankan investigasi agen (HTTP ${res.status})`);
+    throw new Error(await extractApiError(res, `${fallbackError} (HTTP ${res.status})`));
   }
 
   const reader = res.body.getReader();
@@ -340,6 +326,70 @@ export async function investigateCaseStream(
   }
 
   return getCase(caseId);
+}
+
+export async function investigateCaseStream(
+  caseId: string,
+  payload: { evidences?: EvidenceInputPayload[]; demo_scenario_id?: string | null },
+  onEvent: (event: TraceEvent) => void,
+): Promise<CaseRecord> {
+  const res = await fetch(
+    `${AGENT_API_BASE}/agent/cases/${encodeURIComponent(caseId)}/investigate`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, stream: true }),
+    },
+  );
+  return readCaseStreamResponse(
+    res,
+    caseId,
+    'Gagal menjalankan investigasi agen',
+    onEvent,
+  );
+}
+
+/**
+ * Upload evidence files as multipart/form-data (no base64/Web Storage quota issues).
+ * Files are validated and SHA-256 verified again server-side before the SSE pipeline starts.
+ */
+export async function investigateCaseUploadStream(
+  caseId: string,
+  files: StoredUploadFile[],
+  contextHeader: string,
+  onEvent: (event: TraceEvent) => void,
+): Promise<CaseRecord> {
+  const formData = new FormData();
+  formData.append(
+    'metadata',
+    JSON.stringify(
+      files.map((file) => ({
+        evidence_id: file.evidence_id,
+        file_name: file.file_name,
+        mime_type: file.mime_type,
+        sha256: file.sha256,
+      })),
+    ),
+  );
+  formData.append('context_header', contextHeader);
+  formData.append('stream', 'true');
+  for (const file of files) {
+    formData.append('files', file.blob, file.file_name);
+  }
+
+  const res = await fetch(
+    `${AGENT_API_BASE}/agent/cases/${encodeURIComponent(caseId)}/investigate-upload`,
+    {
+      method: 'POST',
+      body: formData,
+    },
+  );
+  return readCaseStreamResponse(
+    res,
+    caseId,
+    'Gagal mengunggah atau menjalankan investigasi',
+    onEvent,
+  );
 }
 
 export async function askCopilot(caseId: string, message: string): Promise<CopilotResponse> {

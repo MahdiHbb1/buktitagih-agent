@@ -303,7 +303,7 @@ class InvestigationOrchestrator:
         case_record: dict[str, Any] = {
             "case_id": case_id,
             "status": next_status.value,
-            "evidences": [ev.model_dump() for ev in evidences],
+            "evidences": [ev.model_dump(exclude={"content_base64"}) for ev in evidences],
             "plan_steps": plan_steps,
             "trace_events": trace_events,
             "analyses": [a.model_dump() for a in analyses],

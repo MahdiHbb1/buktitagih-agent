@@ -18,7 +18,7 @@
     <a href="#architecture"><img src="docs/badges/fastapi.svg" alt="FastAPI Agent Service" /></a>
     <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/gemini.svg" alt="Google Gemini" /></a>
     <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/hybrid-rag.svg" alt="Hybrid RAG 16 Laws" /></a>
-    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 41/41 Passing" /></a>
+    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 44/44 Passing" /></a>
     <a href="DESIGN.md"><img src="docs/badges/wcag-aa.svg" alt="WCAG AA Contrast Verified" /></a>
     <a href="LICENSE"><img src="docs/badges/license-mit.svg" alt="License MIT" /></a>
   </p>
@@ -45,7 +45,7 @@
 ## Key Features
 
 1. **Zero Login Wall + 2 One-Click 100%-Synthetic Simulations:** Open `http://127.0.0.1:3000` and test full autonomous investigation immediately — either an **Illegal Lender (`PinjamKilat Abadi` → Satgas PASTI + Polri + Komdigi)** with an intentional blurry screenshot (`demo-a-ev-3`), or a **Licensed OJK Fintech Flooding case (`PinjamAman Resmi` → APPK OJK + AFPI)** exceeding `3x/day` contacts.
-2. **6-Tool Autonomous Agent with Live SSE Streaming:** Instead of a single fragile prompt, [`orchestrator.py`](agent-service/app/agent/orchestrator.py) decomposes multi-evidence intake (`1–10` files) into 6 observable tool steps with live execution timings (`ms`):
+2. **6-Tool Autonomous Agent with Live SSE Streaming:** Instead of a single fragile prompt, [`orchestrator.py`](agent-service/app/agent/orchestrator.py) decomposes multi-evidence intake (`3–10` files) into 6 observable tool steps with live execution timings (`ms`):
    `analyze_evidence_vision` → `check_ojk_legality` → `correlate_case_timeline` → `retrieve_regulations` → `synthesize_case_guidance` → `prepare_complaint_plan`.
 3. **Two Mandatory Human-in-the-Loop Gates (`HTTP 409` Lock):**
    - **Gate 1 (`/verify`):** edit extracted entities, keep the pre-edit value masked when needed, toggle per-entity `[DISENSOR]` PII masking, and hold blurry evidence for manual verification.
@@ -66,7 +66,7 @@
 | Metric | Value | Source / Verification Method |
 |---|---|---|
 | **Legal Knowledge Base Coverage** | **16 grounded Indonesian statutory chunks** (`POJK 22/2023`, `POJK 10/2022`, `UU PDP 27/2022`, `UU ITE 1/2024`, `UU P2SK 4/2023`, `KUHP`, `AFPI`) | [`regulations_corpus.json`](agent-service/app/data/regulations_corpus.json) |
-| **Automated Backend Test Suite** | **41 / 41 tests passing** (Vision SHA-256 cache, `429` fallback, Hybrid RAG scoring, flooding correlation, PII redaction, Gate 1 `/verify`, HITL `409` guard, audit hash, Co-Pilot, terminal lock, rate limit, input bounds, UU PDP delete) | `cd agent-service && pytest tests/ -v` |
+| **Automated Backend Test Suite** | **44 / 44 tests passing** (Vision SHA-256 cache, `429` fallback, Hybrid RAG scoring, flooding correlation, multipart upload validation, PII redaction, Gate 1 `/verify`, HITL `409` guard, audit hash, Co-Pilot, terminal lock, rate limit, input bounds, UU PDP delete) | `cd agent-service && pytest tests/ -v` |
 | **24-Case Synthetic Benchmark** | **100% schema/blurry/legality/RAG integrity & `0.0%` post-HITL PII leakage** (`10.06 ms` mean deterministic backend latency) | [`evaluation-worksheet.md`](docs/evaluation-worksheet.md) (`python scripts/run_evaluation_benchmark.py`) |
 | **Frontend Build & Design Lint** | **0 ESLint warnings/errors**, **0 broken SVGs/images** | `npm run lint && npm run build` |
 | **Accessibility Contrast (Light & Dark)** | **16.96:1** (`#0F172A` on `#FAF9F6`) & **18.33:1** (`#F8FAFC` on `#0B0F17`) | Verified across 13 color pairs (`WCAG AA`) |
@@ -120,10 +120,11 @@ Copy `agent-service/.env.example` to `agent-service/.env`.
 | `GEMINI_MODEL_CASCADE` | No | `gemini-3.5-flash,gemini-3.8-flash` | Additional comma-separated failover models |
 | `ALLOWED_ORIGINS` | Yes (prod) | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated CORS origins for the Next.js frontend |
 | `DATABASE_URL` | No | empty (SQLite) | PostgreSQL/Supabase connection string; enables `PostgresCaseStore` |
-| `SUPABASE_URL` | No | empty | Supabase project URL (metadata/optional tooling) |
-| `SUPABASE_SERVICE_ROLE_KEY` | No | empty | Supabase service-role key (server-side only; never expose to browser) |
+| `SUPABASE_URL` | No | empty | Reserved for future Supabase Storage integration (not read by runtime today) |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | empty | Reserved server-side secret for future Supabase Storage integration (not read at runtime today) |
 | `RATE_LIMIT_MAX_REQUESTS` | No | `60` | Max requests per IP per sliding window |
 | `RATE_LIMIT_WINDOW_SECONDS` | No | `60` | Sliding-window duration in seconds |
+| `CASE_RETENTION_HOURS` | No | `24` | Auto-purge cases updated more than this many hours ago (UU PDP data minimization) |
 | `RESEND_API_KEY` | No | empty | Optional Resend key for live email to non-regulator sandbox recipients |
 | `SANDBOX_ALLOWED_RECIPIENTS` | No | `demo-sandbox@buktitagih.local` | Sandbox recipient (first address used) |
 
@@ -171,7 +172,7 @@ Open **`http://127.0.0.1:3000`** in your browser. Click either simulation card o
 ### 3. Running Tests, Lint & Build
 
 ```bash
-# Backend unit & integration tests (41/41 tests)
+# Backend unit & integration tests (44/44 tests)
 cd agent-service
 pytest tests/ -v
 
@@ -186,7 +187,7 @@ npm run build
 
 ### Web Walkthrough (No Login)
 
-1. **Landing** — choose **Mulai kasus baru** to upload 1–10 evidence files (JPG/PNG/PDF/TXT, max 5 MB each, SHA-256 hashed in-browser), or click one of the two 1-click synthetic demo cards.
+1. **Landing** — choose **Mulai kasus baru** to upload 3–10 evidence files (JPG/PNG/PDF/TXT, max 5 MB each; SHA-256 hashed in-browser, staged as raw files in IndexedDB, then sent as `multipart/form-data` and re-verified server-side), or click one of the two 1-click synthetic demo cards.
 2. **Selidik (Step 2)** — watch the Live Agent Trace stream the planner, adaptive legal/illegal branch, 6 tool calls, risk verdict, mitigation steps, and grounded regulations.
 3. **Periksa (Step 3 / Gate 1)** — inspect blurry-evidence flags, edit entity values, toggle `[DISENSOR]` masking per entity, preview the 3 drafts (PDF package, complaint email, firm reply) with live redaction, and optionally ask **Case Co-Pilot** to revise drafts. Click **Lanjut ke persetujuan** to persist Gate 1 via `POST /verify`.
 4. **Setujui (Step 4 / Gate 2)** — tick all three confirmations, optionally set a sandbox recipient and reviewer note, then click **Setujui dan jalankan**. Official domains (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) are automatically diverted to `demo-sandbox@buktitagih.local`.
@@ -240,8 +241,8 @@ curl -X POST http://127.0.0.1:8001/agent/cases/BT-DEMO-1/execute \
 
 ```mermaid
 flowchart LR
-    U[User / Reviewer<br/>1-10 Files or 1-Click Demo] --> FE[Next.js 15 PWA Workspace<br/>Browser SHA-256 + Base64 Intake]
-    FE -->|SSE Stream| ORC[6-Tool Agent Orchestrator<br/>FastAPI + Python]
+    U[User / Reviewer<br/>3-10 Files or 1-Click Demo] --> FE[Next.js 15 PWA Workspace<br/>Browser SHA-256 + IndexedDB Staging]
+    FE -->|Multipart Upload + SSE Stream| ORC[6-Tool Agent Orchestrator<br/>FastAPI + Python]
 
     subgraph Tools[Autonomous Investigation Pipeline]
         T1[1. Multimodal Vision + SHA-256 Cache<br/>Gemini Cascade]
@@ -289,7 +290,7 @@ Reviewers switch cleanly between **Paket PDF**, **Email Pengaduan**, and **Balas
 
 - **Resilient Gemini Model Cascade (`google-genai`):** Configured with fast failover (`HttpOptions(timeout=12_000, retry_options=HttpRetryOptions(attempts=1))`) across **`gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.8-flash`**, preventing single-model `503 UNAVAILABLE` or `429 RESOURCE_EXHAUSTED` stalls from hanging user requests.
 - **Hybrid TF-IDF + Metadata Regulation RAG ([`regulation_rag.py`](agent-service/app/tools/regulation_rag.py)):** Combines `scikit-learn` bigram `TfidfVectorizer` cosine similarity over 16 curated legal articles (`citation_snippet`, `sanction_or_remedy`, `keywords`) with strict `ViolationCategory` + `LegalityStatus` filtering — preventing hallucinated or repealed regulations.
-- **Multimodal Evidence Support:** Uploaded JPG, PNG, and PDF files (up to `5 MB`) are SHA-256 hashed and base64-encoded on the client, then passed as `Part.from_bytes(...)` to Gemini Vision; repeated uploads hit the in-memory SHA-256 cache with `0` extra token cost.
+- **Multimodal Evidence Support:** Uploaded JPG, PNG, PDF, and TXT files (3–10 files, up to `5 MB` each) are SHA-256 hashed in-browser, sent via `multipart/form-data`, and re-validated server-side (type, size, SHA-256). Binary evidence is base64-encoded only in server memory for Gemini Vision `Part.from_bytes(...)` and is never persisted in case records; repeated uploads hit the in-memory SHA-256 cache with `0` extra token cost.
 - **Deterministic Safety Layer:** PII redaction mirrors backend phone normalization (`08…`, `+62…`, `62…`, spaced/dashed variants) and case-insensitive literal masking both in preview and in persisted outputs.
 
 ---
@@ -303,7 +304,8 @@ FastAPI interactive Swagger UI is available at `http://127.0.0.1:8001/docs` when
 | `GET /health` | Runtime diagnostics (`gemini_api_configured`, `genai_sdk_installed`, `primary_model`, `rag_engine`, `rag_corpus_chunks`, storage backend, rate-limit config, PII redaction transparency notice). |
 | `GET /agent/demo-scenarios` | Lists the 2 zero-login, 100%-synthetic demo scenarios. |
 | `GET /agent/cases` | Lists recent case summaries (no raw PII entities) from SQLite/Postgres. |
-| `POST /agent/cases/{case_id}/investigate` | Runs the 6-tool investigation pipeline (`stream: true` for SSE trace, or `stream: false` for JSON). |
+| `POST /agent/cases/{case_id}/investigate` | Runs the 6-tool investigation pipeline from JSON evidence/demo payload (`stream: true` for SSE trace, or `stream: false` for JSON). |
+| `POST /agent/cases/{case_id}/investigate-upload` | Multipart upload (`files`, `metadata`, optional `context_header`) for 3–10 files; validates type, 5 MB/file limit, and SHA-256 server-side, then runs the same SSE/JSON pipeline. |
 | `GET /agent/cases/{case_id}` | Hydrates persisted case state, entities, guidance, drafts, Gate 1 state, and audit logs. |
 | `POST /agent/cases/{case_id}/verify` | Persists HITL Gate 1 entity edits, redaction selections, held evidence, and audit record before Gate 2. |
 | `POST /agent/cases/{case_id}/copilot` | Invokes the Hybrid RAG-backed Case Co-Pilot for legal explanations or HITL-safe draft edits (blocked with `409` on terminal cases). |
