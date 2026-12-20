@@ -325,7 +325,7 @@ buktitagih-agent/
 │   │   ├── main.py                 # FastAPI entrypoint + .env loader + /health diagnostics
 │   │   └── schemas.py              # Pydantic v2 contracts
 │   ├── supabase/schema.sql         # Normalized PostgreSQL/Supabase schema
-│   ├── tests/                      # 41 unit & integration pytest specs
+│   ├── tests/                      # 44 unit & integration pytest specs
 │   └── pyproject.toml
 ├── app/                            # Next.js 15 App Router frontend ("Modern Legal Press" UI)
 │   ├── cases/[caseId]/             # Guided 3-step horizontal workspace & CSS module
@@ -344,6 +344,7 @@ buktitagih-agent/
 │   ├── adr/                        # Per-ADR records (ADR-001..005 + index)
 │   ├── evaluation-worksheet.md     # Measured 24-case synthetic benchmark results
 │   ├── worksheet-2026-12-17.md     # Daily implementation & verification worksheet
+│   ├── worksheet-2026-12-20.md     # Multipart intake, shield brand & production verification worksheet
 │   ├── DEPLOYMENT.md               # Deployment guide (Vercel + FastAPI host + Supabase)
 │   ├── PRD.md                      # Product requirements
 │   ├── screenshots/                # Synthetic UI captures shown in README
