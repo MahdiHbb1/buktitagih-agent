@@ -110,8 +110,7 @@ export function HitlVerificationPanel({
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <IconAlert size={17} />
               <span>
-                Deteksi Lintas-Bukti (SPAM_FLOODING): {timeline.max_contacts_per_day} kontak dalam 1
-                hari
+                Terdeteksi penagihan berulang: {timeline.max_contacts_per_day} kontak dalam 1 hari
               </span>
             </span>
           </div>
@@ -128,7 +127,7 @@ export function HitlVerificationPanel({
           <div className={styles.calloutTitleRow}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <IconAlert size={17} />
-              <span>Perlu Verifikasi Manusia (Confidence &lt; 75%)</span>
+              <span>Perlu diperiksa ulang oleh Anda</span>
             </span>
           </div>
           <span>
@@ -157,7 +156,7 @@ export function HitlVerificationPanel({
                     onChange={() => onToggleHoldEvidence(evId)}
                   />
                   <span>
-                    <span className="monoCode">{evId}</span> — Tahan untuk verifikasi manual
+                    <span className="monoCode">{evId}</span>: Tahan untuk verifikasi manual
                   </span>
                 </label>
               );

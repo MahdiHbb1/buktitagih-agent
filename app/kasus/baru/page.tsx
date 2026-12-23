@@ -7,6 +7,7 @@ import {
   IconAlert,
   IconArrowRight,
   IconCheck,
+  IconCopy,
   IconFileImage,
   IconFileText,
   IconTrash,
@@ -15,6 +16,8 @@ import {
 import { CaseStepper } from '../../components/CaseStepper';
 import { computeSha256Hex } from '../../services/agentApi';
 import { generateCaseId } from '../../utils/caseId';
+import { formatShortHash } from '../../utils/hash';
+import { prepareEvidenceFile } from '../../utils/imageCompress';
 import {
   MAX_UPLOAD_FILE_BYTES,
   MAX_UPLOAD_FILES,
@@ -33,6 +36,7 @@ interface QueuedFile {
 }
 
 const ISSUE_CHIPS = ['Ancaman', 'Data disebar', 'Telepon berulang', 'Lainnya'] as const;
+const MAX_TOTAL_UPLOAD_BYTES = Math.floor(4.2 * 1024 * 1024);
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.pdf', '.txt']);
 const MIME_BY_EXTENSION: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -62,6 +66,17 @@ export default function NewCasePage() {
   const [autoRedactPii, setAutoRedactPii] = useState(true);
   const [formError, setFormError] = useState('');
   const [startingCase, setStartingCase] = useState(false);
+  const [copiedHashId, setCopiedHashId] = useState<string | null>(null);
+
+  const handleCopyHash = async (id: string, sha256: string) => {
+    try {
+      await navigator.clipboard.writeText(sha256);
+      setCopiedHashId(id);
+      window.setTimeout(() => setCopiedHashId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   useEffect(() => {
     // Generate after mount so SSR markup and first client render match (no hydration mismatch).
@@ -101,10 +116,11 @@ export default function NewCasePage() {
         const extension = getFileExtension(f.name);
         const unsupported = !ALLOWED_EXTENSIONS.has(extension);
         const tooLarge = f.size > MAX_UPLOAD_FILE_BYTES;
-        const sha256 = unsupported || tooLarge ? '' : await computeSha256Hex(f);
+        const prepared = unsupported || tooLarge ? f : await prepareEvidenceFile(f);
+        const sha256 = unsupported || tooLarge ? '' : await computeSha256Hex(prepared);
         processed.push({
           id: generateCaseId('ev'),
-          file: f,
+          file: prepared,
           sha256,
           tooLarge,
           unsupported,
@@ -138,6 +154,13 @@ export default function NewCasePage() {
     if (validFiles.length < MIN_UPLOAD_FILES) {
       setFormError(
         `Unggah minimal ${MIN_UPLOAD_FILES} berkas bukti yang valid (maks ${MAX_UPLOAD_FILES} berkas, 5 MB/berkas) untuk memulai.`,
+      );
+      return;
+    }
+    const totalBytes = validFiles.reduce((sum, item) => sum + item.file.size, 0);
+    if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
+      setFormError(
+        `Total ukuran berkas ${(totalBytes / (1024 * 1024)).toFixed(1)} MB melebihi batas pengiriman 4,2 MB per sekali proses. Kurangi ukuran PDF atau pilih tangkapan layar yang lebih ringkas.`,
       );
       return;
     }
@@ -321,6 +344,43 @@ export default function NewCasePage() {
                       </span>
                       <div className={styles.fileMeta}>
                         <div className={styles.fileName}>{item.file.name}</div>
+                        {item.sha256 && (
+                          <div className={styles.hashRow}>
+                            <span title={item.sha256}>
+                              SHA-256: {formatShortHash(item.sha256)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyHash(item.id, item.sha256)}
+                              aria-label={`Salin hash SHA-256 untuk ${item.file.name}`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                padding: '2px 5px',
+                                border: '1px solid var(--border-subtle)',
+                                borderRadius: '6px',
+                                background: 'var(--bg-canvas)',
+                                color: 'var(--text-secondary)',
+                                fontSize: '0.6rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {copiedHashId === item.id ? (
+                                <>
+                                  <IconCheck size={11} />
+                                  <span>Tersalin</span>
+                                </>
+                              ) : (
+                                <>
+                                  <IconCopy size={11} />
+                                  <span>Salin</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 

@@ -10,6 +10,7 @@ import {
   IconArrowRight,
   IconCheck,
   IconCopilot,
+  IconCopy,
   IconFileText,
   IconHitlGate,
 } from '../../components/BuktiIcons';
@@ -29,8 +30,17 @@ import {
   TraceEvent,
   verifyCaseGateOne,
 } from '../../services/agentApi';
+import { formatShortHash } from '../../utils/hash';
 import { deleteUploadBatch, getUploadBatch, type UploadBatch } from '../../utils/uploadBatch';
 import styles from './workspace.module.css';
+
+const EVIDENCE_CATEGORY_LABELS: Record<string, string> = {
+  THREAT: 'Ancaman',
+  DATA_EXPOSURE: 'Sebar Data',
+  HARASSMENT: 'Pelecehan',
+  SPAM: 'Penagihan Berulang',
+  NORMAL: 'Catatan',
+};
 
 function CaseWorkspaceInner() {
   const params = useParams<{ caseId: string }>();
@@ -56,6 +66,17 @@ function CaseWorkspaceInner() {
   const [actionError, setActionError] = useState('');
   const [gateOneError, setGateOneError] = useState('');
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [copiedHashId, setCopiedHashId] = useState<string | null>(null);
+
+  const handleCopyHash = async (id: string, sha256: string) => {
+    try {
+      await navigator.clipboard.writeText(sha256);
+      setCopiedHashId(id);
+      window.setTimeout(() => setCopiedHashId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   const startedRef = useRef(false);
 
@@ -449,6 +470,52 @@ function CaseWorkspaceInner() {
                         </span>
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{ev.file_name}</div>
+                          {ev.sha256 && (
+                            <div
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                marginTop: '4px',
+                                fontSize: '0.7rem',
+                                color: 'var(--text-muted)',
+                              }}
+                            >
+                              <span className="monoCode" title={ev.sha256}>
+                                SHA-256: {formatShortHash(ev.sha256)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyHash(ev.evidence_id, ev.sha256)}
+                                aria-label={`Salin hash SHA-256 untuk ${ev.file_name}`}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '3px',
+                                  padding: '2px 6px',
+                                  border: '1px solid var(--border-subtle)',
+                                  borderRadius: '6px',
+                                  background: 'var(--bg-canvas)',
+                                  color: 'var(--text-secondary)',
+                                  fontSize: '0.66rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {copiedHashId === ev.evidence_id ? (
+                                  <>
+                                    <IconCheck size={11} />
+                                    <span>Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <IconCopy size={11} />
+                                    <span>Salin</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -461,14 +528,14 @@ function CaseWorkspaceInner() {
                             analysis.severity === 'HIGH' ? styles.pillDanger : styles.pillIndigo
                           }`}
                         >
-                          {analysis.category}
+                          {EVIDENCE_CATEGORY_LABELS[analysis.category] || analysis.category}
                         </span>
                         <span
                           className={`${styles.statusPill} ${
                             needsAttention ? styles.pillAmber : styles.pillSuccess
                           }`}
                         >
-                          {needsAttention ? 'Perlu perhatian' : '✓ Siap'}
+                          {needsAttention ? 'Perlu perhatian' : 'Siap'}
                         </span>
                       </div>
                     )}
@@ -521,6 +588,10 @@ function CaseWorkspaceInner() {
             status={currentStatus}
             drafts={caseRecord?.draft_package ?? null}
             attachmentNames={caseRecord?.evidences.map((evidence) => evidence.file_name) ?? []}
+            evidences={caseRecord?.evidences ?? []}
+            regulations={caseRecord?.regulations ?? []}
+            auditLogs={caseRecord?.audit_logs ?? []}
+            executionReceipt={caseRecord?.execution_receipt ?? null}
             recipientEmail={recipientEmail}
             reviewerNote={reviewerNote}
             redactedValues={redactedValues}

@@ -43,6 +43,10 @@ export default function BerandaPage() {
       const savedUrl = window.sessionStorage.getItem('buktitagih_latest_case_url');
       const savedId = window.sessionStorage.getItem('buktitagih_latest_case_id');
       if (savedUrl && savedId) setRecentCase({ caseId: savedId, url: savedUrl });
+      const seenGuide = window.localStorage.getItem('buktitagih_guide_seen') === 'true';
+      if (!seenGuide && document.documentElement.dataset.launchSplash !== 'pending') {
+        setGuideOpen(true);
+      }
     } catch {
       // Ignore storage access errors.
     }
