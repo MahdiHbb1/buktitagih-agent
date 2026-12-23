@@ -12,6 +12,20 @@ from app.schemas import (
 )
 
 _PII_ENTITY_TYPES = {"victim", "phone_number", "location"}
+_ENTITY_TYPE_LABELS = {
+    "organization": "Aplikasi Penagih",
+    "victim": "Nama Pelapor",
+    "phone_number": "Nomor HP / Kontak",
+    "date_time": "Waktu Kejadian",
+    "actor": "Nama Penagih",
+    "location": "Lokasi",
+    "key_event": "Kejadian Kunci",
+    "nik": "NIK",
+    "ktp": "Data KTP",
+    "account_number": "Nomor Rekening",
+    "address": "Alamat",
+    "amount": "Nominal Tagihan",
+}
 _CATEGORY_LABELS = {
     "THREAT": "Ancaman & Intimidasi",
     "DATA_EXPOSURE": "Penyebaran Data Pribadi",
@@ -68,7 +82,11 @@ def prepare_complaint_plan(
             key = (ent.entity_type, ent.entity_value.strip())
             if key[1] and key not in seen_ent:
                 seen_ent.add(key)
-                entity_lines.append(f"- {ent.entity_type}: {key[1]}")
+                label = _ENTITY_TYPE_LABELS.get(
+                    ent.entity_type,
+                    ent.entity_type.replace("_", " ").title(),
+                )
+                entity_lines.append(f"- {label}: {key[1]}")
     entity_block = "\n".join(entity_lines) if entity_lines else "- Tidak ada entitas terstruktur."
 
     short_ref = case_id[:12] if len(case_id) > 12 else case_id
