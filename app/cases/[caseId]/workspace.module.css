@@ -329,12 +329,12 @@
   transform: scale(0.97);
 }
 
-/* Checkpoint Amber Card (docs/UI.pdf Pages 2, 3, 6) */
+/* Checkpoint Editorial Strip (Board D Signal Vermilion-Amber) */
 .checkpointCard {
   background-color: var(--tertiary-container);
   border: 1px solid var(--tertiary-border);
-  border-left: 4px solid var(--tertiary);
-  border-radius: var(--radius-card);
+  border-top: 3px solid var(--tertiary);
+  border-radius: 0;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -694,13 +694,14 @@
 
 .disensorChip {
   font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   padding: 3px 8px;
-  border-radius: 6px;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  border-radius: 3px;
+  background-color: #0a0d10;
+  border: none;
+  color: #00a88f;
+  letter-spacing: 0.03em;
 }
 
 .toggleLabel {
@@ -731,32 +732,37 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .tabBtn {
-  min-height: 40px;
+  min-height: 42px;
   padding: 0 8px;
-  border-radius: 9px;
+  border-radius: 0;
   border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   background: transparent;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--text-secondary);
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  color: var(--text-muted);
+  transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
 
 .tabBtnActive {
-  background-color: var(--bg-surface);
+  background-color: transparent;
   color: var(--text-primary);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  font-weight: 700;
+  border-bottom-color: var(--text-primary);
+  box-shadow: none;
 }
 
 .previewDocument {
