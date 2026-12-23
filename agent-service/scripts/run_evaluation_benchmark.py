@@ -621,12 +621,25 @@ def _compute_macro_recall(pairs: list[tuple[str, str]]) -> dict[str, Any]:
     }
 
 
-def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
+def run_benchmark(
+    use_live_gemini: bool = False,
+    delay_seconds: float = 0.0,
+    skip_guidance_llm: bool = False,
+) -> dict[str, Any]:
     cases = build_synthetic_24_cases()
     payloads = {c["id"]: c["mock_json"] for c in cases}
 
     client = None if use_live_gemini else _BenchmarkReplayClient(payloads)
     analyzer = VisionAnalyzer(gemini_client=client, seed_demo_cache=False)
+    guidance_use_llm = use_live_gemini and not skip_guidance_llm
+
+    live_model_config: dict[str, str] | None = None
+    if use_live_gemini:
+        live_model_config = {
+            "primary_model": os.getenv("GEMINI_PRIMARY_MODEL", "gemini-3.5-flash-lite"),
+            "fallback_model": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.6-flash"),
+            "cascade": os.getenv("GEMINI_MODEL_CASCADE", "gemini-3.5-flash,gemini-3.8-flash"),
+        }
 
     cat_pairs: list[tuple[str, str]] = []
     legality_hits = 0
@@ -637,10 +650,13 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
     entity_tp = 0
     entity_fp = 0
     entity_fn = 0
+    fallback_case_ids: list[str] = []
     per_case_ms: list[float] = []
     rows: list[dict[str, Any]] = []
 
-    for case in cases:
+    for idx, case in enumerate(cases):
+        if use_live_gemini and delay_seconds > 0 and idx > 0:
+            time.sleep(delay_seconds)
         ev = EvidenceInput(
             evidence_id=case["id"],
             file_name=f"{case['id'].lower()}.txt",
@@ -654,7 +670,7 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
             store=store,
             dispatcher=dispatcher,
             vision_analyzer=analyzer,
-            guidance_use_llm=use_live_gemini,
+            guidance_use_llm=guidance_use_llm,
         )
 
         t0 = time.perf_counter()
@@ -663,6 +679,14 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
         pred_cat = analysis["category"]
         pred_blur = bool(analysis["needs_human_verification"])
         pred_legality = record["legality"]["status"]
+        analysis_status = str(analysis.get("status", "success"))
+        reason_lower = str(analysis.get("reason", "")).lower()
+        is_fallback = analysis_status != "success" or any(
+            marker in reason_lower
+            for marker in ("fallback", "tidak tersedia", "analisis darurat")
+        )
+        if is_fallback:
+            fallback_case_ids.append(case["id"])
 
         # Measure entity extraction F1 against expected org + phone + victim (when readable)
         expected_vals = {
@@ -735,11 +759,22 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         per_case_ms.append(elapsed_ms)
+        if use_live_gemini:
+            print(
+                f"[{idx + 1:02d}/{len(cases)}] {case['id']} exp={case['expected_category']} "
+                f"pred={pred_cat} conf={int(analysis.get('confidence', 0))} "
+                f"blur={pred_blur} leg={pred_legality} fb={is_fallback} {elapsed_ms:.0f}ms",
+                file=sys.stderr,
+                flush=True,
+            )
         rows.append(
             {
                 "id": case["id"],
                 "expected_category": case["expected_category"],
                 "predicted_category": pred_cat,
+                "confidence": int(analysis.get("confidence", 0)),
+                "analysis_status": analysis_status,
+                "used_fallback": is_fallback,
                 "expected_legality": case["expected_legality"],
                 "predicted_legality": pred_legality,
                 "blurry_expected": case["expected_blurry"],
@@ -757,6 +792,12 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
 
     return {
         "mode": "live-gemini" if use_live_gemini else "deterministic-offline-pipeline",
+        "guidance_llm_enabled": guidance_use_llm,
+        "live_model_config": live_model_config,
+        "fallback_cases": {
+            "count": len(fallback_case_ids),
+            "ids": fallback_case_ids,
+        },
         "total_cases": len(cases),
         "readable_classification_cases": len(cat_pairs),
         "classification": recall_stats,
@@ -782,13 +823,43 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run 24-case synthetic evaluation benchmark.")
     parser.add_argument("--live-gemini", action="store_true", help="Use live GEMINI_API_KEY instead of offline replay.")
+    parser.add_argument(
+        "--delay-seconds",
+        type=float,
+        default=None,
+        help="Optional pause between cases (default 0.4s in live mode, 0.0s offline).",
+    )
+    parser.add_argument(
+        "--skip-guidance-llm",
+        action="store_true",
+        help="Use deterministic grounded guidance in live mode so only Vision/extraction hits Gemini quota.",
+    )
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to save full JSON metrics.")
     args = parser.parse_args()
 
-    if not args.live_gemini:
+    if args.live_gemini:
+        try:
+            from dotenv import load_dotenv
+
+            load_dotenv(SERVICE_ROOT / ".env", override=False)
+        except ImportError:
+            pass
+        if not (os.getenv("GEMINI_API_KEY") or "").strip():
+            print("Error: GEMINI_API_KEY kosong. Isi agent-service/.env sebelum menjalankan --live-gemini.", file=sys.stderr)
+            sys.exit(1)
+    else:
         os.environ["GEMINI_API_KEY"] = ""
 
-    report = run_benchmark(use_live_gemini=args.live_gemini)
+    delay_seconds = (
+        args.delay_seconds
+        if args.delay_seconds is not None
+        else (0.4 if args.live_gemini else 0.0)
+    )
+    report = run_benchmark(
+        use_live_gemini=args.live_gemini,
+        delay_seconds=delay_seconds,
+        skip_guidance_llm=args.skip_guidance_llm,
+    )
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")

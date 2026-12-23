@@ -14,7 +14,7 @@
     <a href="#architecture"><img src="docs/badges/fastapi.svg" alt="FastAPI Agent Service" /></a>
     <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/gemini.svg" alt="Google Gemini" /></a>
     <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/hybrid-rag.svg" alt="Hybrid RAG 16 Laws" /></a>
-    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 44/44 Passing" /></a>
+    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 49/49 Passing" /></a>
     <a href="DESIGN.md"><img src="docs/badges/wcag-aa.svg" alt="WCAG AA Contrast Verified" /></a>
     <a href="LICENSE"><img src="docs/badges/license-mit.svg" alt="License MIT" /></a>
   </p>
@@ -51,7 +51,7 @@
 4. **Plain-Language Guidance, Immediate Mitigation & Next Steps:** Every case outputs actionable consumer safety steps (*archive without deleting chats, revoke mobile contact permissions, refuse extortion transfers*), explicit *Do Not Do* boundaries, and ordered official channels.
 5. **Complete Audit Trail:** Every HITL decision records timestamp (`WIB`), actor (`human:pelapor-anonim` or `agent:case-copilot`), action, result, redacted PII count, reviewer note, and the SHA-256 hash of the final redacted document.
 6. **Installable PWA:** Web App Manifest, PNG icons (`192`, `512`, maskable, Apple touch), service worker offline app shell, and `Tambahkan ke Layar Utama` support.
-7. **Persistent Storage:** SQLite by default (`agent-service/data/cases.db`) or Supabase/PostgreSQL via `DATABASE_URL` with normalized PRD tables (`agent-service/supabase/schema.sql`).
+7. **Persistent Storage:** SQLite by default (`agent-service/data/cases.db`) or **Neon Serverless PostgreSQL (`sin1`, live on Vercel)** / Supabase via `DATABASE_URL` with normalized PRD tables (`agent-service/supabase/schema.sql`).
 8. **Public-API Rate Limiting:** Per-IP sliding-window limiter (`60` requests / `60` seconds by default, `X-Forwarded-For` aware) returning a friendly `HTTP 429` with `Retry-After`.
 9. **Privacy, Security & Measured Evaluation:** UU PDP erasure (`DELETE /agent/cases/{case_id}`), 24-hour retention pruning, strict `case_id`/input validation, server-side `file_path` read disabled, 5 ADRs ([`docs/adr/`](docs/adr/README.md)), and a reproducible 24-case synthetic benchmark ([`docs/evaluation-worksheet.md`](docs/evaluation-worksheet.md)).
 
@@ -62,9 +62,10 @@
 
 | Metric | Value | Source / Verification Method |
 |---|---|---|
-| **Legal Knowledge Base Coverage** | **16 grounded Indonesian statutory chunks** (`POJK 22/2023`, `POJK 10/2022`, `UU PDP 27/2022`, `UU ITE 1/2024`, `UU P2SK 4/2023`, `KUHP`, `AFPI`) | [`regulations_corpus.json`](agent-service/app/data/regulations_corpus.json) |
-| **Automated Backend Test Suite** | **44 / 44 tests passing** (Vision SHA-256 cache, `429` fallback, Hybrid RAG scoring, flooding correlation, multipart upload validation, PII redaction, Gate 1 `/verify`, HITL `409` guard, audit hash, Co-Pilot, terminal lock, rate limit, input bounds, UU PDP delete) | `cd agent-service && pytest tests/ -v` |
-| **24-Case Synthetic Benchmark** | **100% schema/blurry/legality/RAG integrity & `0.0%` post-HITL PII leakage** (`10.06 ms` mean deterministic backend latency) | [`evaluation-worksheet.md`](docs/evaluation-worksheet.md) (`python scripts/run_evaluation_benchmark.py`) |
+| **Legal Knowledge Base Coverage** | **16 grounded Indonesian statutory chunks** (`POJK 22/2023`, `POJK 40/2024`, `UU PDP 27/2022`, `UU ITE 1/2024`, `UU P2SK 4/2023`, `KUHP Nasional UU 1/2023`, `AFPI`) | [`regulations_corpus.json`](agent-service/app/data/regulations_corpus.json) |
+| **Automated Backend Test Suite** | **49 / 49 tests passing** (Vision SHA-256 cache, `429`/`503` fallback, Hybrid RAG scoring, `POJK 40/2024` & `UU 1/2023` citation checks, flooding correlation, multipart upload validation, PII redaction, Gate 1 `/verify`, Gate 2 3-flag server guard & hash binding, HITL `409` guard, audit hash, Co-Pilot, terminal lock, rate limit, input bounds, UU PDP delete) | `cd agent-service && pytest tests/ -v` |
+| **24-Case Synthetic Benchmark (Offline)** | **100% schema/blurry/legality/RAG integrity & `0.0%` post-HITL PII leakage** (`10.88 ms` mean deterministic backend latency) | [`evaluation-worksheet.md`](docs/evaluation-worksheet.md) (`python scripts/run_evaluation_benchmark.py`) |
+| **24-Case Live Gemini Benchmark (`gemini-3.5-flash-lite`)** | **`85.71%` readable accuracy (`18/21`, macro recall `0.8700`)**, **`100%` legality routing**, **`0.9500` Entity F1**, **`100%` actual blurry flagged (`3/3`)**, **`94.74%` RAG coverage**, **`0.0%` PII leaks**, `1/24` safe fallback (`SYN-09`), mean `4.26s` | [`benchmark-live-gemini-2026-12-23.json`](docs/benchmark-live-gemini-2026-12-23.json) |
 | **Frontend Build & Design Lint** | **0 ESLint warnings/errors**, **0 broken SVGs/images** | `npm run lint && npm run build` |
 | **Accessibility Contrast (Light & Dark)** | **16.96:1** (`#0F172A` on `#FAF9F6`) & **18.33:1** (`#F8FAFC` on `#0B0F17`) | Verified across 13 color pairs (`WCAG AA`) |
 | **Live AI Studio E2E Verification** | **THREAT / HIGH (`100%` confidence)** extraction + `uu-ite-pasal-29` (`87.83%` RAG score) + Co-Pilot JSON edit in `4.51s` | Verified against live Google AI Studio key |
@@ -82,8 +83,8 @@
 | **AI / RAG** | Google Gen AI SDK (`google-genai`), scikit-learn TF-IDF + metadata filtering, NumPy | Gemini model cascade with deterministic fallback |
 | **Persistence** | SQLite (`CaseStore`) or PostgreSQL/Supabase (`PostgresCaseStore` + `psycopg`) | Full case JSON + normalized relational tables |
 | **Email** | Sandbox dispatcher, optional Resend | Official regulator domains always diverted to sandbox |
-| **Quality** | pytest, ESLint, Next production build, GitHub Actions CI | 41 backend tests + lint/build gate |
-| **Deployment** | Vercel (Next.js) + Render / Railway / Cloud Run (FastAPI) | See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| **Quality** | pytest, ESLint, Next production build, GitHub Actions CI | 49 backend tests + lint/build gate |
+| **Deployment** | Vercel Hobby (Next.js + native Python FastAPI) + Neon Serverless PostgreSQL (`sin1`) | See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 
 ---
 
@@ -169,7 +170,7 @@ Open **`http://127.0.0.1:3000`** in your browser. Click either simulation card o
 ### 3. Running Tests, Lint & Build
 
 ```bash
-# Backend unit & integration tests (44/44 tests)
+# Backend unit & integration tests (49/49 tests)
 cd agent-service
 pytest tests/ -v
 
@@ -325,7 +326,7 @@ buktitagih-agent/
 │   │   ├── main.py                 # FastAPI entrypoint + .env loader + /health diagnostics
 │   │   └── schemas.py              # Pydantic v2 contracts
 │   ├── supabase/schema.sql         # Normalized PostgreSQL/Supabase schema
-│   ├── tests/                      # 44 unit & integration pytest specs
+│   ├── tests/                      # 49 unit & integration pytest specs
 │   └── pyproject.toml
 ├── app/                            # Next.js 15 App Router frontend ("Modern Legal Press" UI)
 │   ├── cases/[caseId]/             # Guided 3-step horizontal workspace & CSS module
