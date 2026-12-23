@@ -174,3 +174,27 @@ def test_evidence_input_accepts_base64_image_payload_for_vision() -> None:
     assert result.status == "success"
     assert result.category == ViolationCategory.THREAT
     assert len(stub.calls) == 1
+
+
+def test_text_fallback_extracts_cues_when_gemini_key_missing(monkeypatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    text = (
+        "Bukti gambar/dokumen terlampir: chat1.png (image/png)\n"
+        "Nama aplikasi penagih: DanaKilat Abal | "
+        "Kronologi singkat pelapor: nomor 081234567890 mengancam akan sebar data KTP saya."
+    )
+    ev = EvidenceInput(
+        evidence_id="ev-fb-1",
+        file_name="chat1.png",
+        mime_type="image/png",
+        sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        raw_text=text,
+    )
+    result = VisionAnalyzer().analyze(ev)
+    assert result.status == "success"
+    assert result.category == ViolationCategory.THREAT
+    assert result.confidence <= 60
+    assert result.needs_human_verification is True
+    assert any(e.entity_type == "organization" and e.entity_value == "DanaKilat Abal" for e in result.entities)
+    assert any(e.entity_type == "phone_number" and e.entity_value == "081234567890" for e in result.entities)
+

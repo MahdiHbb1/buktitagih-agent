@@ -12,6 +12,13 @@ from app.schemas import (
 )
 
 _PII_ENTITY_TYPES = {"victim", "phone_number", "location"}
+_CATEGORY_LABELS = {
+    "THREAT": "Ancaman & Intimidasi",
+    "DATA_EXPOSURE": "Penyebaran Data Pribadi",
+    "HARASSMENT": "Pelecehan Verbal",
+    "SPAM": "Penagihan Berulang",
+    "NORMAL": "Catatan Bukti",
+}
 
 
 def prepare_complaint_plan(
@@ -30,22 +37,21 @@ def prepare_complaint_plan(
 
     chronology_lines: list[str] = []
     for idx, ev in enumerate(timeline.ordered_events, start=1):
-        date_label = ev.raw_date_label or ev.iso_date or "Tanggal tidak tercantum"
+        date_label = ev.raw_date_label or ev.iso_date or "Tanggal belum tercantum"
         match_analysis = next((a for a in analyses if a.evidence_id == ev.evidence_id), None)
-        summary = match_analysis.reason if match_analysis else ev.category.value
-        chronology_lines.append(
-            f"{idx}. [{date_label}] ({ev.category.value} / {ev.severity.value}, keyakinan {ev.confidence}%): {summary}"
-        )
+        summary = match_analysis.reason if match_analysis else "Perlu diperiksa oleh pelapor."
+        category_label = _CATEGORY_LABELS.get(ev.category.value, "Catatan Bukti")
+        chronology_lines.append(f"{idx}. {date_label} ({category_label}): {summary}")
 
     if timeline.flooding_detected:
         chronology_lines.append(
-            f"Temuan Lintas-Bukti: Terdeteksi {timeline.max_contacts_per_day} kontak penagihan "
-            "dalam 1 hari kalender (melebihi batas wajar 3x/hari)."
+            f"Temuan lintas bukti: Terdeteksi {timeline.max_contacts_per_day} kontak penagihan "
+            "dalam 1 hari kalender (melebihi batas wajar 3 kali per hari)."
         )
 
-    pdf_chronology = "\n".join(chronology_lines) if chronology_lines else "Belum ada kronologi terstruktur."
+    pdf_chronology = "\n".join(chronology_lines) if chronology_lines else "Belum ada kronologi yang dapat disusun."
 
-    reg_lines = [f"- {reg.law} — {reg.article}: {reg.note}" for reg in regulations]
+    reg_lines = [f"- {reg.law}, {reg.article}: {reg.note}" for reg in regulations]
     reg_block = "\n".join(reg_lines) if reg_lines else "- Belum ada indikasi pelanggaran pasal spesifik."
 
     status_label = (
@@ -65,7 +71,8 @@ def prepare_complaint_plan(
                 entity_lines.append(f"- {ent.entity_type}: {key[1]}")
     entity_block = "\n".join(entity_lines) if entity_lines else "- Tidak ada entitas terstruktur."
 
-    email_subject = f"[Pengaduan BuktiTagih #{case_id}] Dugaan Pelanggaran Penagihan — {org_display}"
+    short_ref = case_id[:12] if len(case_id) > 12 else case_id
+    email_subject = f"Pengaduan Dugaan Pelanggaran Penagihan - {org_display} (Ref: {short_ref})"
     email_body = (
         f"Yth. Tim Layanan Pengaduan ({channels_str}),\n\n"
         f"Bersama ini kami sampaikan rangkuman bukti digital terkait aktivitas penagihan oleh "
@@ -73,7 +80,7 @@ def prepare_complaint_plan(
         f"ENTITAS TERIDENTIFIKASI:\n{entity_block}\n\n"
         f"KRONOLOGI BUKTI:\n{pdf_chronology}\n\n"
         f"DASAR REGULASI TERKAIT:\n{reg_block}\n\n"
-        "Seluruh file bukti asli telah diamankan dengan hash SHA-256 pada Paket Bukti PDF terlampir.\n"
+        "Berkas bukti pendukung dilampirkan sesuai daftar pemeriksaan pelapor.\n"
         "Mohon tindak lanjut sesuai kewenangan instansi terkait.\n\n"
         "Hormat kami,\nPelapor (via BuktiTagih AI)"
     )
@@ -98,7 +105,7 @@ def prepare_complaint_plan(
                     pii_candidates.append(val)
 
     return DraftPackage(
-        pdf_summary_title=f"Paket Bukti Digital Penagihan — {org_display}",
+        pdf_summary_title=f"Laporan Pengaduan Penagihan - {org_display}",
         pdf_chronology=pdf_chronology,
         email_recipient_channel=primary_channel,
         email_subject=email_subject,

@@ -6,6 +6,7 @@ import hashlib
 import json
 import time
 from collections.abc import Generator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any
 
@@ -142,7 +143,11 @@ class InvestigationOrchestrator:
             {"tool_name": "analyze_evidence_vision", "detail": f"Memproses {len(evidences)} bukti"},
         )
         t0 = time.perf_counter()
-        analyses: list[EvidenceAnalysis] = [self._vision.analyze(ev) for ev in evidences]
+        if len(evidences) > 1:
+            with ThreadPoolExecutor(max_workers=min(4, len(evidences))) as executor:
+                analyses = list(executor.map(self._vision.analyze, evidences))
+        else:
+            analyses = [self._vision.analyze(ev) for ev in evidences]
         dur_ms = int((time.perf_counter() - t0) * 1000)
         yield _emit(
             "tool_result",

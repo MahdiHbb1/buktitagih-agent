@@ -253,3 +253,57 @@ def test_copilot_revises_draft_and_keeps_hitl_locked(tmp_path) -> None:
     assert res_short.status_code == 200
     short_body = res_short.json()
     assert short_body["draft_updated"] is True
+
+
+def test_parallel_vision_preserves_order_and_chronology_uses_indonesian_labels(tmp_path) -> None:
+    import hashlib
+    import time
+
+    from app.agent.orchestrator import InvestigationOrchestrator
+    from app.schemas import EvidenceAnalysis, EvidenceInput, SeverityLevel, ViolationCategory
+
+    class _DelayedVision:
+        def analyze(self, ev: EvidenceInput) -> EvidenceAnalysis:
+            if ev.evidence_id == "ev-1":
+                time.sleep(0.08)
+            return EvidenceAnalysis(
+                evidence_id=ev.evidence_id,
+                category=ViolationCategory.THREAT if ev.evidence_id == "ev-1" else ViolationCategory.NORMAL,
+                severity=SeverityLevel.HIGH if ev.evidence_id == "ev-1" else SeverityLevel.LOW,
+                reason=f"Temuan {ev.evidence_id}",
+                confidence=90,
+                entities=[],
+                needs_human_verification=False,
+                status="success",
+            )
+
+    store = CaseStore(db_path=str(tmp_path / "par.db"))
+    orch = InvestigationOrchestrator(
+        store=store,
+        dispatcher=SandboxEmailDispatcher(),
+        vision_analyzer=_DelayedVision(),  # type: ignore[arg-type]
+        guidance_use_llm=False,
+    )
+    evidences = [
+        EvidenceInput(
+            evidence_id="ev-1",
+            file_name="1.png",
+            mime_type="image/png",
+            sha256=hashlib.sha256(b"one").hexdigest(),
+        ),
+        EvidenceInput(
+            evidence_id="ev-2",
+            file_name="2.png",
+            mime_type="image/png",
+            sha256=hashlib.sha256(b"two").hexdigest(),
+        ),
+    ]
+    record = orch.run_investigation("case-parallel-01", evidences)
+    assert [a["evidence_id"] for a in record["analyses"]] == ["ev-1", "ev-2"]
+
+    chronology = record["draft_package"]["pdf_chronology"]
+    assert "Ancaman & Intimidasi" in chronology
+    assert "Catatan Bukti" in chronology
+    for forbidden in ("THREAT /", "NORMAL /", "CRITICAL", "HIGH)", "LOW)", "keyakinan"):
+        assert forbidden not in chronology
+

@@ -22,6 +22,73 @@ from app.schemas import (
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", flags=re.IGNORECASE | re.MULTILINE)
 _UNREADABLE_HINTS = ("tidak terbaca", "buram", "tidak jelas", "unreadable", "blurry")
 _CONFIDENCE_VERIFICATION_FLOOR = 75
+_PLACEHOLDER_PREFIX = "Bukti gambar/dokumen terlampir:"
+_PHONE_RE = re.compile(r"(?:\+?62|0)8\d{7,11}")
+_LENDER_CTX_RE = re.compile(r"Nama aplikasi penagih:\s*([^|\n]+)", flags=re.IGNORECASE)
+_THREAT_CUES = ("ancam", "sebar", "ktp", "polisi", "lapor", "mati", "bawa", "datang ke rumah", "viralkan")
+_EXPOSURE_CUES = ("kontak darurat", "sebar data", "grup", "atasan", "keluarga", "kantor", "sosmed", "facebook")
+_HARASSMENT_CUES = ("kasar", "maki", "anjing", "babi", "bangsat", "hina", "malu", "tidak tahu diri")
+_SPAM_CUES = ("telepon berulang", "spam", "berkali-kali", "puluhan kali", "flooding", "nonstop")
+
+
+def _extract_meaningful_text(raw_text: str | None) -> str:
+    if not raw_text:
+        return ""
+    lines = [
+        ln.strip()
+        for ln in raw_text.splitlines()
+        if ln.strip() and not ln.strip().startswith(_PLACEHOLDER_PREFIX)
+    ]
+    return "\n".join(lines).strip()
+
+
+def _analyze_text_fallback(evidence: EvidenceInput, fallback_note: str) -> EvidenceAnalysis | None:
+    """Best-effort text fallback using victim-supplied context when Gemini Vision is unavailable."""
+    meaningful = _extract_meaningful_text(evidence.raw_text)
+    if len(meaningful) < 12:
+        return None
+
+    lowered = meaningful.lower()
+    entities: list[EntityItem] = []
+    lender_match = _LENDER_CTX_RE.search(meaningful)
+    if lender_match:
+        lender_name = lender_match.group(1).strip()
+        if lender_name and lender_name.lower() not in {"tidak diketahui", "unknown", "-"}:
+            entities.append(
+                EntityItem(entity_type="organization", entity_value=lender_name, confidence=60)
+            )
+    for phone in dict.fromkeys(_PHONE_RE.findall(meaningful)):
+        entities.append(EntityItem(entity_type="phone_number", entity_value=phone, confidence=55))
+
+    if any(cue in lowered for cue in _THREAT_CUES):
+        category = ViolationCategory.THREAT
+        severity = SeverityLevel.HIGH
+        reason = f"Terdeteksi indikasi ancaman atau intimidasi dari keterangan pelapor. {fallback_note}"
+    elif any(cue in lowered for cue in _EXPOSURE_CUES):
+        category = ViolationCategory.DATA_EXPOSURE
+        severity = SeverityLevel.HIGH
+        reason = f"Terdeteksi indikasi penyebaran data atau kontak dari keterangan pelapor. {fallback_note}"
+    elif any(cue in lowered for cue in _HARASSMENT_CUES):
+        category = ViolationCategory.HARASSMENT
+        severity = SeverityLevel.MEDIUM
+        reason = f"Terdeteksi indikasi pelecehan verbal dari keterangan pelapor. {fallback_note}"
+    elif any(cue in lowered for cue in _SPAM_CUES):
+        category = ViolationCategory.SPAM
+        severity = SeverityLevel.MEDIUM
+        reason = f"Terdeteksi indikasi penagihan berulang dari keterangan pelapor. {fallback_note}"
+    else:
+        return None
+
+    return EvidenceAnalysis(
+        evidence_id=evidence.evidence_id,
+        category=category,
+        severity=severity,
+        reason=reason,
+        confidence=60,
+        entities=entities,
+        needs_human_verification=True,
+        status="success",
+    )
 
 
 class GeminiClientProtocol(Protocol):
@@ -143,6 +210,7 @@ class VisionAnalyzer:
         seed_demo_cache: bool = True,
     ) -> None:
         self._client = gemini_client
+        self._client_injected = gemini_client is not None
         self._cache: dict[str, EvidenceAnalysis] = cache if cache is not None else {}
         if seed_demo_cache and cache is None:
             self._cache.update(get_demo_cached_analyses())
@@ -184,11 +252,17 @@ class VisionAnalyzer:
 
         client = self._resolve_client()
         if client is None:
+            fallback = _analyze_text_fallback(
+                evidence,
+                "Mohon tinjau dan koreksi kembali pada langkah pemeriksaan data (analisis gambar otomatis belum aktif).",
+            )
+            if fallback is not None:
+                return fallback
             return EvidenceAnalysis(
                 evidence_id=evidence.evidence_id,
                 category=ViolationCategory.NORMAL,
                 severity=SeverityLevel.LOW,
-                reason="GEMINI_API_KEY belum diisi pada agent-service/.env sehingga bukti unggahan baru belum bisa dibaca otomatis oleh Gemini Vision. Silakan lengkapi di Langkah 2 atau uji alur penuh lewat Simulasi 1-Klik.",
+                reason="Layanan pembacaan gambar otomatis belum aktif saat ini. Silakan periksa bukti secara manual pada langkah berikutnya.",
                 confidence=0,
                 entities=[],
                 needs_human_verification=True,
@@ -218,11 +292,19 @@ class VisionAnalyzer:
                 if not _is_rate_limit_error(exc) and idx < len(models_to_try) - 1:
                     continue
 
+        if not self._client_injected:
+            fallback = _analyze_text_fallback(
+                evidence,
+                "Mohon tinjau dan koreksi kembali pada langkah pemeriksaan data (pembacaan gambar sementara dialihkan).",
+            )
+            if fallback is not None:
+                return fallback
+
         return EvidenceAnalysis(
             evidence_id=evidence.evidence_id,
             category=ViolationCategory.NORMAL,
             severity=SeverityLevel.LOW,
-            reason=f"Analisis AI sementara terkendala ({type(last_error).__name__ if last_error else 'error'}). Mohon tinjau manual di Langkah 2.",
+            reason=f"Analisis AI sementara terkendala ({type(last_error).__name__ if last_error else 'error'}). Mohon tinjau manual pada langkah pemeriksaan data.",
             confidence=0,
             entities=[],
             needs_human_verification=True,
