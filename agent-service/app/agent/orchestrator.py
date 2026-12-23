@@ -438,6 +438,12 @@ class InvestigationOrchestrator:
         )
         audit_dict = audit.model_dump(mode="json")
 
+        gate_two_confirmations = {
+            "confirm_facts": bool(payload.confirm_facts),
+            "confirm_privacy": bool(payload.confirm_privacy),
+            "confirm_sandbox": bool(payload.confirm_sandbox),
+        }
+
         final_pdf_raw = {
             "case_id": case_id,
             "title": draft_pkg["pdf_summary_title"],
@@ -463,6 +469,7 @@ class InvestigationOrchestrator:
                 "decided_at": audit_dict["decided_at"],
                 "redacted_count": audit_dict["redacted_count"],
                 "reviewer_note": payload.reviewer_note,
+                "confirmations": gate_two_confirmations,
             },
         }
         final_pdf_data = redact_dict(final_pdf_raw, unique_redacted)
@@ -480,6 +487,7 @@ class InvestigationOrchestrator:
         )
 
         # ADR-004: persist redacted draft_package alongside final_pdf_data and execution_receipt
+        record["gate_two_confirmations"] = gate_two_confirmations
         record["draft_package"] = redacted_draft_pkg
         record["status"] = CaseStatus.EXECUTED.value
         record["final_pdf_data"] = final_pdf_data

@@ -307,3 +307,60 @@ def test_parallel_vision_preserves_order_and_chronology_uses_indonesian_labels(t
     for forbidden in ("THREAT /", "NORMAL /", "CRITICAL", "HIGH)", "LOW)", "keyakinan"):
         assert forbidden not in chronology
 
+
+def test_execute_rejects_each_missing_gate2_checkbox_and_binds_confirmations_to_hash(
+    tmp_path,
+) -> None:
+    app, _, dispatcher = _build_test_app(tmp_path)
+    _request(
+        app,
+        "POST",
+        "/agent/cases/case-gate2-flags/investigate",
+        {"demo_scenario_id": "demo-legal-flooding", "stream": False},
+    )
+    verify_res = _request(
+        app,
+        "POST",
+        "/agent/cases/case-gate2-flags/verify",
+        {"redacted_entity_values": [], "edited_entities": [], "held_evidence_ids": []},
+    )
+    assert verify_res.status_code == 200
+
+    missing_cases = [
+        {"confirm_facts": False, "confirm_privacy": True, "confirm_sandbox": True},
+        {"confirm_facts": True, "confirm_privacy": False, "confirm_sandbox": True},
+        {"confirm_facts": True, "confirm_privacy": True, "confirm_sandbox": False},
+    ]
+    for flags in missing_cases:
+        res = _request(
+            app,
+            "POST",
+            "/agent/cases/case-gate2-flags/execute",
+            {"decision": "APPROVED", **flags},
+        )
+        assert res.status_code == 409
+        assert len(dispatcher.sent_log) == 0
+
+    ok_res = _request(
+        app,
+        "POST",
+        "/agent/cases/case-gate2-flags/execute",
+        {
+            "decision": "APPROVED",
+            "confirm_facts": True,
+            "confirm_privacy": True,
+            "confirm_sandbox": True,
+            "reviewer_note": "Semua konfirmasi lengkap",
+        },
+    )
+    assert ok_res.status_code == 200
+    payload = ok_res.json()
+    expected_flags = {
+        "confirm_facts": True,
+        "confirm_privacy": True,
+        "confirm_sandbox": True,
+    }
+    assert payload["gate_two_confirmations"] == expected_flags
+    assert payload["final_pdf_data"]["hitl_stamp"]["confirmations"] == expected_flags
+    assert len(payload["final_pdf_data"]["hitl_stamp"]["document_hash"]) == 64
+
