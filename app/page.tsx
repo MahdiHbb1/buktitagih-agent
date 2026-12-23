@@ -15,6 +15,7 @@ import {
   IconUpload,
 } from './components/BuktiIcons';
 import { CaseStepper } from './components/CaseStepper';
+import { FirstVisitGuide } from './components/FirstVisitGuide';
 import { DemoScenario, listDemoScenarios } from './services/agentApi';
 import { generateCaseId } from './utils/caseId';
 import styles from './beranda.module.css';
@@ -26,6 +27,16 @@ export default function BerandaPage() {
   const [demosError, setDemosError] = useState('');
   const [launchingDemoId, setLaunchingDemoId] = useState<string | null>(null);
   const [recentCase, setRecentCase] = useState<{ caseId: string; url: string } | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  const finishGuide = () => {
+    try {
+      window.localStorage.setItem('buktitagih_guide_seen', 'true');
+    } catch {
+      // Ignore storage access errors.
+    }
+    setGuideOpen(false);
+  };
 
   useEffect(() => {
     try {
@@ -72,27 +83,27 @@ export default function BerandaPage() {
   };
 
   return (
-    <AppShell activeNav="beranda" mobileBadge={recentCase ? `#${recentCase.caseId}` : 'Anonim'}>
+    <AppShell activeNav="beranda" mobileBadge={recentCase ? 'Kasus aktif' : 'Tanpa akun'}>
       <div className={styles.pageStack}>
         <header className={styles.pageHeading}>
           <div>
-            <span className={styles.eyebrow}>RUANG PRIBADI · TANPA LOGIN</span>
-            <h1 className={styles.pageTitle}>Selamat datang.</h1>
-            <p className={styles.pageSubtitle}>Mari rapikan bukti dan tentukan langkah berikutnya.</p>
+            <span className={styles.eyebrow}>BANTUAN PENGADUAN · TANPA AKUN</span>
+            <h1 className={styles.pageTitle}>Kami bantu rapikan bukti.</h1>
+            <p className={styles.pageSubtitle}>Mulai dari foto atau berkas yang kamu punya.</p>
           </div>
-          <span className={styles.privacyPill}><IconShieldSeal size={15} /> Data tetap dalam kendalimu</span>
+          <span className={styles.privacyPill}><IconShieldSeal size={15} /> Kamu tetap memegang kendali</span>
         </header>
 
         <section className={styles.heroCard} aria-labelledby="hero-title">
           <div className={styles.heroContent}>
-            <span className={styles.heroKicker}>ASISTEN PENGADUAN PINJOL</span>
+            <span className={styles.heroKicker}>PENDAMPING PENGADUAN</span>
             <h2 id="hero-title" className={styles.heroTitle}>Bukti rapi.<br />Langkah lebih tenang.</h2>
-            <p className={styles.heroSub}>Susun kronologi penagihan dan siapkan berkas pengaduan, satu langkah setiap kali.</p>
+            <p className={styles.heroSub}>Pilih bukti, periksa rangkumannya, lalu tentukan sendiri langkah berikutnya.</p>
             <div className={styles.heroActions}>
               <Link href="/kasus/baru" className={styles.primaryBtn}>
                 <IconUpload size={17} /><span>Mulai kasus baru</span><IconArrowRight size={17} />
               </Link>
-              <a href="#simulasi-demo" className={styles.heroTextLink}>Lihat simulasi <IconArrowRight size={15} /></a>
+              <button type="button" className={styles.heroTextLink} onClick={() => setGuideOpen(true)}>Cara pakainya <IconArrowRight size={15} /></button>
             </div>
           </div>
           <div className={styles.heroArtwork} aria-hidden="true">
@@ -103,13 +114,40 @@ export default function BerandaPage() {
           </div>
         </section>
 
+        <section className={styles.mobileQuickGuide} aria-labelledby="quick-guide-title">
+          <div className={styles.quickGuideHeading}>
+            <span className={styles.quickGuideEyebrow}>MUDAH DIMULAI</span>
+            <h2 id="quick-guide-title">Apa yang akan kamu lakukan?</h2>
+          </div>
+          <ol className={styles.quickSteps}>
+            <li>
+              <span className={styles.quickStepNumber}>01</span>
+              <strong>Pilih bukti</strong>
+              <small>3 foto sekaligus</small>
+            </li>
+            <li>
+              <span className={styles.quickStepNumber}>02</span>
+              <strong>Baca rangkuman</strong>
+              <small>Kronologi &amp; draf</small>
+            </li>
+            <li>
+              <span className={styles.quickStepNumber}>03</span>
+              <strong>Tentukan langkah</strong>
+              <small>Setelah diperiksa</small>
+            </li>
+          </ol>
+          <p className={styles.quickGuidePromise}>
+            <IconHitlGate size={16} /> Kamu periksa dulu—tidak ada yang diteruskan tanpa persetujuanmu.
+          </p>
+        </section>
+
         <section className={styles.overviewGrid} aria-label="Ringkasan kasus dan kendali persetujuan">
           <article className={styles.casePreviewCard}>
             <div className={styles.cardHeading}>
               <div className={styles.cardHeadingText}>
                 <span className={styles.sectionEyebrow}>RUANG KERJAMU</span>
-                <h2 className={styles.cardTitle}>{recentCase ? `Kasus #${recentCase.caseId}` : 'Belum ada kasus aktif'}</h2>
-                <p className={styles.cardMeta}>{recentCase ? 'Sesi kasus tersimpan di perangkat ini' : 'Kasusmu hanya tersimpan di sesi browser ini.'}</p>
+                <h2 className={styles.cardTitle}>{recentCase ? 'Kasus tersimpan' : 'Belum ada kasus'}</h2>
+                <p className={styles.cardMeta}>{recentCase ? 'Kamu bisa melanjutkan dari perangkat ini.' : 'Mulai dengan memilih bukti penagihan.'}</p>
               </div>
               <span className={`${styles.statusPill} ${recentCase ? styles.statusActive : ''}`}>
                 <span className={styles.statusDot} />{recentCase ? 'Dilanjutkan' : 'Siap dimulai'}
@@ -124,15 +162,15 @@ export default function BerandaPage() {
           <aside className={styles.checkpointCard} aria-labelledby="checkpoint-home-title">
             <span className={styles.checkpointIcon}><IconHitlGate size={19} /></span>
             <span className={styles.sectionEyebrow}>KENDALI TETAP DI TANGANMU</span>
-            <h2 id="checkpoint-home-title" className={styles.checkpointTitle}>Tidak ada yang dikirim tanpa persetujuanmu.</h2>
-            <p className={styles.checkpointText}>AI membantu menyusun draf. Kamu yang memeriksa, menyensor data pribadi, lalu menyetujui langkah selanjutnya.</p>
+            <h2 id="checkpoint-home-title" className={styles.checkpointTitle}>Kamu selalu memutuskan.</h2>
+            <p className={styles.checkpointText}>Periksa draf dan lindungi data pribadimu. Tidak ada yang diteruskan tanpa izinmu.</p>
             <Link href={recentCase ? recentCase.url : '/bantuan#checkpoint'} className={styles.checkpointLink}>
               {recentCase ? 'Buka langkah persetujuan' : 'Pelajari checkpoint'} <IconArrowRight size={15} />
             </Link>
           </aside>
         </section>
 
-        <section className={styles.sectionBlock} aria-labelledby="cara-kerja-title">
+        <section className={`${styles.sectionBlock} ${styles.mobileExtra}`} aria-labelledby="cara-kerja-title">
           <div className={styles.sectionHeader}>
             <div><span className={styles.sectionEyebrow}>ALUR SINGKAT</span><h2 id="cara-kerja-title" className={styles.sectionTitle}>Mulai dari sini</h2></div>
             <Link href="/bantuan" className={styles.subtleLink}>Cara kerja <IconArrowRight size={15} /></Link>
@@ -159,7 +197,7 @@ export default function BerandaPage() {
           </div>
         </section>
 
-        <section id="simulasi-demo" className={styles.demoCardContainer} aria-labelledby="demo-title">
+        <section id="simulasi-demo" className={`${styles.demoCardContainer} ${styles.mobileExtra}`} aria-labelledby="demo-title">
           <div className={styles.sectionHeader}>
             <div>
               <span className={styles.sectionEyebrow}>COBA DULU, TANPA RISIKO</span>
@@ -196,7 +234,7 @@ export default function BerandaPage() {
           )}
         </section>
 
-        <section className={styles.factCard} aria-label="Konteks pengaduan fintech OJK">
+        <section className={`${styles.factCard} ${styles.mobileExtra}`} aria-label="Konteks pengaduan fintech OJK">
           <span className={styles.factIcon}><IconLawBook size={19} /></span>
           <p><strong>Bukti yang terstruktur membantu.</strong> OJK mencatat 21.886 pengaduan sektor fintech dari total 56.620 pengaduan konsumen sepanjang 2025. Kronologi yang rapi dapat membantu proses pelaporan ke APPK OJK atau Satgas PASTI.</p>
           <span className={styles.factSource}>DATA OJK · 2025</span>
@@ -207,6 +245,7 @@ export default function BerandaPage() {
           <span>Persetujuan akhir selalu milikmu</span>
         </footer>
       </div>
+      <FirstVisitGuide open={guideOpen} onFinish={finishGuide} />
     </AppShell>
   );
 }

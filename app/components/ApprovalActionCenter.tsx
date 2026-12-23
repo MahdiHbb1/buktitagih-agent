@@ -15,22 +15,19 @@ import {
   IconPrint,
   IconShieldSeal,
 } from './BuktiIcons';
-import { AuditRecord, CaseStatus, DraftPackage, ExecutionReceipt } from '../services/agentApi';
+import { CaseStatus, DraftPackage } from '../services/agentApi';
 import { applyPreviewRedaction } from '../utils/redaction';
 import styles from '../cases/[caseId]/workspace.module.css';
 
 interface ApprovalActionCenterProps {
-  caseId: string;
   status: CaseStatus;
   drafts: DraftPackage | null;
+  attachmentNames: string[];
   recipientEmail: string;
   reviewerNote: string;
   redactedValues: string[];
-  auditLogs: AuditRecord[];
-  executionReceipt: ExecutionReceipt | null;
   submitting: boolean;
   actionError: string;
-  documentHashHint: string;
   onChangeRecipientEmail: (val: string) => void;
   onChangeReviewerNote: (val: string) => void;
   onOpenCopilot: () => void;
@@ -43,32 +40,15 @@ interface ApprovalActionCenterProps {
   onPrevStep: () => void;
 }
 
-function formatAuditTimestamp(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  try {
-    return `${new Intl.DateTimeFormat('id-ID', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: 'Asia/Jakarta',
-    }).format(date)} WIB`;
-  } catch {
-    return value;
-  }
-}
-
 export function ApprovalActionCenter({
-  caseId,
   status,
   drafts,
+  attachmentNames,
   recipientEmail,
   reviewerNote,
   redactedValues,
-  auditLogs,
-  executionReceipt,
   submitting,
   actionError,
-  documentHashHint,
   onChangeRecipientEmail,
   onChangeReviewerNote,
   onOpenCopilot,
@@ -80,30 +60,30 @@ export function ApprovalActionCenter({
   const [confirmPrivacy, setConfirmPrivacy] = useState(false);
   const [confirmSandbox, setConfirmSandbox] = useState(false);
   const [copiedAppk, setCopiedAppk] = useState(false);
+  const [printDate] = useState(() => new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'long',
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date()));
 
   const isTerminal = status === 'EXECUTED' || status === 'REJECTED';
   const allChecked = confirmFacts && confirmPrivacy && confirmSandbox;
   const targetChannel = drafts?.email_recipient_channel || 'Satgas PASTI / OJK';
-  const displayEmail = recipientEmail.trim() || 'satgas-uji@contoh.id (Sandbox)';
-  const shortHash =
-    documentHashHint && documentHashHint.length >= 12
-      ? `${documentHashHint.slice(0, 6)}...${documentHashHint.slice(-4)}`
-      : '9f84c2...e10a';
-  const finalDocumentHash =
-    [...auditLogs].reverse().find((log) => Boolean(log.document_hash))?.document_hash || null;
-
   const handleCopyAppkFormat = async () => {
     if (!drafts) return;
     const redactedChronology = applyPreviewRedaction(drafts.pdf_chronology, redactedValues);
     const formatted = [
-      `=== RINGKASAN PENGADUAN KONSUMEN (${caseId}) ===`,
-      `Kanal Tujuan: ${drafts.email_recipient_channel}`,
-      `Judul: ${applyPreviewRedaction(drafts.pdf_summary_title, redactedValues)}`,
+      'RINGKASAN PENGADUAN',
+      `Yth. ${drafts.email_recipient_channel}`,
+      `Perihal: ${applyPreviewRedaction(drafts.pdf_summary_title, redactedValues)}`,
       '',
+      'Dengan hormat,',
+      'Saya menyampaikan pengaduan terkait pengalaman penagihan sebagaimana dirangkum berikut ini. Mohon dilakukan peninjauan sesuai kewenangan.',
+      '',
+      'KRONOLOGI SINGKAT',
       redactedChronology,
       '',
-      `Hash Berkas: ${documentHashHint || shortHash}`,
-      `Hash Dokumen Akhir: ${finalDocumentHash || '-'}`,
+      'LAMPIRAN',
+      ...attachmentNames.map((name, index) => `${index + 1}. ${name}`),
     ].join('\n');
 
     try {
@@ -127,11 +107,10 @@ export function ApprovalActionCenter({
                 : 'Persetujuan Akhir'}
           </h1>
           <p className={styles.pageSub}>
-            Kasus #{caseId} ·{' '}
             {status === 'EXECUTED'
-              ? 'Paket pengaduan telah disetujui manusia dan dieksekusi ke sandbox.'
+              ? 'Ringkasan pengaduanmu sudah siap ditinjau dan disimpan.'
               : status === 'REJECTED'
-                ? 'Laporan ditolak oleh peninjau dan tidak ada data yang dikirim.'
+                ? 'Proses dihentikan. Tidak ada yang diteruskan.'
                 : 'Periksa ringkasan tindakan sebelum memberi izin.'}
           </p>
         </div>
@@ -171,32 +150,30 @@ export function ApprovalActionCenter({
             <div className={styles.actionList}>
               <div className={styles.actionListItem}>
                 <IconFileText size={18} className={styles.actionListIcon} />
-                <span>1 berkas PDF pengaduan dibuat dengan stempel HITL</span>
+                  <span>Ringkasan pengaduan disiapkan untuk kamu periksa</span>
               </div>
               <div className={styles.actionListItem}>
                 <IconMail size={18} className={styles.actionListIcon} />
                 <span>
-                  1 email dikirim ke <span className="monoCode">{displayEmail}</span>
+                  Tujuan pengaduan: <strong>{targetChannel}</strong>
                 </span>
               </div>
               <div className={styles.actionListItem}>
                 <IconShieldSeal size={18} className={styles.actionListIcon} />
-                <span>
-                  Hash dokumen <span className="monoCode">{shortHash}</span> dicatat ke audit trail
-                </span>
+                <span>Data pribadi dapat disensor sebelum dokumen disiapkan</span>
               </div>
             </div>
 
             <div className={styles.formStack} style={{ paddingTop: '6px' }}>
               <div className={styles.fieldGroup}>
                 <label htmlFor="gate2-recipient" className={styles.fieldLabel}>
-                  Email tujuan uji / sandbox (domain instansi dialihkan ke Sandbox)
+                  Alamat email (opsional)
                 </label>
                 <input
                   id="gate2-recipient"
                   type="email"
                   className={styles.textInput}
-                  placeholder="demo-sandbox@buktitagih.local"
+                  placeholder="nama@contoh.id"
                   value={recipientEmail}
                   onChange={(e) => onChangeRecipientEmail(e.target.value)}
                 />
@@ -322,30 +299,15 @@ export function ApprovalActionCenter({
       )}
 
       {/* Post-Execution Success Card (PRD Layar 8) */}
-      {executionReceipt && (
+      {status === 'EXECUTED' && drafts && (
         <section className={`${styles.callout} ${styles.calloutSuccess}`} role="status">
           <div className={styles.calloutTitleRow}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <IconCheckCircle size={20} />
-              <span>
-                Eksekusi berhasil (HTTP {executionReceipt.http_status} OK · {executionReceipt.mode})
-              </span>
+              <span>Ringkasan pengaduan siap</span>
             </span>
           </div>
-          <p>
-            Penerima: <span className="monoCode">{executionReceipt.recipient}</span>
-            {executionReceipt.sandbox_diverted
-              ? ' (Dialihkan otomatis ke Sandbox agar aman tanpa spam ke instansi).'
-              : '.'}
-          </p>
-          <p className="monoCode">
-            Message ID: {executionReceipt.message_id} · Hash Berkas: {shortHash}
-          </p>
-          {finalDocumentHash && (
-            <p className="monoCode" style={{ wordBreak: 'break-all' }}>
-              Hash Dokumen Akhir: {finalDocumentHash}
-            </p>
-          )}
+          <p>Periksa kembali isinya. Gunakan tombol cetak untuk menyimpan sebagai PDF.</p>
 
           <div
             className="noPrint"
@@ -370,6 +332,49 @@ export function ApprovalActionCenter({
         </section>
       )}
 
+      {status === 'EXECUTED' && drafts && (
+        <article className="printDocument" aria-label="Ringkasan pengaduan untuk dicetak">
+          <header className="printLetterhead">
+            <div className="printBrandMark">B</div>
+            <div>
+              <p className="printBrandName">BUKTITAGIH</p>
+              <p className="printBrandSub">Ringkasan pendukung pengaduan</p>
+            </div>
+            <span className="printReviewStamp">DITINJAU PELAPOR</span>
+          </header>
+          <h1 className="printTitle">RINGKASAN PENGADUAN</h1>
+          <p className="printDate">Disusun pada {printDate}</p>
+          <dl className="printLetterMeta">
+            <div><dt>Yth.</dt><dd>{applyPreviewRedaction(targetChannel, redactedValues)}</dd></div>
+            <div><dt>Tujuan</dt><dd>{applyPreviewRedaction(targetChannel, redactedValues)}</dd></div>
+            <div><dt>Perihal</dt><dd>{applyPreviewRedaction(drafts.pdf_summary_title, redactedValues)}</dd></div>
+          </dl>
+          <section className="printSection">
+            <h2>Isi pengaduan</h2>
+            <p>Dengan hormat,</p>
+            <p>Saya menyampaikan pengaduan terkait pengalaman penagihan sebagaimana dirangkum di bawah ini. Mohon kiranya dilakukan peninjauan dan tindak lanjut sesuai kewenangan.</p>
+            <p>Ringkasan ini disusun dari bukti yang dipilih pelapor. Seluruh keterangan perlu diperiksa kembali sebelum digunakan.</p>
+          </section>
+          <section className="printSection">
+            <h2>Kronologi singkat</h2>
+            <p className="printChronology">{applyPreviewRedaction(drafts.pdf_chronology, redactedValues)}</p>
+          </section>
+          <section className="printSection">
+            <h2>Lampiran</h2>
+            {attachmentNames.length > 0 ? (
+              <ol className="printAttachments">
+                {attachmentNames.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}
+              </ol>
+            ) : <p>Daftar berkas pendukung yang dipilih pelapor.</p>}
+          </section>
+          <div className="printClosing">
+            <p>Demikian pengaduan ini disampaikan. Atas perhatian dan tindak lanjutnya, saya ucapkan terima kasih.</p>
+            <p>Hormat saya,<br /><strong>Pelapor</strong></p>
+          </div>
+          <footer className="printDisclaimer">Dokumen ini merupakan ringkasan pendukung yang disusun dari informasi pelapor; bukan surat resmi instansi dan bukan penetapan hukum. Pastikan seluruh isi dan lampiran telah diperiksa sebelum digunakan.</footer>
+        </article>
+      )}
+
       {status === 'REJECTED' && (
         <div className={`${styles.callout} ${styles.calloutDanger}`} role="status">
           <div className={styles.calloutTitleRow}>
@@ -380,42 +385,6 @@ export function ApprovalActionCenter({
           </div>
           <p>Tidak ada PDF yang diterbitkan atau email yang dikirim keluar. Keputusan dicatat di audit trail.</p>
         </div>
-      )}
-
-      {/* Audit Trail Timeline */}
-      {auditLogs.length > 0 && (
-        <section className={styles.card} aria-labelledby="audit-title">
-          <h2 id="audit-title" className={styles.cardTitle}>
-            <span>Jejak audit (Audit Trail)</span>
-          </h2>
-          <div className={styles.auditTimeline}>
-            {auditLogs.map((log, i) => (
-              <div key={`${log.decided_at}-${i}`} className={styles.auditRow}>
-                <div className={styles.auditInfo}>
-                  <div>
-                    <strong className="monoCode">{log.gate_name}</strong> ·{' '}
-                    <strong>{log.decision}</strong>
-                    {log.reviewer_note ? ` — ${log.reviewer_note}` : ''}
-                  </div>
-                  <div className={styles.auditMeta}>
-                    <span>{formatAuditTimestamp(log.decided_at)}</span>
-                    <span>Aktor: {log.actor || 'human:pelapor-anonim'}</span>
-                    {log.action && <span>Aksi: {log.action}</span>}
-                    {log.result && <span>Hasil: {log.result}</span>}
-                  </div>
-                  {log.document_hash && (
-                    <div className={styles.auditHash}>
-                      Hash dokumen akhir: <span className="monoCode">{log.document_hash}</span>
-                    </div>
-                  )}
-                </div>
-                <span className={`${styles.statusPill} ${styles.pillNeutral} tabularNums`}>
-                  {log.redacted_count} PII disensor
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
       )}
 
       {!isTerminal && (

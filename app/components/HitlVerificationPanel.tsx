@@ -238,7 +238,7 @@ export function HitlVerificationPanel({
                     {isRedacted ? (
                       <span className={styles.disensorChip}>[DISENSOR]</span>
                     ) : (
-                      <span className={styles.evidenceTag}>{evidenceId}</span>
+                      <span className={styles.evidenceTag}>Bukti pendukung</span>
                     )}
 
                     <label htmlFor={`${safeId}-redact`} className={styles.toggleLabel}>

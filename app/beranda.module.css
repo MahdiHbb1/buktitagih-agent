@@ -91,7 +91,7 @@
   transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
 }
 .primaryBtn:hover { transform: translateY(-1px); background: #dff8f0; }
-.heroTextLink { display: inline-flex; align-items: center; gap: 6px; color: #e0f7f1; font-size: .84rem; font-weight: 650; text-decoration: none; }
+.heroTextLink { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; color: #e0f7f1; font: inherit; font-size: .84rem; font-weight: 650; text-decoration: none; cursor: pointer; }
 .heroTextLink:hover { color: #fff; }
 
 .heroArtwork { position: absolute; z-index: 1; top: 0; right: 5%; width: 320px; height: 100%; opacity: .96; }
@@ -104,6 +104,7 @@
 .artCaption { position: absolute; right: 61px; bottom: 32px; display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(5,53,50,.75); color: #eafff8; font-size: .7rem; font-weight: 650; }
 .artDot,.statusDot { width: 7px; height: 7px; border-radius: 50%; background: #63d49d; }
 
+.mobileQuickGuide { display: none; }
 .overviewGrid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(260px,.85fr); gap: 16px; }
 .casePreviewCard,.checkpointCard,.stepCard,.demoCardContainer,.factCard { border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--bg-surface); box-shadow: var(--shadow-card); }
 .casePreviewCard { display: flex; min-width: 0; flex-direction: column; gap: 20px; padding: 22px; }
@@ -224,6 +225,39 @@
   .factCard p { font-size: .74rem; }
   .factSource { margin-left: 46px; }
   .privacyFooter { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 600px) {
+  .pageStack { gap: 16px; }
+  .pageTitle { max-width: 340px; font-size: 1.65rem; }
+  .privacyPill { padding: 6px 9px; }
+  .heroCard { min-height: 290px; padding: 22px 19px; }
+  .heroActions { flex-direction: row; align-items: center; gap: 14px; }
+  .primaryBtn { min-height: 44px; padding: 0 13px; font-size: .8rem; }
+  .heroTextLink { font-size: .76rem; }
+  .mobileQuickGuide { display: flex; flex-direction: column; gap: 12px; padding: 15px; border: 1px solid var(--border-subtle); border-radius: 17px; background: linear-gradient(145deg,var(--bg-surface),var(--primary-container)); box-shadow: var(--shadow-card); }
+  .quickGuideEyebrow { color: var(--primary); font-size: .59rem; font-weight: 850; letter-spacing: .11em; }
+  .quickGuideHeading h2 { margin-top: 3px; font-size: 1rem; letter-spacing: -.035em; }
+  .quickSteps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
+  .quickSteps li { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 9px 8px; border: 1px solid color-mix(in srgb,var(--primary) 10%,var(--border-subtle)); border-radius: 12px; background: var(--bg-surface); }
+  .quickStepNumber { color: var(--primary); font-family: var(--font-mono),monospace; font-size: .57rem; font-weight: 800; }
+  .quickSteps strong { color: var(--text-primary); font-size: .68rem; line-height: 1.25; }
+  .quickSteps small { color: var(--text-muted); font-size: .58rem; line-height: 1.3; }
+  .quickGuidePromise { display: flex; align-items: flex-start; gap: 7px; color: var(--primary-on-container); font-size: .67rem; font-weight: 650; line-height: 1.45; }
+  .quickGuidePromise svg { flex: 0 0 auto; margin-top: 1px; }
+  .overviewGrid { grid-template-columns: 1fr; }
+  .checkpointCard,.mobileExtra { display: none; }
+  .casePreviewCard { gap: 14px; padding: 16px; }
+  .stepperWrap { padding: 9px 7px 0; }
+}
+
+@media (max-width: 380px) {
+  .mobileQuickGuide { gap: 10px; padding: 13px; }
+  .quickSteps { gap: 5px; }
+  .quickSteps li { padding: 8px 6px; }
+  .quickSteps strong { font-size: .63rem; }
+  .quickSteps small { font-size: .55rem; }
+  .quickGuidePromise { font-size: .63rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,7 +7,6 @@ import {
   IconAlert,
   IconArrowRight,
   IconCheck,
-  IconCopy,
   IconFileImage,
   IconFileText,
   IconTrash,
@@ -61,7 +60,6 @@ export default function NewCasePage() {
   const [selectedIssues, setSelectedIssues] = useState<string[]>([]);
   const [recipientEmail, setRecipientEmail] = useState('');
   const [autoRedactPii, setAutoRedactPii] = useState(true);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
   const [startingCase, setStartingCase] = useState(false);
 
@@ -124,16 +122,6 @@ export default function NewCasePage() {
     } finally {
       setHashingFiles(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  const handleCopyHash = async (id: string, sha256: string) => {
-    try {
-      await navigator.clipboard.writeText(sha256);
-      setCopiedId(id);
-      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
-    } catch {
-      // Ignore clipboard failures
     }
   };
 
@@ -207,10 +195,10 @@ export default function NewCasePage() {
   };
 
   return (
-    <AppShell activeNav="kasus" mobileBadge={`#${draftCaseId || 'baru'}`}>
+    <AppShell activeNav="kasus" mobileBadge="Kasus baru">
       <form onSubmit={(e) => void handleSubmit(e)} className={styles.pageStack}>
         <div className={styles.topMetaRow}>
-          <span className={styles.caseIdLabel}><span className={styles.liveDot} /> Kasus #{draftCaseId || '...'}</span>
+          <span className={styles.caseIdLabel}><span className={styles.liveDot} /> Kasus baru</span>
           <span className={`${styles.countPill} tabularNums`} aria-live="polite">
             {queuedFiles.length} / {MAX_UPLOAD_FILES} berkas
           </span>
@@ -220,9 +208,7 @@ export default function NewCasePage() {
           <div>
             <span className={styles.eyebrow}>MULAI KASUS BARU</span>
             <h1 className={styles.pageTitle}>Kumpulkan buktinya</h1>
-            <p className={styles.pageSub}>
-              Pilih bukti penagihan yang ingin ditinjau. Kamu tetap memegang kendali di setiap langkah.
-            </p>
+            <p className={styles.pageSub}>Pilih tiga foto sekaligus dari galeri, atau tambahkan berkas lain yang membantu menjelaskan kejadian.</p>
           </div>
           <button
             type="submit"
@@ -260,21 +246,21 @@ export default function NewCasePage() {
           <span className={styles.dropIconBox}>
             <IconUpload size={22} />
           </span>
-          <div className={styles.dropTitle}>Letakkan bukti di sini</div>
+          <div className={styles.dropTitle}>Tambahkan foto atau bukti</div>
           <p className={styles.dropHint}>
-            Seret berkas dari perangkat, atau pilih berkas untuk mulai. Hash SHA-256 dihitung lokal di browser.
+            Kamu bisa memilih beberapa foto sekaligus. Pilih minimal 3 bukti untuk mulai.
           </p>
           <button
             type="button"
             className={styles.pickBtn}
             onClick={() => fileInputRef.current?.click()}
           >
-            Pilih berkas dari perangkat
+            Pilih foto / berkas sekaligus
           </button>
           <div className={styles.uploadLimits}>
             <span>JPG</span><span>PNG</span><span>PDF</span><span>TXT</span>
             <i aria-hidden="true" />
-            <span>3–10 berkas · maks. 5 MB / berkas</span>
+            <span>3–10 bukti · maks. 5 MB per berkas</span>
           </div>
           <input
             id="evidence-upload-input"
@@ -290,7 +276,7 @@ export default function NewCasePage() {
 
         {hashingFiles && (
           <div className={styles.statusBox} role="status">
-            Menghitung sidik jari SHA-256 berkas di perangkat...
+            Menyiapkan bukti yang kamu pilih...
           </div>
         )}
 
@@ -335,23 +321,6 @@ export default function NewCasePage() {
                       </span>
                       <div className={styles.fileMeta}>
                         <div className={styles.fileName}>{item.file.name}</div>
-                        <div className={styles.hashRow}>
-                          <span>
-                            {item.sha256
-                              ? `sha256:${item.sha256.slice(0, 8)}...${item.sha256.slice(-4)}`
-                              : 'sha256: —'}
-                          </span>
-                          <button
-                            type="button"
-                            className={styles.iconActionBtn}
-                            onClick={() => void handleCopyHash(item.id, item.sha256)}
-                            disabled={!item.sha256}
-                            aria-label={`Salin hash SHA-256 untuk ${item.file.name}`}
-                            title="Salin hash SHA-256"
-                          >
-                            {copiedId === item.id ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                          </button>
-                        </div>
                       </div>
                     </div>
 

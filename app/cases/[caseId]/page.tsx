@@ -10,7 +10,6 @@ import {
   IconArrowRight,
   IconCheck,
   IconCopilot,
-  IconCopy,
   IconFileText,
   IconHitlGate,
 } from '../../components/BuktiIcons';
@@ -57,7 +56,6 @@ function CaseWorkspaceInner() {
   const [actionError, setActionError] = useState('');
   const [gateOneError, setGateOneError] = useState('');
   const [copilotOpen, setCopilotOpen] = useState(false);
-  const [copiedHashId, setCopiedHashId] = useState<string | null>(null);
 
   const startedRef = useRef(false);
 
@@ -317,16 +315,6 @@ function CaseWorkspaceInner() {
     );
   };
 
-  const handleCopyHash = async (evId: string, sha256: string) => {
-    try {
-      await navigator.clipboard.writeText(sha256);
-      setCopiedHashId(evId);
-      setTimeout(() => setCopiedHashId((p) => (p === evId ? null : p)), 1500);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
-
   const currentStatus: CaseStatus = caseRecord?.status ?? 'INVESTIGATING';
   const isTerminal = currentStatus === 'EXECUTED' || currentStatus === 'REJECTED';
   const maxReachable: WorkflowStep = loading || !caseRecord ? 2 : 4;
@@ -371,7 +359,7 @@ function CaseWorkspaceInner() {
   return (
     <AppShell
       activeNav="kasus"
-      mobileBadge={`#${caseId}`}
+      mobileBadge="Kasus aktif"
       sessionTitle={reporterName}
       sessionSubtitle={reporterPhone}
     >
@@ -379,8 +367,7 @@ function CaseWorkspaceInner() {
         {/* Case Top Meta Row */}
         <div className={`${styles.topMetaRow} noPrint`}>
           <span className={styles.caseIdText}>
-            Kasus #{caseId}
-            {caseRecord ? ` · ${caseRecord.evidences.length} berkas` : ''}
+            {caseRecord ? `${caseRecord.evidences.length} bukti tersimpan` : 'Kasus sedang disiapkan'}
           </span>
           <div className={styles.headerRightGroup}>
             {caseRecord && (
@@ -436,8 +423,7 @@ function CaseWorkspaceInner() {
               <div>
                 <h1 className={styles.pageTitle}>Kumpulan bukti kasus</h1>
                 <p className={styles.pageSub}>
-                  Daftar {caseRecord.evidences.length} berkas yang masuk ke brankas bukti beserta
-                  sidik jari SHA-256.
+                  Berikut bukti yang akan digunakan untuk menyiapkan rangkuman pengaduan.
                 </p>
               </div>
               <button type="button" className={styles.primaryBtn} onClick={() => selectStep(2)}>
@@ -463,25 +449,9 @@ function CaseWorkspaceInner() {
                         </span>
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{ev.file_name}</div>
-                          <div className="monoCode" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                            sha256:{ev.sha256.slice(0, 8)}...{ev.sha256.slice(-4)}
-                          </div>
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        style={{ minHeight: '34px', padding: '0 10px', fontSize: '0.76rem' }}
-                        onClick={() => void handleCopyHash(ev.evidence_id, ev.sha256)}
-                      >
-                        {copiedHashId === ev.evidence_id ? (
-                          <IconCheck size={14} />
-                        ) : (
-                          <IconCopy size={14} />
-                        )}
-                        <span>{copiedHashId === ev.evidence_id ? 'Tersalin' : 'Salin Hash'}</span>
-                      </button>
                     </div>
 
                     {analysis && (
@@ -548,17 +518,14 @@ function CaseWorkspaceInner() {
         {/* Step 4: Setujui (HITL Gate 2 + Results & Audit Trail) */}
         {activeStep === 4 && (
           <ApprovalActionCenter
-            caseId={caseId}
             status={currentStatus}
             drafts={caseRecord?.draft_package ?? null}
+            attachmentNames={caseRecord?.evidences.map((evidence) => evidence.file_name) ?? []}
             recipientEmail={recipientEmail}
             reviewerNote={reviewerNote}
             redactedValues={redactedValues}
-            auditLogs={caseRecord?.audit_logs ?? []}
-            executionReceipt={caseRecord?.execution_receipt ?? null}
             submitting={submittingHitl}
             actionError={actionError}
-            documentHashHint={caseRecord?.evidences?.[0]?.sha256 || ''}
             onChangeRecipientEmail={setRecipientEmail}
             onChangeReviewerNote={setReviewerNote}
             onOpenCopilot={() => setCopilotOpen(true)}
