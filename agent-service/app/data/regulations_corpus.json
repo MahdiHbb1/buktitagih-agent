@@ -77,15 +77,15 @@
     "keywords": ["alih daya", "pihak ketiga", "desk collection", "tanggung jawab perusahaan", "legal ojk"]
   },
   {
-    "chunk_id": "pojk-10-2022-pasal-105",
-    "law": "POJK No. 10/POJK.05/2022 tentang Layanan Pendanaan Bersama Berbasis Teknologi Informasi (LPBBTI)",
-    "article": "Pasal 105 jo. Ketentuan Akses Data Pribadi",
-    "note": "Penyelenggara LPBBTI hanya diperbolehkan mengakses kamera, mikrofon, dan lokasi (CAMILAN) serta dilarang menyedot daftar kontak atau galeri perangkat pengguna.",
-    "citation_snippet": "Penyelenggara wajib menerapkan prinsip kerahasiaan data dan hanya mengakses fitur perangkat yang diizinkan regulasi OJK.",
-    "sanction_or_remedy": "Laporkan aplikasi berizin yang meminta akses daftar kontak/galeri ke APPK OJK untuk audit kepatuhan.",
+    "chunk_id": "pojk-40-2024-pasal-161-164",
+    "law": "POJK No. 40 Tahun 2024 tentang Layanan Pendanaan Bersama Berbasis Teknologi Informasi (LPBBTI)",
+    "article": "Pasal 161 jo. Pasal 164 & Pasal 144 ayat (2) (menggantikan POJK 10/2022)",
+    "note": "Penyelenggara LPBBTI wajib menjaga kerahasiaan data pribadi, memperoleh persetujuan eksplisit pengguna, serta hanya mengakses kamera, mikrofon, dan lokasi (CAMILAN) tanpa menyedot daftar kontak atau galeri perangkat.",
+    "citation_snippet": "Penyelenggara wajib menerapkan prinsip kerahasiaan dan integritas data pribadi, memperoleh persetujuan eksplisit atas akses data, serta mencantumkan ketentuan akses dan mekanisme penagihan secara transparan.",
+    "sanction_or_remedy": "Laporkan aplikasi berizin yang meminta akses daftar kontak/galeri tanpa izin ke APPK OJK untuk audit kepatuhan POJK 40/2024.",
     "applicable_categories": ["DATA_EXPOSURE"],
     "applies_to_legality": ["LEGAL_OJK"],
-    "keywords": ["akses kontak", "galeri", "aplikasi", "izin akses", "privasi", "lpbbti"]
+    "keywords": ["akses kontak", "galeri", "aplikasi", "izin akses", "privasi", "lpbbti", "camilan", "pojk 40/2024", "persetujuan data"]
   },
   {
     "chunk_id": "uu-ite-pasal-27a",
@@ -132,26 +132,26 @@
     "keywords": ["dokumen elektronik", "transfer", "edit foto", "rekayasa", "tanpa hak"]
   },
   {
-    "chunk_id": "kuhp-pasal-335",
-    "law": "KUHP",
-    "article": "Pasal 335 ayat (1)",
-    "note": "Pemaksaan terhadap seseorang supaya melakukan, tidak melakukan, atau membiarkan sesuatu dengan memakai kekerasan atau ancaman kekerasan/perbuatan melawan hukum.",
-    "citation_snippet": "Barang siapa secara melawan hukum memaksa orang lain supaya melakukan, tidak melakukan, atau membiarkan sesuatu dengan memakai kekerasan atau ancaman perbuatan lain.",
+    "chunk_id": "kuhp-2023-pasal-448",
+    "law": "UU No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (KUHP Nasional)",
+    "article": "Pasal 448 ayat (1) (menggantikan Pasal 335 KUHP lama)",
+    "note": "Pemaksaan terhadap seseorang supaya melakukan, tidak melakukan, atau membiarkan sesuatu dengan memakai kekerasan atau ancaman kekerasan secara melawan hukum.",
+    "citation_snippet": "Setiap orang yang secara melawan hukum memaksa orang lain supaya melakukan, tidak melakukan, atau membiarkan sesuatu, dengan kekerasan atau ancaman kekerasan, dipidana sesuai KUHP Nasional.",
     "sanction_or_remedy": "Cocok dilampirkan dalam laporan polisi untuk teror penagihan yang menimbulkan ketakutan dan intimidasi fisik.",
     "applicable_categories": ["THREAT", "HARASSMENT"],
     "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
-    "keywords": ["pemaksaan", "ketakutan", "teror", "datang ke rumah", "ilegal"]
+    "keywords": ["pemaksaan", "ketakutan", "teror", "datang ke rumah", "ilegal", "kuhp nasional", "pasal 448"]
   },
   {
-    "chunk_id": "kuhp-pasal-368-369",
-    "law": "KUHP",
-    "article": "Pasal 368 jo. Pasal 369",
-    "note": "Pemerasan dan pengancaman dengan ancaman pencemaran atau membuka rahasia agar korban menyerahkan sejumlah uang secara melawan hukum.",
-    "citation_snippet": "Dengan maksud untuk menguntungkan diri sendiri secara melawan hukum, memaksa seseorang dengan ancaman pencemaran lisan/tertulis atau membuka rahasia untuk memberikan sesuatu barang/uang.",
+    "chunk_id": "kuhp-2023-pasal-482-483",
+    "law": "UU No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (KUHP Nasional)",
+    "article": "Pasal 482 jo. Pasal 483 (menggantikan Pasal 368-369 KUHP lama)",
+    "note": "Pemerasan dan pengancaman dengan ancaman pencemaran lisan/tertulis atau membuka rahasia agar korban menyerahkan uang secara melawan hukum.",
+    "citation_snippet": "Setiap orang yang dengan maksud menguntungkan diri sendiri atau orang lain secara melawan hukum memaksa orang dengan kekerasan, ancaman pencemaran, atau ancaman membuka rahasia untuk menyerahkan uang diancam pidana pemerasan dan pengancaman.",
     "sanction_or_remedy": "Jangan transfer uang tebusan penghapusan data; laporkan ke SPKT/Reskrim Polri dengan kronologi lengkap dan rekening tujuan pelaku.",
     "applicable_categories": ["THREAT", "DATA_EXPOSURE"],
     "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
-    "keywords": ["peras", "tebusan", "bunga mencekik", "ancaman pencemaran", "transfer paksa"]
+    "keywords": ["peras", "tebusan", "bunga mencekik", "ancaman pencemaran", "transfer paksa", "kuhp nasional", "pasal 482", "pasal 483"]
   },
   {
     "chunk_id": "afpi-etika-penagihan",

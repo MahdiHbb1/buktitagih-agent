@@ -188,7 +188,7 @@ def _build_deterministic_guidance(
                 channel_name="Patroli Siber Polri & Komdigi",
                 contact_or_portal="patrolisiber.id / aduankonten.id / SPKT Polres terdekat",
                 what_to_send="Kronologi ancaman bersyarat, bukti penyebaran foto KTP/status utang, serta tangkapan layar dari saksi.",
-                why_this_channel="Menangani unsur pidana UU ITE (Pasal 29/27B/27A), UU PDP (Pasal 65), dan KUHP (Pasal 335/368).",
+                why_this_channel="Menangani unsur pidana UU ITE (Pasal 29/27B/27A), UU PDP (Pasal 65), dan KUHP Nasional UU No. 1/2023 (Pasal 448/482/483).",
             )
         )
         next_steps.append(
