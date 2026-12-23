@@ -1,0 +1,77 @@
+.splash {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  align-content: center;
+  justify-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 43%, #11635d 0%, #0b4b48 46%, #083b39 100%);
+  color: #f4fffb;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 320ms ease, visibility 320ms;
+}
+
+:global(html[data-launch-splash='pending']) .splash {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+:global(html[data-launch-splash='leaving']) .splash {
+  opacity: 0;
+  pointer-events: none;
+  visibility: visible;
+}
+
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80vw, 440px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -57%);
+  border: 1px solid rgba(220, 255, 244, .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 36px rgba(220, 255, 244, .025), 0 0 0 78px rgba(220, 255, 244, .02);
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.logoFrame {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 27px;
+  background: rgba(255, 255, 255, .1);
+  box-shadow: 0 18px 45px rgba(2, 28, 27, .22);
+  backdrop-filter: blur(10px);
+}
+
+.logoFrame img { border-radius: 15px; }
+.wordmark { font-family: var(--font-display), sans-serif; font-size: 1.55rem; font-weight: 750; letter-spacing: -.05em; }
+.wordmark span { color: #8fe0ce; }
+.tagline { position: relative; margin-top: 13px; color: rgba(238, 255, 249, .76); font-size: .9rem; }
+.loading { position: relative; display: flex; gap: 6px; margin-top: 31px; }
+.loading span { width: 5px; height: 5px; border-radius: 50%; background: #b0eee0; animation: pulse 1s ease-in-out infinite; }
+.loading span:nth-child(2) { animation-delay: 130ms; }
+.loading span:nth-child(3) { animation-delay: 260ms; }
+.footer { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); color: rgba(232, 255, 248, .48); font-size: .61rem; font-weight: 750; letter-spacing: .16em; }
+
+@keyframes pulse { 0%, 60%, 100% { transform: translateY(0); opacity: .42; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash { transition-duration: 1ms; }
+  .loading span { animation: none; }
+}

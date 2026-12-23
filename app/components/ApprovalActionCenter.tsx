@@ -34,7 +34,11 @@ interface ApprovalActionCenterProps {
   onChangeRecipientEmail: (val: string) => void;
   onChangeReviewerNote: (val: string) => void;
   onOpenCopilot: () => void;
-  onApprove: () => void;
+  onApprove: (confirmations: {
+    confirm_facts: boolean;
+    confirm_privacy: boolean;
+    confirm_sandbox: boolean;
+  }) => void;
   onReject: () => void;
   onPrevStep: () => void;
 }
@@ -281,7 +285,13 @@ export function ApprovalActionCenter({
               type="button"
               className={styles.primaryBtn}
               disabled={!allChecked || submitting || !drafts}
-              onClick={onApprove}
+              onClick={() =>
+                onApprove({
+                  confirm_facts: confirmFacts,
+                  confirm_privacy: confirmPrivacy,
+                  confirm_sandbox: confirmSandbox,
+                })
+              }
             >
               <IconHitlGate size={17} />
               <span>{submitting ? 'Menjalankan...' : 'Setujui dan jalankan'}</span>

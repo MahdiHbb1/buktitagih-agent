@@ -188,7 +188,7 @@ Hari ini difokuskan pada pematangan alur unggah bukti agar sesuai PRD (3–10 be
 
 **Catatan teknis yang masih terbuka (sudah ditulis di proposal):**
 - Pengiriman email masih ke sandbox (`demo-sandbox@buktitagih.local`); domain regulator selalu dialihkan; belum ada pengiriman nyata ke OJK/AFPI.
-- Penegakan tiga centang Gate 2 masih di UI; server memeriksa status dan keputusan `/execute`, belum memakai *signed approval token*.
+- Server `/execute` kini mewajibkan tiga konfirmasi Gate 2 (fakta, privasi, dan Sandbox); nilai konfirmasi tetap berasal dari klien dan belum memakai *signed approval token*.
 - Korpus RAG masih memuat rujukan *legacy* (POJK 10/POJK.05/2022 sudah dicabut POJK 40/2024; pasal KUHP lama) dan perlu validasi ahli hukum sebelum produksi.
 - Belum ada autentikasi/token per kasus; `case_id` UUID berfungsi sebagai kunci akses; rate limiter masih in-memory per instance.
 - Supabase Storage, ekspor PDF server, dan halaman riwayat `/kasus` belum diimplementasikan.

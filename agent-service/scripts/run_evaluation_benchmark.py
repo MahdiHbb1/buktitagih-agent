@@ -714,6 +714,9 @@ def run_benchmark(use_live_gemini: bool = False) -> dict[str, Any]:
             f"bench-{case['id']}",
             HitlApprovalPayload(
                 decision="APPROVED",
+                confirm_facts=True,
+                confirm_privacy=True,
+                confirm_sandbox=True,
                 recipient_email="benchmark@ojk.go.id",
                 redacted_entity_values=[case["victim"], case["phone"]],
                 edited_entities=edited,

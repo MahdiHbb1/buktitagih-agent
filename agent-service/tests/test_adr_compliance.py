@@ -103,6 +103,9 @@ def test_execute_persists_redacted_draft_package_in_store_and_lists_cases(tmp_pa
         "/agent/cases/case-adr004/execute",
         {
             "decision": "APPROVED",
+            "confirm_facts": True,
+            "confirm_privacy": True,
+            "confirm_sandbox": True,
             "redacted_entity_values": ["Sinta Dewi", "Jl. Kenanga No. 45 Surabaya", "+62 811-0000-1122"],
             "reviewer_note": "Disetujui akhir",
         },
@@ -219,7 +222,14 @@ def test_gate_one_edit_redaction_persists_and_gate_two_audit_has_hash(tmp_path) 
         app,
         "POST",
         "/agent/cases/case-gate1/execute",
-        {"decision": "APPROVED", "redacted_entity_values": [], "reviewer_note": "Setujui"},
+        {
+            "decision": "APPROVED",
+            "confirm_facts": True,
+            "confirm_privacy": True,
+            "confirm_sandbox": True,
+            "redacted_entity_values": [],
+            "reviewer_note": "Setujui",
+        },
     )
     assert res_exec.status_code == 200
     executed = res_exec.json()

@@ -226,6 +226,9 @@ export interface HitlVerifyRequest {
 
 export interface HitlApprovalRequest {
   decision: 'APPROVED' | 'REJECTED';
+  confirm_facts: boolean;
+  confirm_privacy: boolean;
+  confirm_sandbox: boolean;
   recipient_email?: string | null;
   redacted_entity_values: string[];
   edited_entities: EntityItem[];

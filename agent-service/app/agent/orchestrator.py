@@ -403,6 +403,11 @@ class InvestigationOrchestrator:
             record["audit_logs"].append(audit.model_dump(mode="json"))
             return self._store.save(case_id, record)
 
+        if not (payload.confirm_facts and payload.confirm_privacy and payload.confirm_sandbox):
+            raise HitlGuardError(
+                "Persetujuan Gate 2 memerlukan konfirmasi pemeriksaan fakta, privasi, dan pengiriman Sandbox."
+            )
+
         # Decision == APPROVED: apply entity edits & mandatory PII redaction.
         # Include Gate 1 persisted redactions as a fail-safe so a stale client cannot leak PII.
         redacted_values = list(payload.redacted_entity_values)

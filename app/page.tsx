@@ -12,6 +12,7 @@ import {
   IconHitlGate,
   IconLawBook,
   IconShieldSeal,
+  IconUpload,
 } from './components/BuktiIcons';
 import { CaseStepper } from './components/CaseStepper';
 import { DemoScenario, listDemoScenarios } from './services/agentApi';
@@ -30,11 +31,9 @@ export default function BerandaPage() {
     try {
       const savedUrl = window.sessionStorage.getItem('buktitagih_latest_case_url');
       const savedId = window.sessionStorage.getItem('buktitagih_latest_case_id');
-      if (savedUrl && savedId) {
-        setRecentCase({ caseId: savedId, url: savedUrl });
-      }
+      if (savedUrl && savedId) setRecentCase({ caseId: savedId, url: savedUrl });
     } catch {
-      // Ignore storage access errors
+      // Ignore storage access errors.
     }
 
     let active = true;
@@ -67,7 +66,7 @@ export default function BerandaPage() {
       window.sessionStorage.setItem('buktitagih_latest_case_id', caseId);
       window.sessionStorage.setItem('buktitagih_latest_case_url', url);
     } catch {
-      // Ignore storage failures
+      // Ignore storage failures.
     }
     router.push(url);
   };
@@ -75,211 +74,121 @@ export default function BerandaPage() {
   return (
     <AppShell activeNav="beranda" mobileBadge={recentCase ? `#${recentCase.caseId}` : 'Anonim'}>
       <div className={styles.pageStack}>
-        {/* Hero */}
-        <section className={styles.heroWrap} aria-labelledby="beranda-title">
-          <div className={styles.heroTextCol}>
-            <span className={styles.assistantBadge}>
-              <IconShieldSeal size={15} />
-              <span>Asisten Pengaduan Pinjol</span>
-            </span>
-            <h1 id="beranda-title" className={styles.heroTitle}>
-              Kamu tidak sendirian.
-            </h1>
-            <p className={styles.heroSub}>
-              Kita rapikan bukti penagihan satu per satu sampai siap diajukan. Tidak ada yang
-              dikirim sebelum kamu setuju.
-            </p>
+        <header className={styles.pageHeading}>
+          <div>
+            <span className={styles.eyebrow}>RUANG PRIBADI · TANPA LOGIN</span>
+            <h1 className={styles.pageTitle}>Selamat datang.</h1>
+            <p className={styles.pageSubtitle}>Mari rapikan bukti dan tentukan langkah berikutnya.</p>
           </div>
+          <span className={styles.privacyPill}><IconShieldSeal size={15} /> Data tetap dalam kendalimu</span>
+        </header>
 
-          <div className={styles.heroActions}>
-            <Link href="/kasus/baru" className={styles.primaryBtn}>
-              <span>Mulai kasus baru</span>
-              <IconArrowRight size={18} />
-            </Link>
-            <a href="#simulasi-demo" className={styles.secondaryBtn}>
-              <span>Coba Demo</span>
-            </a>
+        <section className={styles.heroCard} aria-labelledby="hero-title">
+          <div className={styles.heroContent}>
+            <span className={styles.heroKicker}>ASISTEN PENGADUAN PINJOL</span>
+            <h2 id="hero-title" className={styles.heroTitle}>Bukti rapi.<br />Langkah lebih tenang.</h2>
+            <p className={styles.heroSub}>Susun kronologi penagihan dan siapkan berkas pengaduan, satu langkah setiap kali.</p>
+            <div className={styles.heroActions}>
+              <Link href="/kasus/baru" className={styles.primaryBtn}>
+                <IconUpload size={17} /><span>Mulai kasus baru</span><IconArrowRight size={17} />
+              </Link>
+              <a href="#simulasi-demo" className={styles.heroTextLink}>Lihat simulasi <IconArrowRight size={15} /></a>
+            </div>
+          </div>
+          <div className={styles.heroArtwork} aria-hidden="true">
+            <div className={styles.artHalo} />
+            <div className={styles.artDocument}><span /><span /><span /><span /></div>
+            <div className={styles.artShield}><IconShieldSeal size={43} /></div>
+            <div className={styles.artCaption}><span className={styles.artDot} /> Privasi terjaga</div>
           </div>
         </section>
 
-        {/* Active / Sample Case Card + Checkpoint Anda Card (docs/UI.pdf Page 2 & 4) */}
-        <section className={styles.overviewGrid} aria-label="Ringkasan alur kasus dan checkpoint">
-          <div className={styles.casePreviewCard}>
-            <div className={styles.casePreviewTop}>
-              <div className={styles.caseIconRow}>
-                <span className={styles.indigoIconBox}>
-                  <IconFolder size={20} />
-                </span>
-                <div>
-                  <h2 className={styles.casePreviewTitle}>
-                    {recentCase ? `Kasus #${recentCase.caseId}` : 'Kasus Contoh #BT-0142'}
-                  </h2>
-                  <p className={styles.casePreviewMeta}>
-                    {recentCase
-                      ? 'Sesi kasus aktif tersimpan di browser ini'
-                      : 'Budi Contoh · 0812-0000-0000 · Simulasi siap pakai'}
-                  </p>
-                </div>
+        <section className={styles.overviewGrid} aria-label="Ringkasan kasus dan kendali persetujuan">
+          <article className={styles.casePreviewCard}>
+            <div className={styles.cardHeading}>
+              <div className={styles.cardHeadingText}>
+                <span className={styles.sectionEyebrow}>RUANG KERJAMU</span>
+                <h2 className={styles.cardTitle}>{recentCase ? `Kasus #${recentCase.caseId}` : 'Belum ada kasus aktif'}</h2>
+                <p className={styles.cardMeta}>{recentCase ? 'Sesi kasus tersimpan di perangkat ini' : 'Kasusmu hanya tersimpan di sesi browser ini.'}</p>
               </div>
-              <span className={styles.activePill}>Aktif</span>
+              <span className={`${styles.statusPill} ${recentCase ? styles.statusActive : ''}`}>
+                <span className={styles.statusDot} />{recentCase ? 'Dilanjutkan' : 'Siap dimulai'}
+              </span>
             </div>
-
-            <CaseStepper currentStep={2} compact />
-
-            {recentCase ? (
-              <Link href={recentCase.url} className={styles.demoCta}>
-                <span>Lanjutkan kasus aktif</span>
-                <IconArrowRight size={16} />
-              </Link>
-            ) : (
-              <Link href="/kasus/baru" className={styles.demoCta}>
-                <span>Unggah bukti penagihan kamu</span>
-                <IconArrowRight size={16} />
-              </Link>
-            )}
-          </div>
+            <div className={styles.stepperWrap}><CaseStepper currentStep={2} compact /></div>
+            <Link href={recentCase ? recentCase.url : '/kasus/baru'} className={styles.cardAction}>
+              <span>{recentCase ? 'Lanjutkan kasus' : 'Unggah bukti pertama'}</span><IconArrowRight size={17} />
+            </Link>
+          </article>
 
           <aside className={styles.checkpointCard} aria-labelledby="checkpoint-home-title">
-            <div className={styles.checkpointHead}>
-              <span className={styles.lockIconBox}>
-                <IconHitlGate size={18} />
-              </span>
-              <div>
-                <h2 id="checkpoint-home-title" className={styles.checkpointTitle}>
-                  Checkpoint Anda
-                </h2>
-                <p className={styles.checkpointText}>
-                  AI hanya menyusun draf. Tidak ada yang dikirim sebelum kamu setuju. Kamu dapat
-                  menyensor data pribadi menjadi <span className="monoCode">[DISENSOR]</span>{' '}
-                  terlebih dahulu.
-                </p>
-              </div>
-            </div>
-            <Link
-              href={recentCase ? recentCase.url : '/bantuan#checkpoint'}
-              className={styles.checkpointLink}
-            >
-              <span>{recentCase ? 'Buka langkah persetujuan' : 'Pelajari cara kerja checkpoint'}</span>
-              <IconArrowRight size={15} />
+            <span className={styles.checkpointIcon}><IconHitlGate size={19} /></span>
+            <span className={styles.sectionEyebrow}>KENDALI TETAP DI TANGANMU</span>
+            <h2 id="checkpoint-home-title" className={styles.checkpointTitle}>Tidak ada yang dikirim tanpa persetujuanmu.</h2>
+            <p className={styles.checkpointText}>AI membantu menyusun draf. Kamu yang memeriksa, menyensor data pribadi, lalu menyetujui langkah selanjutnya.</p>
+            <Link href={recentCase ? recentCase.url : '/bantuan#checkpoint'} className={styles.checkpointLink}>
+              {recentCase ? 'Buka langkah persetujuan' : 'Pelajari checkpoint'} <IconArrowRight size={15} />
             </Link>
           </aside>
         </section>
 
-        {/* Cara kerjanya */}
         <section className={styles.sectionBlock} aria-labelledby="cara-kerja-title">
           <div className={styles.sectionHeader}>
-            <h2 id="cara-kerja-title" className={styles.sectionTitle}>
-              Cara kerjanya
-            </h2>
+            <div><span className={styles.sectionEyebrow}>ALUR SINGKAT</span><h2 id="cara-kerja-title" className={styles.sectionTitle}>Mulai dari sini</h2></div>
+            <Link href="/bantuan" className={styles.subtleLink}>Cara kerja <IconArrowRight size={15} /></Link>
           </div>
-
           <div className={styles.stepsGrid}>
             <article className={styles.stepCard}>
-              <span className={`${styles.stepNumBadge} ${styles.numMint}`}>01</span>
-              <div>
-                <h3 className={styles.stepCardTitle}>Kumpulkan tangkapan layar</h3>
-                <p className={styles.stepCardDesc}>
-                  Unggah chat ancaman, sebar data, atau log panggilan. Sidik jari SHA-256 dihitung
-                  di perangkat kamu.
-                </p>
-              </div>
+              <span className={`${styles.stepIcon} ${styles.stepMint}`}><IconUpload size={19} /></span>
+              <span className={styles.stepIndex}>01</span>
+              <h3 className={styles.stepCardTitle}>Kumpulkan bukti</h3>
+              <p className={styles.stepCardDesc}>Unggah tangkapan layar chat, log panggilan, atau dokumen penagihan.</p>
             </article>
-
             <article className={styles.stepCard}>
-              <span className={`${styles.stepNumBadge} ${styles.numIndigo}`}>02</span>
-              <div>
-                <h3 className={styles.stepCardTitle}>AI cek legalitas &amp; pelanggaran</h3>
-                <p className={styles.stepCardDesc}>
-                  Dicocokkan ke daftar resmi OJK dan pasal hukum dengan bahasa yang jelas.
-                </p>
-              </div>
+              <span className={`${styles.stepIcon} ${styles.stepBlue}`}><IconLawBook size={19} /></span>
+              <span className={styles.stepIndex}>02</span>
+              <h3 className={styles.stepCardTitle}>Tinjau temuan</h3>
+              <p className={styles.stepCardDesc}>Susun kronologi dan pahami indikasi dengan bahasa yang jelas.</p>
             </article>
-
             <article className={styles.stepCard}>
-              <span className={`${styles.stepNumBadge} ${styles.numAmber}`}>03</span>
-              <div>
-                <h3 className={styles.stepCardTitle}>Kamu periksa dan setujui</h3>
-                <p className={styles.stepCardDesc}>
-                  Sensor data sensitif dulu sebelum berkas PDF dan email pengaduan dibuat.
-                </p>
-              </div>
+              <span className={`${styles.stepIcon} ${styles.stepSand}`}><IconHitlGate size={19} /></span>
+              <span className={styles.stepIndex}>03</span>
+              <h3 className={styles.stepCardTitle}>Setujui sendiri</h3>
+              <p className={styles.stepCardDesc}>Periksa draf dan sensor data pribadi sebelum berkas disiapkan.</p>
             </article>
           </div>
         </section>
 
-        {/* 1-Click Synthetic Demo */}
-        <section
-          id="simulasi-demo"
-          className={styles.demoCardContainer}
-          aria-labelledby="demo-title"
-        >
+        <section id="simulasi-demo" className={styles.demoCardContainer} aria-labelledby="demo-title">
           <div className={styles.sectionHeader}>
             <div>
-              <h2 id="demo-title" className={styles.sectionTitle}>
-                Coba tanpa data sendiri
-              </h2>
-              <p className={styles.sectionSub}>
-                Jalankan penyelidikan penuh 1-klik dengan data contoh untuk melihat alur agen,
-                checkpoint manusia, dan audit trail tanpa login.
-              </p>
+              <span className={styles.sectionEyebrow}>COBA DULU, TANPA RISIKO</span>
+              <h2 id="demo-title" className={styles.sectionTitle}>Jelajahi simulasi</h2>
+              <p className={styles.sectionSub}>Lihat alur pemeriksaan dengan skenario fiktif, tanpa mengunggah data pribadi.</p>
             </div>
-            <span className={styles.syntheticBanner}>Data demo 100% fiktif</span>
+            <span className={styles.syntheticBanner}><IconCheck size={14} /> Data sepenuhnya fiktif</span>
           </div>
 
-          {demosLoading && (
-            <div className={`${styles.stateBox} ${styles.stateInfo}`} role="status">
-              Memuat skenario simulasi dari layanan agen...
-            </div>
-          )}
-
+          {demosLoading && <div className={`${styles.stateBox} ${styles.stateInfo}`} role="status">Menyiapkan skenario simulasi…</div>}
           {!demosLoading && demosError && (
             <div className={`${styles.stateBox} ${styles.stateError}`} role="alert">
-              <IconAlert size={18} />
-              <div>
-                <strong>Layanan agen belum tersambung:</strong> {demosError}. Jalankan{' '}
-                <span className="monoCode">uvicorn app.main:app --port 8001</span> di folder{' '}
-                <span className="monoCode">agent-service/</span> untuk menjalankan simulasi live.
-              </div>
+              <IconAlert size={18} /><div><strong>Simulasi belum tersedia.</strong> {demosError}. Jalankan layanan agen pada port 8001 untuk mengaktifkannya.</div>
             </div>
           )}
-
           {!demosLoading && !demosError && demos.length > 0 && (
             <div className={styles.demoGrid}>
               {demos.map((demo) => {
                 const isIllegal = demo.scenario_id.includes('illegal');
                 const isBusy = launchingDemoId === demo.scenario_id;
                 return (
-                  <button
-                    key={demo.scenario_id}
-                    type="button"
-                    className={styles.demoBtnCard}
-                    disabled={launchingDemoId !== null}
-                    onClick={() => handleLaunchDemo(demo.scenario_id)}
-                  >
-                    <span
-                      className={`${styles.demoBadge} ${
-                        isIllegal ? styles.demoBadgeIllegal : styles.demoBadgeLegal
-                      }`}
-                    >
+                  <button key={demo.scenario_id} type="button" className={styles.demoBtnCard} disabled={launchingDemoId !== null} onClick={() => handleLaunchDemo(demo.scenario_id)}>
+                    <span className={`${styles.demoBadge} ${isIllegal ? styles.demoBadgeIllegal : styles.demoBadgeLegal}`}>
                       {isIllegal ? <IconAlert size={14} /> : <IconCheck size={14} />}
-                      <span>
-                        {isIllegal
-                          ? 'Jalur Satgas PASTI (Pinjol Ilegal)'
-                          : 'Jalur APPK OJK (Fintech Legal)'}
-                      </span>
+                      {isIllegal ? 'Penagihan pinjol ilegal' : 'Fintech legal · frekuensi penagihan'}
                     </span>
                     <span className={styles.demoTitle}>{demo.title}</span>
                     <span className={styles.demoDesc}>{demo.description}</span>
-                    <span className={styles.demoCta}>
-                      <span>
-                        {isBusy
-                          ? 'Membuka ruang kasus...'
-                          : isIllegal
-                            ? 'Jalankan Skenario Pinjol Ilegal'
-                            : 'Jalankan Skenario Pinjol Legal (>3x/hari)'}
-                      </span>
-                      <IconArrowRight size={16} />
-                    </span>
+                    <span className={styles.demoCta}><span>{isBusy ? 'Membuka simulasi…' : 'Jalankan simulasi'}</span><IconArrowRight size={16} /></span>
                   </button>
                 );
               })}
@@ -287,23 +196,15 @@ export default function BerandaPage() {
           )}
         </section>
 
-        {/* Verified OJK Data Fact & Privacy Reassurance */}
         <section className={styles.factCard} aria-label="Konteks pengaduan fintech OJK">
-          <IconLawBook size={20} className={styles.factIcon} />
-          <div>
-            <strong>Mengapa bukti terstruktur penting:</strong> OJK mencatat{' '}
-            <strong>21.886 pengaduan sektor fintech</strong> dari total 56.620 pengaduan konsumen
-            sepanjang 2025. Mengelompokkan bukti dengan kronologi yang rapi dan bebas kebocoran data
-            mempermudah pelaporan ke APPK OJK atau Satgas PASTI.
-          </div>
+          <span className={styles.factIcon}><IconLawBook size={19} /></span>
+          <p><strong>Bukti yang terstruktur membantu.</strong> OJK mencatat 21.886 pengaduan sektor fintech dari total 56.620 pengaduan konsumen sepanjang 2025. Kronologi yang rapi dapat membantu proses pelaporan ke APPK OJK atau Satgas PASTI.</p>
+          <span className={styles.factSource}>DATA OJK · 2025</span>
         </section>
 
         <footer className={styles.privacyFooter}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <IconHitlGate size={14} />
-            <span>Sesi anonim tanpa akun · Bukan pengganti nasihat hukum formal</span>
-          </span>
-          <span className="monoCode">Domain instansi dialihkan ke Sandbox saat demo</span>
+          <span><IconHitlGate size={14} /> Sesi anonim tanpa akun · Bukan pengganti nasihat hukum formal</span>
+          <span>Persetujuan akhir selalu milikmu</span>
         </footer>
       </div>
     </AppShell>

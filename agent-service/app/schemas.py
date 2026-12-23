@@ -210,6 +210,9 @@ class HitlApprovalPayload(BaseModel):
     """Explicit human decision submitted at HITL Gate 1 & Gate 2."""
 
     decision: Literal["APPROVED", "REVISED", "REJECTED"]
+    confirm_facts: bool = False
+    confirm_privacy: bool = False
+    confirm_sandbox: bool = False
     recipient_email: str | None = Field(default=None, max_length=254)
     redacted_entity_values: list[str] = Field(default_factory=list, max_length=100)
     edited_entities: list[EntityItem] = Field(default_factory=list, max_length=100)

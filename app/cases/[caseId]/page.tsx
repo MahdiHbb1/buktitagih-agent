@@ -275,7 +275,10 @@ function CaseWorkspaceInner() {
     }
   };
 
-  const handleHitlDecision = async (decision: 'APPROVED' | 'REJECTED') => {
+  const handleHitlDecision = async (
+    decision: 'APPROVED' | 'REJECTED',
+    confirmations = { confirm_facts: false, confirm_privacy: false, confirm_sandbox: false },
+  ) => {
     if (!caseRecord) return;
     setActionError('');
     setSubmittingHitl(true);
@@ -286,6 +289,7 @@ function CaseWorkspaceInner() {
     try {
       const updated = await executeCaseApproval(caseId, {
         decision,
+        ...confirmations,
         recipient_email: recipientEmail.trim() || null,
         redacted_entity_values: redactedValues,
         edited_entities: buildEditedEntitiesPayload(),
@@ -558,7 +562,7 @@ function CaseWorkspaceInner() {
             onChangeRecipientEmail={setRecipientEmail}
             onChangeReviewerNote={setReviewerNote}
             onOpenCopilot={() => setCopilotOpen(true)}
-            onApprove={() => void handleHitlDecision('APPROVED')}
+            onApprove={(confirmations) => void handleHitlDecision('APPROVED', confirmations)}
             onReject={() => void handleHitlDecision('REJECTED')}
             onPrevStep={() => selectStep(3)}
           />

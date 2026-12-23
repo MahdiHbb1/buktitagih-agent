@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
+import { LaunchSplash } from './components/LaunchSplash';
 import { ServiceWorkerRegistrar } from './components/ServiceWorkerRegistrar';
 import './globals.css';
 
@@ -28,10 +29,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0f766e',
+  themeColor: '#0b4b48',
+  viewportFit: 'cover',
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('buktitagih_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('buktitagih_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){document.documentElement.setAttribute('data-theme','light');}try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){document.documentElement.dataset.launchSplash='pending';}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -44,6 +46,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
+        <LaunchSplash />
         <ServiceWorkerRegistrar />
         {children}
       </body>

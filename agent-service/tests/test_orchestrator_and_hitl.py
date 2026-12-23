@@ -138,6 +138,30 @@ def test_execute_redacts_pii_and_dispatches_sandbox_email_after_approval(tmp_pat
         {"demo_scenario_id": "demo-illegal-satgas", "stream": False},
     )
 
+    missing_confirmations = _request(
+        app,
+        "POST",
+        "/agent/cases/case-approve-1/execute",
+        {"decision": "APPROVED"},
+    )
+    assert missing_confirmations.status_code == 409
+    assert _request(app, "GET", "/agent/cases/case-approve-1").json()["status"] == "AWAITING_VERIFICATION"
+    assert len(dispatcher.sent_log) == 0
+
+    partial_confirmations = _request(
+        app,
+        "POST",
+        "/agent/cases/case-approve-1/execute",
+        {
+            "decision": "APPROVED",
+            "confirm_facts": True,
+            "confirm_privacy": True,
+            "confirm_sandbox": False,
+        },
+    )
+    assert partial_confirmations.status_code == 409
+    assert len(dispatcher.sent_log) == 0
+
     # Attempt to send to official production OJK email must be safely diverted to sandbox
     res = _request(
         app,
@@ -145,6 +169,9 @@ def test_execute_redacts_pii_and_dispatches_sandbox_email_after_approval(tmp_pat
         "/agent/cases/case-approve-1/execute",
         {
             "decision": "APPROVED",
+            "confirm_facts": True,
+            "confirm_privacy": True,
+            "confirm_sandbox": True,
             "recipient_email": "konsumen@ojk.go.id",
             "redacted_entity_values": ["Sinta Dewi", "Jl. Kenanga No. 45 Surabaya", "+62 811-0000-1122"],
             "reviewer_note": "Entitas buram sudah dicek manual",
