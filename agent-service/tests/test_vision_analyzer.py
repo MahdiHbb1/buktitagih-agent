@@ -198,3 +198,27 @@ def test_text_fallback_extracts_cues_when_gemini_key_missing(monkeypatch) -> Non
     assert any(e.entity_type == "organization" and e.entity_value == "DanaKilat Abal" for e in result.entities)
     assert any(e.entity_type == "phone_number" and e.entity_value == "081234567890" for e in result.entities)
 
+
+def test_retries_on_503_server_error_and_recovers_with_fallback() -> None:
+    payload = json.dumps(
+        {
+            "category": "THREAT",
+            "severity": "HIGH",
+            "reason": "Ancaman penyebaran data ke grup kantor.",
+            "confidence": 93,
+            "entities": [],
+        }
+    )
+    stub = _StubGeminiClient([RuntimeError("503 UNAVAILABLE ServerError"), payload])
+    analyzer = VisionAnalyzer(
+        gemini_client=stub,
+        primary_model="gemini-3.5-flash-lite",
+        fallback_model="gemini-3.6-flash",
+        backoff_seconds=0.0,
+    )
+    result = analyzer.analyze(_sample_evidence("ev-503", "Kami sebar ke grup kantor!"))
+    assert result.status == "success"
+    assert result.category == ViolationCategory.THREAT
+    assert [c["model"] for c in stub.calls] == ["gemini-3.5-flash-lite", "gemini-3.6-flash"]
+
+

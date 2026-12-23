@@ -6,6 +6,7 @@ import base64
 import json
 import os
 import re
+import threading
 import time
 from typing import Any, Protocol
 
@@ -108,7 +109,7 @@ class GoogleGenAIClient:
         self._client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(
-                timeout=15_000,
+                timeout=25_000,
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
@@ -150,6 +151,28 @@ def _strip_json_fences(raw_text: str) -> str:
 def _is_rate_limit_error(exc: Exception) -> bool:
     msg = str(exc).lower()
     return "429" in msg or "quota" in msg or "resource_exhausted" in msg or "rate limit" in msg
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    msg = f"{type(exc).__name__} {exc}".lower()
+    return any(
+        token in msg
+        for token in (
+            "429",
+            "500",
+            "502",
+            "503",
+            "504",
+            "quota",
+            "resource_exhausted",
+            "rate limit",
+            "unavailable",
+            "overloaded",
+            "servererror",
+            "timeout",
+            "timed out",
+        )
+    )
 
 
 def _normalize_analysis(evidence_id: str, raw_dict: dict[str, Any]) -> EvidenceAnalysis:
@@ -206,9 +229,10 @@ class VisionAnalyzer:
         cache: dict[str, EvidenceAnalysis] | None = None,
         primary_model: str | None = None,
         fallback_model: str | None = None,
-        backoff_seconds: float = 0.25,
+        backoff_seconds: float = 0.6,
         seed_demo_cache: bool = True,
     ) -> None:
+        self._lock = threading.Lock()
         self._client = gemini_client
         self._client_injected = gemini_client is not None
         self._cache: dict[str, EvidenceAnalysis] = cache if cache is not None else {}
@@ -236,18 +260,20 @@ class VisionAnalyzer:
         return candidates
 
     def _resolve_client(self) -> GeminiClientProtocol | None:
-        if self._client is not None:
+        with self._lock:
+            if self._client is not None:
+                return self._client
+            api_key = os.getenv("GEMINI_API_KEY", "").strip()
+            if not api_key:
+                return None
+            self._client = GoogleGenAIClient(api_key=api_key)
             return self._client
-        api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        if not api_key:
-            return None
-        self._client = GoogleGenAIClient(api_key=api_key)
-        return self._client
 
     def analyze(self, evidence: EvidenceInput) -> EvidenceAnalysis:
         """Analyze an evidence file/text, returning cached result if SHA-256 already seen."""
-        if evidence.sha256 in self._cache:
-            cached = self._cache[evidence.sha256]
+        with self._lock:
+            cached = self._cache.get(evidence.sha256)
+        if cached is not None:
             return cached.model_copy(update={"evidence_id": evidence.evidence_id})
 
         client = self._resolve_client()
@@ -270,27 +296,37 @@ class VisionAnalyzer:
             )
 
         models_to_try = self._model_candidates()
+        max_attempts = 1 if self._client_injected else 2
 
         last_error: Exception | None = None
         for idx, model_name in enumerate(models_to_try):
             if idx > 0 and self._backoff_seconds > 0:
                 time.sleep(self._backoff_seconds)
-            try:
-                raw_response = client.generate(
-                    model=model_name,
-                    system_prompt=EVIDENCE_ANALYZER_SYSTEM_PROMPT,
-                    evidence=evidence,
-                )
-                parsed = json.loads(_strip_json_fences(raw_response))
-                analysis = _normalize_analysis(evidence.evidence_id, parsed)
-                self._cache[evidence.sha256] = analysis
-                return analysis
-            except Exception as exc:
-                last_error = exc
-                if _is_rate_limit_error(exc) and idx < len(models_to_try) - 1:
-                    continue
-                if not _is_rate_limit_error(exc) and idx < len(models_to_try) - 1:
-                    continue
+            for attempt in range(max_attempts):
+                if attempt > 0 and self._backoff_seconds > 0:
+                    time.sleep(self._backoff_seconds * (2**attempt))
+                try:
+                    raw_response = client.generate(
+                        model=model_name,
+                        system_prompt=EVIDENCE_ANALYZER_SYSTEM_PROMPT,
+                        evidence=evidence,
+                    )
+                    parsed = json.loads(_strip_json_fences(raw_response))
+                    analysis = _normalize_analysis(evidence.evidence_id, parsed)
+                    with self._lock:
+                        self._cache[evidence.sha256] = analysis
+                    return analysis
+                except Exception as exc:
+                    last_error = exc
+                    if _is_transient_error(exc) and attempt < max_attempts - 1:
+                        continue
+                    break
+            if idx < len(models_to_try) - 1 and (
+                _is_rate_limit_error(last_error) if last_error else False
+            ):
+                continue
+            if idx < len(models_to_try) - 1:
+                continue
 
         if not self._client_injected:
             fallback = _analyze_text_fallback(

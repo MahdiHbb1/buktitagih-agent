@@ -144,7 +144,7 @@ class InvestigationOrchestrator:
         )
         t0 = time.perf_counter()
         if len(evidences) > 1:
-            with ThreadPoolExecutor(max_workers=min(4, len(evidences))) as executor:
+            with ThreadPoolExecutor(max_workers=min(2, len(evidences))) as executor:
                 analyses = list(executor.map(self._vision.analyze, evidences))
         else:
             analyses = [self._vision.analyze(ev) for ev in evidences]
