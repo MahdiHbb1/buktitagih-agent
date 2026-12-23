@@ -467,7 +467,11 @@ export function ApprovalActionCenter({
 
       {/* Audit Trail Timeline (PRD F6 & Layar 8) */}
       {isTerminal && auditLogs.length > 0 && (
-        <section className={`${styles.card} noPrint`} aria-labelledby="audit-trail-title">
+        <section
+          id="audit-trail-anchor"
+          className={`${styles.card} noPrint`}
+          aria-labelledby="audit-trail-title"
+        >
           <h2 id="audit-trail-title" className={styles.cardTitle}>
             <IconShieldSeal size={18} />
             <span>Riwayat Keputusan &amp; Audit Trail</span>

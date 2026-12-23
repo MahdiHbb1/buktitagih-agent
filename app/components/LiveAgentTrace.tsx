@@ -12,6 +12,7 @@ import {
   IconShieldSeal,
   IconSparkles,
 } from './BuktiIcons';
+import { InvestigationPipelineGraph } from './InvestigationPipelineGraph';
 import {
   CaseGuidance,
   EvidenceAnalysis,
@@ -31,6 +32,7 @@ interface LiveAgentTraceProps {
   legality: LegalityResult | null;
   regulations: RegulationChunk[];
   guidance: CaseGuidance | null;
+  evidenceCount?: number;
   onNextStep: () => void;
 }
 
@@ -98,6 +100,7 @@ export function LiveAgentTrace({
   legality,
   regulations,
   guidance,
+  evidenceCount = 0,
   onNextStep,
 }: LiveAgentTraceProps) {
   const toolStarts = traceEvents.filter((ev) => ev.event === 'tool_start');
@@ -179,6 +182,13 @@ export function LiveAgentTrace({
           </button>
         )}
       </div>
+
+      <InvestigationPipelineGraph
+        loading={loading}
+        traceEvents={traceEvents}
+        evidenceCount={evidenceCount}
+        legalityLabel={branchLabel}
+      />
 
       <div className={styles.twoColGrid}>
         <section className={styles.card} aria-labelledby="rencana-kerja-title">
@@ -454,7 +464,7 @@ export function LiveAgentTrace({
       )}
 
       {!loading && legality && (
-        <div className={styles.stepFooter}>
+        <div id="workspace-step-bottom" className={styles.stepFooter}>
           <span className={styles.mutedText}>
             Langkah berikutnya: periksa fakta, sensor data pribadi, dan tinjau 3 draf laporan.
           </span>

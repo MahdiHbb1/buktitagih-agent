@@ -16,6 +16,7 @@ import {
 } from '../../components/BuktiIcons';
 import { CaseCopilotDrawer } from '../../components/CaseCopilotDrawer';
 import { CaseStepper, WorkflowStep } from '../../components/CaseStepper';
+import { FloatingWorkspaceDock } from '../../components/FloatingWorkspaceDock';
 import { HitlVerificationPanel } from '../../components/HitlVerificationPanel';
 import { LiveAgentTrace } from '../../components/LiveAgentTrace';
 import {
@@ -377,6 +378,60 @@ function CaseWorkspaceInner() {
               ? 'Checkpoint'
               : 'Siap Periksa';
 
+  const completedToolsCount = new Set(
+    traceEvents.filter((ev) => ev.event === 'tool_result' && ev.tool_name).map((ev) => ev.tool_name),
+  ).size;
+
+  let dockProps: {
+    loading?: boolean;
+    loadingText?: string;
+    scrollTargetId?: string;
+    scrollLabel?: string;
+    primaryLabel?: string;
+    primaryDisabled?: boolean;
+    onPrimaryAction?: () => void;
+  } = {};
+
+  if (activeStep === 1 && caseRecord) {
+    dockProps = {
+      scrollLabel: 'Ke bawah',
+      primaryLabel: 'Lihat hasil penyelidikan',
+      onPrimaryAction: () => selectStep(2),
+    };
+  } else if (activeStep === 2 && loading) {
+    dockProps = {
+      loading: true,
+      loadingText: `Memeriksa (${completedToolsCount}/6)`,
+      scrollTargetId: 'log-aktivitas-title',
+      scrollLabel: 'Log proses',
+    };
+  } else if (activeStep === 2 && !loading && caseRecord?.legality) {
+    dockProps = {
+      scrollTargetId: 'guidance-title',
+      scrollLabel: 'Ringkasan',
+      primaryLabel: 'Lanjut periksa data',
+      onPrimaryAction: () => selectStep(3),
+    };
+  } else if (activeStep === 3 && !isTerminal) {
+    dockProps = {
+      scrollTargetId: 'draft-preview-title',
+      scrollLabel: 'Pratinjau draf',
+      primaryLabel: savingGateOne ? 'Menyimpan...' : 'Lanjut ke persetujuan',
+      primaryDisabled: savingGateOne,
+      onPrimaryAction: () => void handleProceedToApproval(),
+    };
+  } else if (activeStep === 4 && !isTerminal) {
+    dockProps = {
+      scrollTargetId: 'checkpoint2-title',
+      scrollLabel: 'Ke Checkpoint Persetujuan',
+    };
+  } else if (activeStep === 4 && currentStatus === 'EXECUTED') {
+    dockProps = {
+      scrollTargetId: 'audit-trail-anchor',
+      scrollLabel: 'Ke Aksi & Riwayat',
+    };
+  }
+
   return (
     <AppShell
       activeNav="kasus"
@@ -412,7 +467,7 @@ function CaseWorkspaceInner() {
           </div>
         </div>
 
-        {/* 4-Step Progress Stepper (docs/UI.pdf Pages 2–4) */}
+        {/* 4-Step Progress Stepper (docs/UI.pdf Pages 2-4) */}
         <CaseStepper
           currentStep={activeStep}
           maxReachableStep={maxReachable}
@@ -556,6 +611,7 @@ function CaseWorkspaceInner() {
             legality={caseRecord?.legality ?? null}
             regulations={caseRecord?.regulations ?? []}
             guidance={caseRecord?.guidance ?? null}
+            evidenceCount={caseRecord?.evidences.length ?? 0}
             onNextStep={() => selectStep(3)}
           />
         )}
@@ -606,6 +662,11 @@ function CaseWorkspaceInner() {
           />
         )}
       </div>
+
+      <FloatingWorkspaceDock
+        visible={!copilotOpen && !errorMsg}
+        {...dockProps}
+      />
 
       <CaseCopilotDrawer
         open={copilotOpen}
