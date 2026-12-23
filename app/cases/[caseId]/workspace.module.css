@@ -84,13 +84,18 @@
 }
 
 .pageTitle {
-  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  font-size: clamp(1.42rem, 2.5vw, 1.88rem);
   font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
   color: var(--text-primary);
 }
 
 .pageSub {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  text-wrap: pretty;
   color: var(--text-secondary);
   margin-top: 4px;
 }
@@ -123,6 +128,8 @@
 .cardTitle {
   font-size: 1.04rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -130,8 +137,97 @@
 }
 
 .mutedText {
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+
+.guidanceLead {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+  color: var(--text-primary);
+}
+
+.techTag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.planStepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hashCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  margin-top: 6px;
+}
+
+.hashHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hashLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hashCopyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.hashCopyBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.hashValueRow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.hashMetaLine {
+  font-size: 0.76rem;
   color: var(--text-secondary);
 }
 
@@ -151,10 +247,15 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .primaryBtn:hover:not(:disabled) {
   background-color: var(--primary-hover);
+}
+
+.primaryBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .secondaryBtn {
@@ -172,10 +273,15 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .secondaryBtn:hover:not(:disabled) {
   background-color: var(--bg-subtle);
+}
+
+.secondaryBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .copilotBtn {
@@ -192,10 +298,15 @@
   font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
+  transition: filter 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .copilotBtn:hover:not(:disabled) {
   filter: brightness(0.97);
+}
+
+.copilotBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .dangerBtn {
@@ -211,6 +322,11 @@
   color: var(--danger-ink);
   font-size: 0.86rem;
   font-weight: 600;
+  transition: filter 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.dangerBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Checkpoint Amber Card (docs/UI.pdf Pages 2, 3, 6) */
@@ -245,8 +361,10 @@
 }
 
 .checkpointTitle {
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--tertiary-on-container);
 }
 
@@ -610,9 +728,10 @@
 }
 
 .tabTrack {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 4px;
   padding: 4px;
   border-radius: 12px;
   background-color: var(--bg-subtle);
@@ -620,14 +739,18 @@
 }
 
 .tabBtn {
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 8px;
   border-radius: 9px;
   border: none;
   background: transparent;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-secondary);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
 
 .tabBtnActive {

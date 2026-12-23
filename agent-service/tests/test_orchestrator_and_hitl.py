@@ -364,3 +364,53 @@ def test_execute_rejects_each_missing_gate2_checkbox_and_binds_confirmations_to_
     assert payload["final_pdf_data"]["hitl_stamp"]["confirmations"] == expected_flags
     assert len(payload["final_pdf_data"]["hitl_stamp"]["document_hash"]) == 64
 
+
+def test_plain_indonesian_trace_and_unregistered_normal_risk_calibration(tmp_path) -> None:
+    import hashlib
+
+    from app.agent.orchestrator import InvestigationOrchestrator
+    from app.schemas import EntityItem, EvidenceAnalysis, EvidenceInput, SeverityLevel, ViolationCategory
+
+    class _NormalUnregisteredVision:
+        def analyze(self, ev: EvidenceInput) -> EvidenceAnalysis:
+            return EvidenceAnalysis(
+                evidence_id=ev.evidence_id,
+                category=ViolationCategory.NORMAL,
+                severity=SeverityLevel.LOW,
+                reason="Bukti gambar menampilkan promosi kamar kost, bukan penagihan pinjaman online.",
+                confidence=95,
+                entities=[
+                    EntityItem(entity_type="organization", entity_value="PinjolBelumTerdaftar", confidence=90)
+                ],
+                needs_human_verification=False,
+                status="success",
+            )
+
+    store = CaseStore(db_path=str(tmp_path / "plain.db"))
+    orch = InvestigationOrchestrator(
+        store=store,
+        dispatcher=SandboxEmailDispatcher(),
+        vision_analyzer=_NormalUnregisteredVision(),  # type: ignore[arg-type]
+        guidance_use_llm=False,
+    )
+    ev = EvidenceInput(
+        evidence_id="ev-norm-1",
+        file_name="promo.png",
+        mime_type="image/png",
+        sha256=hashlib.sha256(b"promo").hexdigest(),
+    )
+    events = list(orch.stream_investigation("case-plain-01", [ev]))
+    tool_summaries = [e["summary"] for e in events if e.get("event") == "tool_result"]
+    for summary in tool_summaries:
+        assert "TIDAK_TERDAFTAR" not in summary
+        assert "Flooding: False" not in summary
+        assert "ILEGAL_TERIDENTIFIKASI" not in summary
+
+    saved = store.get("case-plain-01")
+    assert saved is not None
+    assert saved["guidance"]["risk_level"] == "SEDANG"
+    assert "TIDAK_TERDAFTAR" not in saved["guidance"]["plain_summary"]
+    assert "tahap Periksa (Langkah 3)" in " ".join(
+        m["action_detail"] for m in saved["guidance"]["immediate_mitigation"]
+    )
+

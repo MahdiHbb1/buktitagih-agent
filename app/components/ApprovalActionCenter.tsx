@@ -206,7 +206,7 @@ export function ApprovalActionCenter({
           {status === 'EXECUTED' ? (
             <>
               <IconCheckCircle size={15} />
-              <span>Disetujui manusia</span>
+              <span>Disetujui Pelapor</span>
             </>
           ) : (
             <>
@@ -228,7 +228,7 @@ export function ApprovalActionCenter({
             <div className={styles.actionList}>
               <div className={styles.actionListItem}>
                 <IconFileText size={18} className={styles.actionListIcon} />
-                <span>Ringkasan pengaduan disiapkan untuk kamu periksa</span>
+                <span>Ringkasan pengaduan disiapkan untuk Anda periksa</span>
               </div>
               <div className={styles.actionListItem}>
                 <IconMail size={18} className={styles.actionListIcon} />
@@ -283,7 +283,7 @@ export function ApprovalActionCenter({
                   Checkpoint Anda
                 </h2>
                 <p className={styles.checkpointSub}>
-                  Tidak ada yang dikirim sebelum kamu setuju.
+                  Tidak ada yang dikirim sebelum Anda setuju.
                 </p>
               </div>
             </div>
@@ -359,7 +359,7 @@ export function ApprovalActionCenter({
                 onClick={onOpenCopilot}
               >
                 <IconCopilot size={16} />
-                <span>Revisi lewat Co-Pilot</span>
+                <span>Ubah draf (Asisten AI)</span>
               </button>
 
               <button
@@ -387,65 +387,42 @@ export function ApprovalActionCenter({
           <p>Periksa kembali isinya. Gunakan tombol cetak untuk menyimpan sebagai PDF.</p>
 
           {(finalDocHash || executionReceipt) && (
-            <div
-              className="noPrint"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-surface)',
-                marginTop: '6px',
-                fontSize: '0.8rem',
-              }}
-            >
+            <div className={`${styles.hashCard} noPrint`}>
               {finalDocHash && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <strong>Hash Dokumen Akhir:</strong>
-                  <span className="monoCode" title={finalDocHash}>
+                <>
+                  <div className={styles.hashHeaderRow}>
+                    <span className={styles.hashLabel}>Hash Dokumen Akhir</span>
+                    <button
+                      type="button"
+                      className={styles.hashCopyBtn}
+                      onClick={() => void copyText(finalDocHash, 'final-doc')}
+                      aria-label="Salin hash dokumen akhir"
+                    >
+                      {copiedHashKey === 'final-doc' ? (
+                        <>
+                          <IconCheck size={12} />
+                          <span>Tersalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <IconCopy size={12} />
+                          <span>Salin</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <div className={styles.hashValueRow} title={finalDocHash}>
                     {formatShortHash(finalDocHash)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void copyText(finalDocHash, 'final-doc')}
-                    aria-label="Salin hash dokumen akhir"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '3px 7px',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: '6px',
-                      background: 'var(--bg-canvas)',
-                      color: 'var(--text-secondary)',
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {copiedHashKey === 'final-doc' ? (
-                      <>
-                        <IconCheck size={12} />
-                        <span>Tersalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <IconCopy size={12} />
-                        <span>Salin Hash</span>
-                      </>
-                    )}
-                  </button>
-                </span>
+                  </div>
+                </>
               )}
               {executionReceipt && (
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  Ref: <span className="monoCode">{formatShortHash(executionReceipt.message_id)}</span>
+                <div className={styles.hashMetaLine}>
+                  ID Pengiriman:{' '}
+                  <span className="monoCode">{formatShortHash(executionReceipt.message_id)}</span>
                   {' · '}
-                  Mode uji simulasi
-                </span>
+                  Mode Simulasi Aman
+                </div>
               )}
             </div>
           )}
@@ -467,7 +444,7 @@ export function ApprovalActionCenter({
               <span>{copiedAppk ? 'Format APPK Tersalin!' : 'Salin format portal APPK OJK'}</span>
             </button>
             <Link href="/bantuan" className={styles.secondaryBtn}>
-              <span>Pelajari kanal pengaduan yang tepat</span>
+              <span>Lihat panduan kanal pengaduan</span>
             </Link>
           </div>
         </section>

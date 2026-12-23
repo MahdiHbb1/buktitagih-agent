@@ -271,7 +271,7 @@ textarea:disabled {
 .printDocument { display: none; }
 
 @media print {
-  @page { size: A4; margin: 20mm 22mm; }
+  @page { size: A4; margin: 15mm 18mm; }
   html, body { min-height: 0 !important; background: #fff !important; color: #17211f !important; }
   body * { visibility: hidden !important; }
   .printDocument, .printDocument * { visibility: visible !important; }
@@ -284,28 +284,28 @@ textarea:disabled {
     color: #17211f !important;
     background: #fff !important;
     font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 11pt !important;
-    line-height: 1.65 !important;
+    font-size: 10pt !important;
+    line-height: 1.5 !important;
   }
-  .printLetterhead { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 3px solid #0f766e; }
+  .printLetterhead { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 2.5px solid #0f766e; }
   .printBrandMark { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #0f766e !important; color: #fff !important; font-size: 21pt; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .printBrandName { margin: 0; color: #0b514c !important; font-size: 14pt; font-weight: 800; letter-spacing: .11em; }
   .printBrandSub { margin: 2px 0 0; color: #52615f !important; font-size: 9pt; }
   .printReviewStamp { margin-left: auto; padding: 5px 8px; border: 1px solid #0f766e; border-radius: 4px; color: #0f766e !important; font-size: 7.5pt; font-weight: 800; letter-spacing: .08em; }
-  .printTitle { margin: 25px 0 2px; text-align: center; font-size: 15pt; letter-spacing: .04em; }
-  .printDate { margin: 0 0 20px; color: #52615f !important; text-align: center; font-size: 9pt; }
-  .printLetterMeta { margin: 0 0 21px; padding: 13px 15px; border: 1px solid #cbd5d1; border-radius: 4px; }
+  .printTitle { margin: 16px 0 2px; text-align: center; font-size: 13.5pt; letter-spacing: .04em; }
+  .printDate { margin: 0 0 14px; color: #52615f !important; text-align: center; font-size: 9pt; }
+  .printLetterMeta { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #cbd5d1; border-radius: 4px; }
   .printLetterMeta div { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 3px 0; }
   .printLetterMeta dt { font-weight: 700; }
   .printLetterMeta dd { margin: 0; }
-  .printSection { margin: 18px 0; break-inside: avoid; }
-  .printSection h2 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid #d6dfdc; color: #0b514c !important; font-size: 11pt; }
-  .printSection p { margin: 7px 0; white-space: pre-wrap; }
+  .printSection { margin: 12px 0; break-inside: avoid; }
+  .printSection h2 { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid #d6dfdc; color: #0b514c !important; font-size: 10.5pt; }
+  .printSection p { margin: 5px 0; white-space: pre-wrap; }
   .printChronology { white-space: pre-wrap !important; }
   .printAttachments { margin: 5px 0; padding-left: 23px; }
   .printAttachments li { padding: 2px 0; overflow-wrap: anywhere; }
-  .printClosing { display: flex; flex-direction: column; gap: 16px; margin-top: 23px; }
+  .printClosing { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; break-inside: avoid; }
   .printClosing p { margin: 0; white-space: pre-wrap; }
-  .printDisclaimer { margin-top: 30px; padding-top: 9px; border-top: 1px solid #cbd5d1; color: #52615f !important; font-size: 8pt; line-height: 1.45; }
+  .printDisclaimer { margin-top: 16px; padding-top: 7px; border-top: 1px solid #cbd5d1; color: #52615f !important; font-size: 7.8pt; line-height: 1.4; break-inside: avoid; }
   .noPrint { display: none !important; }
 }
