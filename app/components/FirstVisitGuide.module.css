@@ -61,12 +61,18 @@
 .progressLabel i { padding: 0 5px; color: #b0bfba; font-style: normal; }
 .progressHint { display: inline-flex; align-items: center; gap: 5px; color: #7a8d88; font-size: .64rem; font-weight: 650; }
 .progressHint svg { color: #168679; }
+.hintMobile { display: none; }
+.hintDesktop { display: inline; }
 .progressTrack { display: flex; width: min(210px, 25vw); gap: 6px; }
 .progressTrack span { height: 4px; flex: 1; border-radius: 999px; background: #dfe8e4; transition: background 220ms ease, transform 220ms ease; }
 .progressTrack .progressActive { background: #11877a; }
-.actions { display: flex; flex: 1; justify-content: flex-end; gap: 10px; }
+.actions { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 10px; }
+.prevButton { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border: 1px solid rgba(15, 118, 110, .18); border-radius: 15px; background: rgba(255,255,255,.78); color: #3f6660; font-size: .82rem; font-weight: 750; transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+.prevButton:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(15, 118, 110, .4); background: #fff; color: #0f766e; }
+.prevButton:disabled { cursor: not-allowed; opacity: .42; }
 .nextButton { display: inline-flex; width: min(100%, 250px); min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; border: 0; border-radius: 15px; background: linear-gradient(100deg,#117d72,#0e6c64); color: #fff; font-size: .87rem; font-weight: 800; box-shadow: 0 9px 22px rgba(14, 108, 100, .2); transition: transform 150ms ease, box-shadow 150ms ease; }
 .nextButton:hover { transform: translateY(-1px); box-shadow: 0 13px 27px rgba(14, 108, 100, .25); }
+.prevButton svg,.nextButton svg { flex: 0 0 auto; }
 @keyframes contentIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 700px) {
   .screen::before { top: 27%; right: -25%; width: 135%; height: 46%; border: 0; border-radius: 50%; background: radial-gradient(ellipse, rgba(198, 245, 229, .48), transparent 69%); }
@@ -86,8 +92,11 @@
   .progressArea { display: grid; width: 100%; min-width: 0; grid-template-columns: auto minmax(80px,1fr); grid-template-rows: auto auto; align-items: center; column-gap: 11px; row-gap: 4px; }
   .progressTrack { width: 100%; gap: 4px; }
   .progressHint { grid-column: 1 / -1; justify-content: center; font-size: .59rem; }
-  .actions { width: 100%; flex: 0 0 auto; }
-  .nextButton { width: 100%; max-width: none; min-height: 47px; padding: 0 12px; border-radius: 13px; font-size: .8rem; }
+  .hintMobile { display: inline; }
+  .hintDesktop { display: none; }
+  .actions { width: 100%; flex: 0 0 auto; gap: 8px; }
+  .prevButton { flex: 0 0 auto; min-height: 47px; gap: 6px; padding: 0 13px; border-radius: 13px; font-size: .76rem; }
+  .nextButton { width: auto; max-width: none; min-width: 0; flex: 1 1 auto; min-height: 47px; padding: 0 12px; border-radius: 13px; font-size: .8rem; }
   .photoStack { width: min(74%, 300px); height: 72%; }
   .photoTile { min-height: 58px; gap: 9px; padding: 7px 9px; }
   .photoGlyph { width: 39px; height: 39px; }
@@ -106,7 +115,8 @@
   .visual { height: clamp(185px, 29vh, 230px); min-height: 185px; }
   .bottomBar { min-height: 116px; padding-right: 15px; padding-left: 15px; }
   .progressArea { min-width: 0; }
-  .nextButton { font-size: .74rem; }
+  .prevButton { gap: 5px; padding: 0 10px; font-size: .72rem; }
+  .nextButton { gap: 7px; font-size: .74rem; }
 }
 @media (max-height: 680px) and (max-width: 700px) {
   .topBar { min-height: 58px; }
@@ -116,4 +126,4 @@
   .visual { height: 29vh; min-height: 170px; }
   .bottomBar { min-height: 110px; }
 }
-@media (prefers-reduced-motion: reduce) { .content { animation: none; } .progressTrack span,.nextButton { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .content { animation: none; } .progressTrack span,.prevButton,.nextButton { transition: none; } }

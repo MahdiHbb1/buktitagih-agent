@@ -32,11 +32,39 @@ export default function BerandaPage() {
   const finishGuide = () => {
     try {
       window.localStorage.setItem('buktitagih_guide_seen', 'true');
+      window.localStorage.setItem('buktitagih_pwa_guide_seen', 'true');
     } catch {
       // Ignore storage access errors.
     }
     setGuideOpen(false);
   };
+
+  useEffect(() => {
+    let guideAlreadySeen = false;
+    try {
+      guideAlreadySeen =
+        window.localStorage.getItem('buktitagih_guide_seen') === 'true' ||
+        window.localStorage.getItem('buktitagih_pwa_guide_seen') === 'true';
+    } catch {
+      // Show the guide when browser storage is unavailable.
+    }
+
+    let isStandalone = document.documentElement.dataset.launchSplash === 'pending';
+    if (!isStandalone) {
+      try {
+        isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      } catch {
+        // Treat as a regular browser tab when display-mode detection is unavailable.
+      }
+    }
+
+    // In the installed PWA, LaunchSplash owns the first-run guide timing.
+    if (!guideAlreadySeen && !isStandalone) {
+      setGuideOpen(true);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -123,7 +151,7 @@ export default function BerandaPage() {
             <li>
               <span className={styles.quickStepNumber}>01</span>
               <strong>Pilih bukti</strong>
-              <small>3 foto sekaligus</small>
+              <small>3–10 berkas</small>
             </li>
             <li>
               <span className={styles.quickStepNumber}>02</span>
@@ -137,7 +165,7 @@ export default function BerandaPage() {
             </li>
           </ol>
           <p className={styles.quickGuidePromise}>
-            <IconHitlGate size={16} /> Kamu periksa dulu—tidak ada yang diteruskan tanpa persetujuanmu.
+            <IconHitlGate size={16} /> Kamu periksa dulu, tidak ada yang diteruskan tanpa persetujuanmu.
           </p>
         </section>
 

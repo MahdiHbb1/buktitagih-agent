@@ -19,6 +19,9 @@ interface FirstVisitGuideProps {
   onFinish: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const slides = [
   {
     eyebrow: 'SELAMAT DATANG',
@@ -49,14 +52,82 @@ const slides = [
 export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const onFinishRef = useRef(onFinish);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
   useEffect(() => {
     if (!open) return;
     setActiveSlide(0);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const focusedBeforeOpen = document.activeElement;
+    const previouslyFocused =
+      focusedBeforeOpen instanceof HTMLElement && focusedBeforeOpen !== document.body
+        ? focusedBeforeOpen
+        : null;
+
+    const focusTimer = window.setTimeout(() => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const firstFocusable = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (firstFocusable ?? dialog).focus();
+    }, 0);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onFinishRef.current();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setActiveSlide((current) => Math.min(slides.length - 1, current + 1));
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setActiveSlide((current) => Math.max(0, current - 1));
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -81,17 +152,15 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
         const delta = endX - startX;
         if (Math.abs(delta) > 55) goToSlide(delta < 0 ? 1 : -1);
       }}
-      onKeyDown={(event) => {
-        if (event.key === 'ArrowRight') goToSlide(1);
-        if (event.key === 'ArrowLeft') goToSlide(-1);
-      }}
     >
       <section
+        ref={dialogRef}
         className={styles.screen}
         role="dialog"
         aria-modal="true"
         aria-labelledby="guide-title"
         aria-describedby="guide-description"
+        tabIndex={-1}
       >
         <header className={styles.topBar}>
           <div className={styles.brandLockup}>
@@ -101,7 +170,7 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
           <button type="button" className={styles.skipButton} onClick={onFinish}>Lewati</button>
         </header>
 
-        <main className={styles.content} key={slide.visual}>
+        <div className={styles.content} key={slide.visual}>
           <div className={styles.copy}>
             <span className={styles.eyebrow}>{slide.eyebrow}</span>
             <h1 id="guide-title" className={styles.title}>{slide.title}</h1>
@@ -157,7 +226,7 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
               </div>
             )}
           </div>
-        </main>
+        </div>
 
         <footer className={styles.bottomBar}>
           <div className={styles.progressArea}>
@@ -167,12 +236,31 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
                 <span key={item.eyebrow} className={index <= activeSlide ? styles.progressActive : ''} />
               ))}
             </div>
-            <span className={styles.progressHint}><IconArrowLeft size={13} /> Geser layar ke samping <IconArrowRight size={13} /></span>
+            <span className={styles.progressHint}>
+              <IconArrowLeft size={13} />
+              <span className={styles.hintMobile}>Geser layar ke samping</span>
+              <span className={styles.hintDesktop}>Gunakan tombol panah</span>
+              <IconArrowRight size={13} />
+            </span>
           </div>
           <div className={styles.actions}>
-            <button type="button" className={styles.nextButton} onClick={onFinish}>
-              Buka aplikasi <IconCheck size={18} />
+            <button
+              type="button"
+              className={styles.prevButton}
+              onClick={() => goToSlide(-1)}
+              disabled={activeSlide === 0}
+            >
+              <IconArrowLeft size={17} /> Sebelumnya
             </button>
+            {activeSlide < slides.length - 1 ? (
+              <button type="button" className={styles.nextButton} onClick={() => goToSlide(1)}>
+                Berikutnya <IconArrowRight size={18} />
+              </button>
+            ) : (
+              <button type="button" className={styles.nextButton} onClick={onFinish}>
+                Buka aplikasi <IconCheck size={18} />
+              </button>
+            )}
           </div>
         </footer>
       </section>

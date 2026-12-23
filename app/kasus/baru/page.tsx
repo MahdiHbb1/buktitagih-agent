@@ -208,7 +208,7 @@ export default function NewCasePage() {
           <div>
             <span className={styles.eyebrow}>MULAI KASUS BARU</span>
             <h1 className={styles.pageTitle}>Kumpulkan buktinya</h1>
-            <p className={styles.pageSub}>Pilih tiga foto sekaligus dari galeri, atau tambahkan berkas lain yang membantu menjelaskan kejadian.</p>
+            <p className={styles.pageSub}>Pilih 3–10 berkas sekaligus dari galeri atau perangkatmu, seperti foto percakapan, PDF, atau catatan penagihan yang membantu menjelaskan kejadian.</p>
           </div>
           <button
             type="submit"
@@ -248,7 +248,7 @@ export default function NewCasePage() {
           </span>
           <div className={styles.dropTitle}>Tambahkan foto atau bukti</div>
           <p className={styles.dropHint}>
-            Kamu bisa memilih beberapa foto sekaligus. Pilih minimal 3 bukti untuk mulai.
+            Kamu bisa memilih hingga 10 berkas sekaligus. Pilih minimal 3 bukti untuk mulai.
           </p>
           <button
             type="button"

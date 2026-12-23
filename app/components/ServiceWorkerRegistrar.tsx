@@ -7,9 +7,16 @@ export function ServiceWorkerRegistrar() {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
     const register = () => {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
-        // PWA enhancement is best-effort; the app remains fully usable without it.
-      });
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((registration) => {
+          void registration.update().catch(() => {
+            // A failed background update does not affect the current app session.
+          });
+        })
+        .catch(() => {
+          // PWA enhancement is best-effort; the app remains fully usable without it.
+        });
     };
 
     if (document.readyState === 'complete') {

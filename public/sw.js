@@ -1,5 +1,5 @@
 /* BuktiTagih AI PWA service worker: offline app shell with network-first navigations. */
-const CACHE_NAME = 'buktitagih-shell-v2';
+const CACHE_NAME = 'buktitagih-shell-v3';
 const PRECACHE_URLS = [
   '/',
   '/kasus/baru',
@@ -41,6 +41,9 @@ self.addEventListener('fetch', (event) => {
   // Never intercept Next.js RSC data payloads or API calls.
   if (url.pathname.startsWith('/agent/') || url.pathname.startsWith('/api/')) return;
   if (request.headers.get('RSC') === '1' || url.searchParams.has('_rsc')) return;
+  // Let Next.js serve build-specific JS/CSS chunks. Caching these across deployments
+  // can pair new server HTML with an old client bundle and trigger hydration errors.
+  if (url.pathname.startsWith('/_next/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -63,7 +66,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/manifest.json' ||
     /\.(?:svg|png|jpg|jpeg|webp|ico|css|js|woff2?)$/.test(url.pathname);
