@@ -210,20 +210,18 @@ export default function NewCasePage() {
     <AppShell activeNav="kasus" mobileBadge={`#${draftCaseId || 'baru'}`}>
       <form onSubmit={(e) => void handleSubmit(e)} className={styles.pageStack}>
         <div className={styles.topMetaRow}>
-          <span className={styles.caseIdLabel}>Kasus #{draftCaseId || '...'}</span>
-          <span className={`${styles.countPill} tabularNums`}>
+          <span className={styles.caseIdLabel}><span className={styles.liveDot} /> Kasus #{draftCaseId || '...'}</span>
+          <span className={`${styles.countPill} tabularNums`} aria-live="polite">
             {queuedFiles.length} / {MAX_UPLOAD_FILES} berkas
           </span>
         </div>
 
-        <CaseStepper currentStep={1} maxReachableStep={1} />
-
         <div className={styles.headerActionRow}>
           <div>
+            <span className={styles.eyebrow}>MULAI KASUS BARU</span>
             <h1 className={styles.pageTitle}>Kumpulkan buktinya</h1>
             <p className={styles.pageSub}>
-              Unggah {MIN_UPLOAD_FILES}–{MAX_UPLOAD_FILES} berkas tangkapan layar, PDF, atau TXT
-              (maks 5 MB per berkas).
+              Pilih bukti penagihan yang ingin ditinjau. Kamu tetap memegang kendali di setiap langkah.
             </p>
           </div>
           <button
@@ -243,6 +241,8 @@ export default function NewCasePage() {
           </button>
         </div>
 
+        <CaseStepper currentStep={1} maxReachableStep={1} />
+
         {/* Dropzone */}
         <div
           className={`${styles.dropzone} ${isDragging ? styles.dropzoneActive : ''}`}
@@ -260,10 +260,9 @@ export default function NewCasePage() {
           <span className={styles.dropIconBox}>
             <IconUpload size={22} />
           </span>
-          <div className={styles.dropTitle}>Tambah bukti baru</div>
+          <div className={styles.dropTitle}>Letakkan bukti di sini</div>
           <p className={styles.dropHint}>
-            JPG, PNG, PDF, atau TXT dari perangkat kamu. Sidik jari SHA-256 dihitung otomatis di
-            browser.
+            Seret berkas dari perangkat, atau pilih berkas untuk mulai. Hash SHA-256 dihitung lokal di browser.
           </p>
           <button
             type="button"
@@ -272,6 +271,11 @@ export default function NewCasePage() {
           >
             Pilih berkas dari perangkat
           </button>
+          <div className={styles.uploadLimits}>
+            <span>JPG</span><span>PNG</span><span>PDF</span><span>TXT</span>
+            <i aria-hidden="true" />
+            <span>3–10 berkas · maks. 5 MB / berkas</span>
+          </div>
           <input
             id="evidence-upload-input"
             ref={fileInputRef}
@@ -306,8 +310,13 @@ export default function NewCasePage() {
 
         {/* Evidence Vault Grid */}
         {queuedFiles.length > 0 && (
-          <div className={styles.vaultGrid} aria-label="Brankas bukti sementara">
-            {queuedFiles.map((item) => {
+          <section className={styles.evidenceSection} aria-labelledby="evidence-heading">
+            <div className={styles.sectionHeading}>
+              <div><span className={styles.sectionEyebrow}>BRANKAS SEMENTARA</span><h2 id="evidence-heading" className={styles.sectionTitle}>Bukti yang dipilih</h2></div>
+              <span className={styles.countPill}>{validFiles.length} siap ditinjau</span>
+            </div>
+            <div className={styles.vaultGrid} aria-label="Brankas bukti sementara">
+              {queuedFiles.map((item) => {
               const isImage = item.file.type.startsWith('image/');
               const isInvalid = item.tooLarge || item.unsupported;
               return (
@@ -385,8 +394,9 @@ export default function NewCasePage() {
                   </div>
                 </article>
               );
-            })}
-          </div>
+              })}
+            </div>
+          </section>
         )}
 
         {/* Friendly Optional Case Context (PRD Layar 2) */}
@@ -405,6 +415,7 @@ export default function NewCasePage() {
                     key={chip}
                     type="button"
                     className={`${styles.issueChip} ${active ? styles.issueChipActive : ''}`}
+                    aria-pressed={active}
                     onClick={() => toggleIssue(chip)}
                   >
                     {chip}
