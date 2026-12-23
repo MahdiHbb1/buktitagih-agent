@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconArrowRight, IconChevronDown, IconLoader } from './BuktiIcons';
 import styles from './FloatingWorkspaceDock.module.css';
 
@@ -26,9 +26,19 @@ export function FloatingWorkspaceDock({
   onPrimaryAction,
 }: FloatingWorkspaceDockProps) {
   const [shouldShow, setShouldShow] = useState(false);
+  const dockRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const blurIfFocusedInside = () => {
+      const el = dockRef.current;
+      const active = document.activeElement;
+      if (el && active instanceof HTMLElement && el.contains(active)) {
+        active.blur();
+      }
+    };
+
     if (!visible) {
+      blurIfFocusedInside();
       setShouldShow(false);
       return;
     }
@@ -37,7 +47,11 @@ export function FloatingWorkspaceDock({
       const scrollHeight = document.documentElement.scrollHeight;
       const isScrollable = scrollHeight > window.innerHeight + 120;
       const isNearBottom = window.innerHeight + window.scrollY >= scrollHeight - 160;
-      setShouldShow(isScrollable && !isNearBottom);
+      const nextShow = isScrollable && !isNearBottom;
+      if (!nextShow) {
+        blurIfFocusedInside();
+      }
+      setShouldShow(nextShow);
     };
 
     computeVisibility();
@@ -79,6 +93,7 @@ export function FloatingWorkspaceDock({
 
   return (
     <div
+      ref={dockRef}
       className={`${styles.dockWrap} ${shouldShow ? styles.dockVisible : styles.dockHidden} noPrint`}
       role="region"
       aria-label="Pintasan navigasi cepat"

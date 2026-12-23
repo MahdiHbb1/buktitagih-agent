@@ -32,7 +32,7 @@ export function CaseCopilotDrawer({
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'copilot',
-      text: 'Saya Case Co-Pilot. Kamu bisa menanyakan pasal pelanggaran pada kasus ini atau meminta revisi nada dan isi draf sebelum menyetujui pengiriman.',
+      text: 'Saya Case Co-Pilot. Anda bisa menanyakan pasal pelanggaran pada kasus ini atau meminta revisi nada dan isi draf sebelum menyetujui pengiriman.',
     },
   ]);
   const [input, setInput] = useState('');

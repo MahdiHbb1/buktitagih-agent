@@ -161,9 +161,11 @@ export function InvestigationPipelineGraph({
       : formatTimer(elapsedMs);
 
   const headline = loading
-    ? activeNode
-      ? `Sedang menjalankan: ${activeNode.label} (${activeNode.meta})`
-      : 'Menghubungkan ke pipeline agen...'
+    ? completedCount === PIPELINE_NODES.length
+      ? 'Menyelesaikan ringkasan akhir...'
+      : activeNode
+        ? `Sedang menjalankan: ${activeNode.label} (${activeNode.meta})`
+        : 'Menghubungkan ke pipeline agen...'
     : legalityLabel || 'Seluruh 6 tahap pemeriksaan selesai diverifikasi.';
 
   return (
