@@ -15,12 +15,14 @@ import {
   IconPrint,
   IconShieldSeal,
 } from './BuktiIcons';
+import { FormalComplaintLetter } from './FormalComplaintLetter';
 import {
   AuditRecord,
   CaseStatus,
   DraftPackage,
   EvidenceInputPayload,
   ExecutionReceipt,
+  LegalityResult,
   RegulationChunk,
 } from '../services/agentApi';
 import { formatShortHash } from '../utils/hash';
@@ -28,8 +30,10 @@ import { applyPreviewRedaction } from '../utils/redaction';
 import styles from '../cases/[caseId]/workspace.module.css';
 
 interface ApprovalActionCenterProps {
+  caseId?: string;
   status: CaseStatus;
   drafts: DraftPackage | null;
+  legality?: LegalityResult | null;
   attachmentNames: string[];
   evidences?: EvidenceInputPayload[];
   regulations?: RegulationChunk[];
@@ -77,8 +81,10 @@ function formatAuditTime(iso: string): string {
 }
 
 export function ApprovalActionCenter({
+  caseId,
   status,
   drafts,
+  legality = null,
   attachmentNames,
   evidences = [],
   regulations = [],
@@ -465,6 +471,41 @@ export function ApprovalActionCenter({
         </div>
       )}
 
+      {/* On-Screen Full-Black A4 Formal Letter Preview */}
+      {status === 'EXECUTED' && drafts && (
+        <section className={`${styles.card} noPrint`} aria-labelledby="formal-preview-title">
+          <div className={styles.calloutTitleRow}>
+            <div>
+              <h2 id="formal-preview-title" className={styles.cardTitle}>
+                <IconFileText size={18} />
+                <span>Pratinjau Surat Pengaduan Resmi (A4 Hitam-Putih)</span>
+              </h2>
+              <p className={styles.mutedText}>
+                Tampilan cetak hitam penuh dengan kop ganda resmi, tabel lampiran SHA-256, dan
+                kolom pengesahan.
+              </p>
+            </div>
+            <button type="button" className={styles.primaryBtn} onClick={() => window.print()}>
+              <IconPrint size={16} />
+              <span>Unduh / Cetak PDF</span>
+            </button>
+          </div>
+          <FormalComplaintLetter
+            mode="screen"
+            caseId={caseId}
+            printDate={printDate}
+            drafts={drafts}
+            legality={legality}
+            attachmentNames={attachmentNames}
+            evidences={evidences}
+            regulations={regulations}
+            redactedValues={redactedValues}
+            reviewerNote={reviewerNote}
+            finalDocHash={finalDocHash}
+          />
+        </section>
+      )}
+
       {/* Audit Trail Timeline (PRD F6 & Layar 8) */}
       {isTerminal && auditLogs.length > 0 && (
         <section
@@ -582,103 +623,21 @@ export function ApprovalActionCenter({
         </section>
       )}
 
-      {/* Formal Printable Complaint Document */}
+      {/* Formal Printable Complaint Document (Full Black Monochrome) */}
       {status === 'EXECUTED' && drafts && (
-        <article className="printDocument" aria-label="Ringkasan pengaduan untuk dicetak">
-          <header className="printLetterhead">
-            <div className="printBrandMark">B</div>
-            <div>
-              <p className="printBrandName">BUKTITAGIH AI</p>
-              <p className="printBrandSub">Dokumen Pendukung Pengaduan Konsumen</p>
-            </div>
-            <span className="printReviewStamp">DITINJAU PELAPOR</span>
-          </header>
-          <h1 className="printTitle">SURAT RINGKASAN PENGADUAN</h1>
-          <p className="printDate">Disusun pada {printDate}</p>
-          <dl className="printLetterMeta">
-            <div>
-              <dt>Yth.</dt>
-              <dd>{recipientTitle}</dd>
-            </div>
-            <div>
-              <dt>Tujuan</dt>
-              <dd>{applyPreviewRedaction(targetChannel, redactedValues)}</dd>
-            </div>
-            <div>
-              <dt>Perihal</dt>
-              <dd>{applyPreviewRedaction(drafts.pdf_summary_title, redactedValues)}</dd>
-            </div>
-          </dl>
-          <section className="printSection">
-            <h2>Isi pengaduan</h2>
-            <p>Dengan hormat,</p>
-            <p>
-              Saya menyampaikan pengaduan terkait aktivitas penagihan sebagaimana dirangkum di bawah
-              ini. Mohon kiranya dilakukan peninjauan dan tindak lanjut sesuai kewenangan yang
-              berlaku.
-            </p>
-            <p>
-              Ringkasan ini disusun dari bukti yang dipilih pelapor. Seluruh keterangan telah
-              diperiksa kembali sebelum digunakan.
-            </p>
-          </section>
-          <section className="printSection">
-            <h2>Kronologi singkat</h2>
-            <p className="printChronology">
-              {applyPreviewRedaction(drafts.pdf_chronology, redactedValues)}
-            </p>
-          </section>
-          {regulations.length > 0 && (
-            <section className="printSection">
-              <h2>Dasar regulasi terkait</h2>
-              <ol className="printAttachments">
-                {regulations.map((reg) => (
-                  <li key={reg.chunk_id}>
-                    <strong>
-                      {reg.law}, {reg.article}
-                    </strong>
-                    : {reg.note}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          <section className="printSection">
-            <h2>Lampiran</h2>
-            {attachmentNames.length > 0 ? (
-              <ol className="printAttachments">
-                {attachmentNames.map((name, index) => {
-                  const sha = hashByFileName.get(name);
-                  return (
-                    <li key={`${name}-${index}`}>
-                      {name}
-                      {sha ? ` (SHA-256: ${formatShortHash(sha)})` : ''}
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : (
-              <p>Daftar berkas pendukung yang dipilih pelapor.</p>
-            )}
-          </section>
-          <div className="printClosing">
-            <p>
-              Demikian pengaduan ini disampaikan. Atas perhatian dan tindak lanjutnya, saya ucapkan
-              terima kasih.
-            </p>
-            <p>
-              Hormat saya,
-              <br />
-              <strong>Pelapor</strong>
-            </p>
-          </div>
-          <footer className="printDisclaimer">
-            Dokumen ini merupakan ringkasan pendukung yang disusun dari informasi pelapor; bukan
-            surat resmi instansi dan bukan penetapan hukum. Pastikan seluruh isi dan lampiran telah
-            diperiksa sebelum digunakan.
-            {finalDocHash ? ` | Hash Dokumen: ${formatShortHash(finalDocHash)}` : ''}
-          </footer>
-        </article>
+        <FormalComplaintLetter
+          mode="print"
+          caseId={caseId}
+          printDate={printDate}
+          drafts={drafts}
+          legality={legality}
+          attachmentNames={attachmentNames}
+          evidences={evidences}
+          regulations={regulations}
+          redactedValues={redactedValues}
+          reviewerNote={reviewerNote}
+          finalDocHash={finalDocHash}
+        />
       )}
 
       {!isTerminal && (

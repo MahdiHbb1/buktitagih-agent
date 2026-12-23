@@ -641,8 +641,10 @@ function CaseWorkspaceInner() {
         {/* Step 4: Setujui (HITL Gate 2 + Results & Audit Trail) */}
         {activeStep === 4 && (
           <ApprovalActionCenter
+            caseId={caseId}
             status={currentStatus}
             drafts={caseRecord?.draft_package ?? null}
+            legality={caseRecord?.legality ?? null}
             attachmentNames={caseRecord?.evidences.map((evidence) => evidence.file_name) ?? []}
             evidences={caseRecord?.evidences ?? []}
             regulations={caseRecord?.regulations ?? []}
