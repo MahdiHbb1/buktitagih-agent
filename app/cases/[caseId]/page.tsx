@@ -195,9 +195,14 @@ function CaseWorkspaceInner() {
           // Ignore storage failures
         }
         hydrateFromRecord(finalRec);
-      } catch (err) {
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '';
+        const isConnectionFailure =
+          error instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(message);
         setErrorMsg(
-          err instanceof Error ? err.message : 'Gagal memuat atau menjalankan investigasi kasus.',
+          isConnectionFailure
+            ? 'Layanan penyusunan kasus belum tersambung. Pastikan layanan aplikasi aktif, lalu coba lagi.'
+            : 'Kasus belum dapat dimuat. Periksa berkas dan koneksi, lalu coba lagi.',
         );
       } finally {
         setLoading(false);
@@ -286,10 +291,8 @@ function CaseWorkspaceInner() {
       }
       setActiveStep(4);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
-      setGateOneError(
-        err instanceof Error ? err.message : 'Gagal menyimpan verifikasi Gate 1.',
-      );
+    } catch {
+      setGateOneError('Perubahan belum tersimpan. Coba lagi sebentar.');
     } finally {
       setSavingGateOne(false);
     }
@@ -317,8 +320,8 @@ function CaseWorkspaceInner() {
       });
       setCaseRecord(updated);
       setActiveStep(4);
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Gagal mengeksekusi keputusan HITL.');
+    } catch {
+      setActionError('Keputusan belum tersimpan. Periksa koneksi lalu coba lagi.');
     } finally {
       setSubmittingHitl(false);
     }
@@ -484,7 +487,14 @@ function CaseWorkspaceInner() {
               </span>
             </div>
             <p>{errorMsg}</p>
-            <div style={{ marginTop: '6px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => window.location.reload()}
+              >
+                Coba lagi
+              </button>
               <Link href="/kasus/baru" className={styles.secondaryBtn}>
                 Unggah ulang atau mulai kasus baru
               </Link>
@@ -537,12 +547,12 @@ function CaseWorkspaceInner() {
                               }}
                             >
                               <span className="monoCode" title={ev.sha256}>
-                                SHA-256: {formatShortHash(ev.sha256)}
+                                Sidik jari: {formatShortHash(ev.sha256)}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => void handleCopyHash(ev.evidence_id, ev.sha256)}
-                                aria-label={`Salin hash SHA-256 untuk ${ev.file_name}`}
+                                aria-label={`Salin sidik jari berkas ${ev.file_name}`}
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',

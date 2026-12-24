@@ -7,8 +7,8 @@
   align-content: center;
   justify-items: center;
   padding: 24px;
-  background-color: #07090c;
-  color: #f2efe9;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -34,7 +34,7 @@
   width: min(88vw, 560px);
   height: 360px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse at center, rgba(0, 168, 143, 0.22) 0%, rgba(0, 168, 143, 0.06) 46%, rgba(0, 168, 143, 0) 74%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb,var(--primary) 22%,transparent) 0%, color-mix(in srgb,var(--primary) 6%,transparent) 46%, transparent 74%);
   pointer-events: none;
 }
 
@@ -68,11 +68,11 @@
   font-size: 1.6rem;
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #f2efe9;
+  color: var(--text-primary);
 }
 
 .wordmark span {
-  color: #00a88f;
+  color: var(--primary);
 }
 
 .tagline {
@@ -81,7 +81,7 @@
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
   font-size: 1.2rem;
-  color: #b6c2d1;
+  color: var(--text-secondary);
 }
 
 .loading {
@@ -95,7 +95,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #00a88f;
+  background: var(--primary);
   animation: pulse 1s ease-in-out infinite;
 }
 
@@ -110,11 +110,11 @@
 .footer {
   position: absolute;
   bottom: max(28px, env(safe-area-inset-bottom));
-  font-family: var(--font-mono), monospace;
-  color: #8896a8;
+  font-family: var(--font-sans), sans-serif;
+  color: var(--text-muted);
   font-size: 0.64rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
 }
 
 @keyframes pulse {

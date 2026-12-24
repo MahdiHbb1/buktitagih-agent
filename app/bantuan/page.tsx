@@ -38,7 +38,7 @@ export default function BantuanPage() {
               </h1>
               <p className={styles.sub}>
                 Panduan ringkas untuk melaporkan dugaan pelanggaran penagihan, menjaga privasi
-                data pribadi, dan memahami batas layanan BuktiTagih AI.
+                data pribadi, dan memahami batas layanan Vaultmark.
               </p>
             </div>
 
@@ -169,53 +169,48 @@ export default function BantuanPage() {
             <div>
               <span className={styles.sectionEyebrow}>PRIVASI &amp; PERSETUJUAN</span>
               <h2 id="faq-title" className={styles.sectionTitle}>
-                Bagaimana BuktiTagih bekerja
+                Bagaimana Vaultmark bekerja
               </h2>
             </div>
-            <span className={`${styles.cardBadge} ${styles.badgeAmber}`}>
+            <span className={`${styles.cardBadge} ${styles.badgeTeal}`}>
               <IconHitlGate size={14} /> Kendali manusia
             </span>
           </div>
           <div className={styles.faqCard}>
             <details className={styles.faqItem}>
               <summary className={styles.faqQ}>
-                Apa itu checkpoint manusia?
+                Mengapa saya perlu memeriksa dan menyetujui hasilnya?
                 <span className={styles.chevron}>
                   <IconChevronDown size={17} />
                 </span>
               </summary>
               <p className={styles.faqA}>
-                BuktiTagih AI menerapkan dua gerbang persetujuan manusia. Di Langkah 3 (Periksa),
-                Anda memeriksa ulang hasil pembacaan AI dan menandai data sensitif dengan{' '}
-                <span className="monoCode">[DISENSOR]</span>. Di Langkah 4 (Setujui), sistem
-                terkunci dan tidak membuat PDF atau mengirim email sebelum Anda mencentang
-                konfirmasi akhir.
+                Periksa kembali rangkuman dan pastikan data pribadi sudah terlindungi. Anda perlu
+                menyetujui hasilnya sebelum membuat dokumen atau memilih langkah berikutnya.
               </p>
             </details>
             <details className={styles.faqItem}>
               <summary className={styles.faqQ}>
-                Bagaimana SHA-256 membantu melindungi bukti?
+                Bagaimana bukti saya dijaga?
                 <span className={styles.chevron}>
                   <IconChevronDown size={17} />
                 </span>
               </summary>
               <p className={styles.faqA}>
-                Saat berkas dipilih, browser menghitung hash SHA-256 secara lokal sebagai penanda
-                integritas digital. Hash membantu memeriksa apakah berkas berubah dalam audit trail
-                pengaduan.
+                Berkas yang Anda pilih digunakan untuk membantu menyusun rangkuman dan dokumentasi.
+                Simpan salinan asli berkas Anda agar dapat dibandingkan kembali bila diperlukan.
               </p>
             </details>
             <details className={styles.faqItem}>
               <summary className={styles.faqQ}>
-                Apakah email dikirim ke OJK saat mencoba demo?
+                Apakah contoh latihan mengirim pengaduan?
                 <span className={styles.chevron}>
                   <IconChevronDown size={17} />
                 </span>
               </summary>
               <p className={styles.faqA}>
-                Tidak. Selama mode demo atau pengujian, seluruh domain resmi regulator dialihkan
-                aman ke Sandbox (<span className="monoCode">demo-sandbox@buktitagih.local</span>)
-                agar tidak mengirim spam ke instansi pemerintah.
+                Tidak. Contoh latihan hanya untuk menunjukkan cara kerja aplikasi dan tidak
+                mengirim pengaduan ke instansi atau pihak lain.
               </p>
             </details>
           </div>
@@ -230,7 +225,7 @@ export default function BantuanPage() {
               <span className={styles.sectionEyebrow}>PENTING DIKETAHUI</span>
               <h2 className={styles.limitsTitle}>Batasan layanan</h2>
               <p>
-                BuktiTagih AI membantu menyusun dokumentasi bukti dan memberikan indikasi pasal
+                Vaultmark membantu menyusun dokumentasi bukti dan memberikan indikasi pasal
                 berbasis korpus regulasi resmi. Layanan ini bukan pengganti nasihat hukum formal
                 dari advokat atau lembaga bantuan hukum (LBH).
               </p>

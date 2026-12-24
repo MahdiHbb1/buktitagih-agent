@@ -64,7 +64,7 @@ const SCENARIOS: Record<ScenarioKey, ScenarioPreviewData> = {
   demo_illegal_threat: {
     key: 'demo_illegal_threat',
     tabLabel: 'Pinjol Ilegal · Satgas PASTI',
-    routePath: 'buktitagih.ai/cases/demo-pinjamkilat',
+    routePath: 'vaultmark.app/cases/demo-pinjamkilat',
     channelShort: 'Jalur Satgas PASTI',
     entityName: 'PinjamKilat Abadi',
     entityBadge: 'ILEGAL_TERIDENTIFIKASI',
@@ -145,7 +145,7 @@ const SCENARIOS: Record<ScenarioKey, ScenarioPreviewData> = {
   demo_legal_flooding: {
     key: 'demo_legal_flooding',
     tabLabel: 'Fintech Legal >3x · APPK OJK',
-    routePath: 'buktitagih.ai/cases/demo-pinjamaman',
+    routePath: 'vaultmark.app/cases/demo-pinjamaman',
     channelShort: 'Jalur APPK OJK 157',
     entityName: 'PinjamAman Resmi',
     entityBadge: 'LEGAL_OJK',
@@ -239,7 +239,7 @@ export function ForensicHeroStage({ onLaunchScenario, startingCase }: ForensicHe
     <section
       id="pratinjau-produk"
       className={styles.stageFrame}
-      aria-label="Simulasi interaktif alur kerja forensik BuktiTagih AI"
+      aria-label="Simulasi interaktif alur kerja Vaultmark"
     >
       {/* Window Chrome */}
       <div className={styles.chromeBar}>

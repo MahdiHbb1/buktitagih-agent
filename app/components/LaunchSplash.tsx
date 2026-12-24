@@ -52,11 +52,11 @@ export function LaunchSplash() {
   return (
     <>
       {showSplash && (
-        <div className={styles.splash} role="status" aria-label="Membuka BuktiTagih AI">
+        <div className={styles.splash} role="status" aria-label="Membuka Vaultmark">
           <div className={styles.glow} />
           <div className={styles.brand}>
             <span className={styles.logoFrame}><BrandLogo variant="icon" size={56} /></span>
-            <span className={styles.wordmark}>BuktiTagih <span>AI</span></span>
+            <span className={styles.wordmark}>Vaultmark</span>
           </div>
           <p className={styles.tagline}>Bukti rapi. Langkah lebih tenang.</p>
           <div className={styles.loading} aria-hidden="true"><span /><span /><span /></div>

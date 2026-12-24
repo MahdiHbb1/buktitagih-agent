@@ -27,7 +27,7 @@ export function BrandLogo({ variant = 'full', size = 34 }: BrandLogoProps) {
     <span className="brandLockup">
       {icon}
       <span className="brandWordmark">
-        BuktiTagih <span className="brandAccent">AI</span>
+        Vaultmark
       </span>
     </span>
   );

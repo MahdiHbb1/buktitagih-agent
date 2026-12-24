@@ -46,28 +46,28 @@ const TOOL_LABELS: Record<string, string> = {
 };
 
 const TOOL_TECH_TAGS: Record<string, string> = {
-  analyze_evidence_vision: 'Vision · SHA-256',
-  check_ojk_legality: 'Cek OJK',
-  correlate_case_timeline: 'Linimasa',
-  retrieve_regulations: 'Hybrid RAG · 16 Pasal',
-  synthesize_case_guidance: 'Mitigasi',
-  prepare_complaint_plan: 'HITL Gate',
+  analyze_evidence_vision: 'Bukti & lampiran',
+  check_ojk_legality: 'Status izin',
+  correlate_case_timeline: 'Urutan kejadian',
+  retrieve_regulations: 'Aturan terkait',
+  synthesize_case_guidance: 'Langkah aman',
+  prepare_complaint_plan: 'Perlu persetujuan',
 };
 
 const PLAN_TECH_TAGS = [
-  'Vision · SHA-256',
-  'Cek OJK',
-  'Linimasa',
-  'Hybrid RAG · 16 Pasal',
-  'Mitigasi',
-  'HITL Gate',
+  'Bukti & lampiran',
+  'Status izin',
+  'Urutan kejadian',
+  'Aturan terkait',
+  'Langkah aman',
+  'Persetujuan Anda',
 ];
 
 const CATEGORY_LABELS: Record<ViolationCategory, string> = {
   THREAT: 'Ancaman',
-  DATA_EXPOSURE: 'Sebar Data',
-  HARASSMENT: 'Teror / Desakan',
-  SPAM: 'Spam (>3x/hari)',
+  DATA_EXPOSURE: 'Penyebaran data',
+  HARASSMENT: 'Desakan berulang',
+  SPAM: 'Sering menghubungi',
   NORMAL: 'Normal',
 };
 
@@ -127,7 +127,7 @@ export function LiveAgentTrace({
     const durStr = ms >= 1000 ? `${(ms / 1000).toFixed(1)} dtk` : `${ms} ms`;
     activityItems.push({
       toolName: name,
-      title: TOOL_LABELS[name] || name,
+      title: TOOL_LABELS[name] || 'Pemeriksaan tambahan',
       timeLabel: formatWibTime(res.timestamp),
       durationLabel: durStr,
       status: 'Selesai',
@@ -139,7 +139,7 @@ export function LiveAgentTrace({
   if (loading && runningTool?.tool_name) {
     activityItems.push({
       toolName: runningTool.tool_name,
-      title: TOOL_LABELS[runningTool.tool_name] || runningTool.tool_name,
+      title: TOOL_LABELS[runningTool.tool_name] || 'Pemeriksaan tambahan',
       timeLabel: formatWibTime(runningTool.timestamp),
       durationLabel: 'Berjalan',
       status: 'Berjalan',
@@ -167,10 +167,10 @@ export function LiveAgentTrace({
             style={{ marginBottom: '8px' }}
           >
             {loading ? <IconSparkles size={14} /> : <IconCheck size={14} />}
-            <span>{loading ? 'AI Bekerja' : 'Penyelidikan Selesai'}</span>
+            <span>{loading ? 'Menyiapkan rangkuman' : 'Pemeriksaan selesai'}</span>
           </span>
           <h1 className={styles.pageTitle}>
-            {loading ? 'AI sedang menyelidiki' : 'Hasil penyelidikan AI'}
+            {loading ? 'Sedang memeriksa bukti' : 'Rangkuman pemeriksaan'}
           </h1>
           <p className={styles.pageSub}>{branchLabel}</p>
         </div>
@@ -235,11 +235,11 @@ export function LiveAgentTrace({
         <section className={styles.card} aria-labelledby="log-aktivitas-title">
           <h2 id="log-aktivitas-title" className={styles.cardTitle}>
             <IconSearch size={18} />
-            <span>Ringkasan proses AI</span>
+            <span>Ringkasan proses</span>
           </h2>
 
           {activityItems.length === 0 ? (
-            <p className={styles.mutedText}>Memulai pemeriksaan bukti otomatis...</p>
+            <p className={styles.mutedText}>Menyiapkan pemeriksaan bukti...</p>
           ) : (
             <div className={styles.activityList}>
               {activityItems.map((item, idx) => {

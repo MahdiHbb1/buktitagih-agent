@@ -523,3 +523,37 @@
     animation: none;
   }
 }
+
+/* Theme-aware evidence status panel: archival bone in light mode, obsidian in dark. */
+.stage {
+  border-color: var(--glass-border);
+  border-radius: 20px;
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  box-shadow: var(--glass-shadow);
+}
+.steppedColumns span { border-left-color: color-mix(in srgb,var(--text-primary) 8%,transparent); }
+.steppedColumns span:nth-child(2),.steppedColumns span:nth-child(5),
+.steppedColumns span:nth-child(3),.steppedColumns span:nth-child(4) { background: color-mix(in srgb,var(--primary) 5%,transparent); }
+.eyebrow { color: var(--primary); }
+.liveDot,.railFill,.connectorDone { background-color: var(--primary); }
+.headline,.nodeLabel,.telemetryValue,.barVal { color: var(--text-primary); }
+.evidenceMeta,.telemetryKey,.nodeIndex,.nodeMeta,.barLegend,.barIdx { color: var(--text-muted); }
+.livePillActive,.livePillDone { border-color: var(--border-subtle); background: var(--primary-container); color: var(--primary-on-container); }
+.livePillDone { background: var(--bg-subtle); color: var(--text-secondary); }
+.glassTelemetry { border-color: var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); }
+.telemetrySub,.nodeDone .nodeIndex,.nodeActive .nodeIndex,.nodeActive .nodeTiming,.nodeDone .nodeStateIcon { color: var(--primary); }
+.railWrap,.connector,.barTrack { border-color: var(--border-subtle); background: var(--bg-subtle); }
+.nodeCard { border-color: var(--border-subtle); background: var(--bg-surface); }
+.nodeDone { border-color: var(--success-border); background: var(--success-bg); }
+.nodeActive { border-color: var(--primary); background: var(--primary-container); box-shadow: 0 0 0 1px color-mix(in srgb,var(--primary) 18%,transparent),var(--shadow-card); }
+.nodePending { opacity: .76; }
+.iconDone,.iconActive { background: var(--primary-container); color: var(--primary-on-container); }
+.iconPending { border-color: var(--border-strong); }
+.pendingDot { background: var(--text-muted); }
+.nodeTiming { border-top-color: var(--border-subtle); color: var(--text-secondary); }
+.connectorActive { background: color-mix(in srgb,var(--primary) 36%,var(--bg-subtle)); }
+.signalPulse { background: var(--primary); }
+.telemetryBarSection { border-color: var(--border-subtle); background: var(--bg-surface); }
+.barTitle { color: var(--text-secondary); }
+.barFill,.barFillActive { background: linear-gradient(180deg,var(--primary-hover),var(--primary)); }

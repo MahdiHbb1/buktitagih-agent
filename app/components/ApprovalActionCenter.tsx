@@ -148,7 +148,7 @@ export function ApprovalActionCenter({
         : ['- Tidak ada rujukan pasal spesifik yang cocok otomatis.'];
     const attachmentLines = attachmentNames.map((name, index) => {
       const sha = hashByFileName.get(name);
-      return sha ? `${index + 1}. ${name} (SHA-256: ${formatShortHash(sha)})` : `${index + 1}. ${name}`;
+      return sha ? `${index + 1}. ${name} (sidik jari: ${formatShortHash(sha)})` : `${index + 1}. ${name}`;
     });
     const formatted = [
       'LAPORAN RINGKASAN PENGADUAN',
@@ -193,7 +193,7 @@ export function ApprovalActionCenter({
           </h1>
           <p className={styles.pageSub}>
             {status === 'EXECUTED'
-              ? 'Ringkasan pengaduan, jejak integritas SHA-256, dan riwayat keputusan Anda sudah siap.'
+              ? 'Ringkasan pengaduan, penanda bukti, dan riwayat keputusan Anda sudah siap.'
               : status === 'REJECTED'
                 ? 'Proses dihentikan. Tidak ada dokumen yang dikirim keluar.'
                 : 'Periksa ringkasan tindakan sebelum memberi izin.'}
@@ -217,7 +217,7 @@ export function ApprovalActionCenter({
           ) : (
             <>
               <IconHitlGate size={15} />
-              <span>Checkpoint</span>
+              <span>Menunggu keputusan</span>
             </>
           )}
         </span>
@@ -478,11 +478,10 @@ export function ApprovalActionCenter({
             <div>
               <h2 id="formal-preview-title" className={styles.cardTitle}>
                 <IconFileText size={18} />
-                <span>Pratinjau Surat Pengaduan Resmi (A4 Hitam-Putih)</span>
+                <span>Pratinjau surat pengaduan</span>
               </h2>
               <p className={styles.mutedText}>
-                Tampilan cetak hitam penuh dengan kop ganda resmi, tabel lampiran SHA-256, dan
-                kolom pengesahan.
+                Surat dalam format hitam-putih, lengkap dengan daftar bukti dan kolom pengesahan.
               </p>
             </div>
             <button type="button" className={styles.primaryBtn} onClick={() => window.print()}>
@@ -515,7 +514,7 @@ export function ApprovalActionCenter({
         >
           <h2 id="audit-trail-title" className={styles.cardTitle}>
             <IconShieldSeal size={18} />
-            <span>Riwayat Keputusan &amp; Audit Trail</span>
+            <span>Riwayat keputusan</span>
           </h2>
           <ol
             style={{
@@ -528,7 +527,7 @@ export function ApprovalActionCenter({
             }}
           >
             {auditLogs.map((entry, idx) => {
-              const gateLabel = GATE_LABELS[entry.gate_name] || entry.gate_name;
+              const gateLabel = GATE_LABELS[entry.gate_name] || 'Tahap persetujuan';
               const pillClass =
                 entry.decision === 'APPROVED'
                   ? styles.pillSuccess

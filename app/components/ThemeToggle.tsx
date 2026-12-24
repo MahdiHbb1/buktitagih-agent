@@ -32,8 +32,9 @@ export function ThemeToggle() {
       aria-pressed={theme === 'dark'}
       aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
     >
-      {mounted && theme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
-      <span>{mounted ? (theme === 'dark' ? 'Mode Terang' : 'Mode Gelap') : 'Tema'}</span>
+      <span key={mounted ? theme : 'initial'} className="themeToggleIcon" aria-hidden="true">
+        {mounted && theme === 'dark' ? <IconSun size={19} /> : <IconMoon size={19} />}
+      </span>
     </button>
   );
 }

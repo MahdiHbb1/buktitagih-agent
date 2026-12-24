@@ -134,7 +134,7 @@ export function FormalComplaintLetter({
             />
           </svg>
           <div>
-            <p className="formalBrandName">BUKTITAGIH AI</p>
+            <p className="formalBrandName">VAULTMARK</p>
             <p className="formalBrandSub">Dokumen Pendukung Pengaduan Konsumen</p>
             <p className="formalBrandTag">
               Ringkasan Bukti Digital Terverifikasi Pelapor · Format Standar Pengaduan
@@ -267,11 +267,11 @@ export function FormalComplaintLetter({
         </section>
       )}
 
-      {/* Section V: Exhibit & SHA-256 Integrity Table */}
+      {/* Section V: Exhibit integrity table */}
       <section className="formalSection">
         <h2>
           {regulations.length > 0 ? 'V.' : 'IV.'} Daftar Lampiran Bukti Digital dan Integritas
-          SHA-256
+          Sidik Jari Digital
         </h2>
         {totalAttachments > 0 ? (
           <table className="formalTable">
@@ -280,7 +280,7 @@ export function FormalComplaintLetter({
                 <th style={{ width: '7%', textAlign: 'center' }}>No.</th>
                 <th style={{ width: '43%' }}>Nama Berkas Bukti</th>
                 <th style={{ width: '14%', textAlign: 'center' }}>Format</th>
-                <th style={{ width: '36%' }}>Sidik Jari Digital (SHA-256)</th>
+                <th style={{ width: '36%' }}>Sidik Jari Digital</th>
               </tr>
             </thead>
             <tbody>
@@ -339,7 +339,7 @@ export function FormalComplaintLetter({
       {/* Monochrome Legal Disclaimer Footer */}
       <footer className="formalDisclaimer">
         Dokumen ini merupakan ringkasan pendukung yang disusun dari informasi dan bukti yang
-        dipilih pelapor melalui BuktiTagih AI; bukan surat resmi instansi pemerintah, bukan nasihat
+        dipilih pelapor melalui Vaultmark; bukan surat resmi instansi pemerintah, bukan nasihat
         hukum advokat, dan bukan penetapan hukum. Pastikan seluruh isi, sensor data pribadi, serta
         lampiran telah diperiksa kembali sebelum diserahkan ke kanal resmi.
       </footer>

@@ -71,7 +71,7 @@ export function AppShell({
       <aside className={`${styles.sidebar} noPrint`} aria-label="Navigasi samping">
         <div className={styles.sidebarTop}>
           <div className={styles.sidebarBrand}>
-            <Link href="/" className="brandLockup" aria-label="Beranda BuktiTagih AI">
+            <Link href="/" className="brandLockup" aria-label="Beranda Vaultmark">
               <BrandLogo variant="full" size={34} />
             </Link>
           </div>
@@ -105,7 +105,7 @@ export function AppShell({
 
       <div className={styles.contentArea}>
         <header className={`${styles.mobileHeader} noPrint`}>
-          <Link href="/" className="brandLockup" aria-label="Beranda BuktiTagih AI">
+          <Link href="/" className="brandLockup" aria-label="Beranda Vaultmark">
             <BrandLogo variant="full" size={30} />
           </Link>
           <div className={styles.mobileHeaderRight}>

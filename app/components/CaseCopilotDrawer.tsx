@@ -32,7 +32,7 @@ export function CaseCopilotDrawer({
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'copilot',
-      text: 'Saya Case Co-Pilot. Anda bisa menanyakan pasal pelanggaran pada kasus ini atau meminta revisi nada dan isi draf sebelum menyetujui pengiriman.',
+      text: 'Saya bisa membantu menjelaskan informasi pada kasus ini atau merapikan isi draf sebelum Anda menyetujuinya.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -63,8 +63,8 @@ export function CaseCopilotDrawer({
       const res = await askCopilot(caseId, trimmed);
       setMessages((prev) => [...prev, { role: 'copilot', text: res.reply }]);
       onDraftUpdated(res);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal menghubungi Case Co-Pilot.');
+    } catch {
+      setErrorMsg('Asisten belum dapat merespons. Coba lagi sebentar.');
     } finally {
       setSending(false);
     }
@@ -85,14 +85,14 @@ export function CaseCopilotDrawer({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <IconCopilot size={20} />
             <h2 id="copilot-drawer-title" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
-              Case Co-Pilot
+              Asisten kasus
             </h2>
           </div>
           <button
             type="button"
             className={styles.closeBtn}
             onClick={onClose}
-            aria-label="Tutup panel Case Co-Pilot"
+            aria-label="Tutup panel asisten kasus"
           >
             <IconClose size={18} />
           </button>

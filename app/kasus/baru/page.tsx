@@ -134,7 +134,7 @@ export default function NewCasePage() {
         );
       }
     } catch {
-      setFormError('Gagal menghitung sidik jari SHA-256 pada salah satu berkas.');
+      setFormError('Salah satu berkas belum dapat disiapkan. Coba pilih ulang berkas tersebut.');
     } finally {
       setHashingFiles(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -242,7 +242,7 @@ export default function NewCasePage() {
               </h1>
               <p className={styles.pageSub}>
                 Pilih beberapa tangkapan layar chat, log panggilan, atau PDF sekaligus dari
-                perangkat Anda. Hash SHA-256 dihitung lokal di browser tanpa login.
+                perangkat Anda. Penanda digital dihitung langsung di perangkat.
               </p>
             </div>
 
@@ -332,7 +332,7 @@ export default function NewCasePage() {
 
         {hashingFiles && (
           <div className={styles.statusBox} role="status">
-            Menghitung sidik jari SHA-256 untuk bukti yang Anda pilih...
+            Menyiapkan penanda digital untuk bukti yang Anda pilih...
           </div>
         )}
 
@@ -387,13 +387,13 @@ export default function NewCasePage() {
                           {item.sha256 && (
                             <div className={styles.hashRow}>
                               <span title={item.sha256}>
-                                SHA-256: {formatShortHash(item.sha256)}
+                                Sidik jari: {formatShortHash(item.sha256)}
                               </span>
                               <button
                                 type="button"
                                 className={styles.hashCopyBtn}
                                 onClick={() => void handleCopyHash(item.id, item.sha256)}
-                                aria-label={`Salin hash SHA-256 untuk ${item.file.name}`}
+                                aria-label={`Salin sidik jari berkas ${item.file.name}`}
                               >
                                 {copiedHashId === item.id ? (
                                   <>

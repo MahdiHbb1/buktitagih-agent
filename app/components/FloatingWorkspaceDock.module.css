@@ -38,14 +38,12 @@
   min-height: 52px;
   padding: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(155deg, rgba(16, 21, 28, 0.88) 0%, rgba(7, 9, 12, 0.82) 100%);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
   -webkit-backdrop-filter: blur(22px) saturate(170%);
   backdrop-filter: blur(22px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 18px 40px -12px rgba(0, 0, 0, 0.45);
-  color: #f2efe9;
+  box-shadow: var(--glass-shadow);
+  color: var(--text-primary);
 }
 
 .scrollBtn,
@@ -57,8 +55,8 @@
   min-height: 40px;
   border: none;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #f2efe9;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   white-space: nowrap;
@@ -68,13 +66,13 @@
 
 .scrollBtn:hover,
 .singleScrollBtn:hover {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: var(--surface-container);
 }
 
 .scrollBtn:focus-visible,
 .singleScrollBtn:focus-visible,
 .primaryBtn:focus-visible {
-  outline: 2px solid #00a88f;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -84,7 +82,7 @@
 }
 
 .singleScrollBtn:hover {
-  background-color: rgba(255, 255, 255, 0.09);
+  background-color: var(--bg-subtle);
 }
 
 .scrollBtnLabel {
@@ -94,7 +92,7 @@
 .divider {
   width: 1px;
   height: 22px;
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: var(--border-strong);
   flex-shrink: 0;
 }
 
@@ -107,8 +105,8 @@
   padding: 0 18px;
   border: none;
   border-radius: 999px;
-  background-color: #f2efe9;
-  color: #0a0d10;
+  background-color: var(--primary);
+  color: #fff;
   font-size: 0.84rem;
   font-weight: 700;
   white-space: nowrap;
@@ -116,8 +114,10 @@
 }
 
 .primaryBtn:hover:not(:disabled) {
-  background-color: #ffffff;
+  background-color: var(--primary-hover);
 }
+
+:global([data-theme='dark']) .primaryBtn { color: #07110f; }
 
 .primaryBtn:disabled {
   opacity: 0.56;

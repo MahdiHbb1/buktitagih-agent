@@ -17,12 +17,12 @@ const PIPELINE_NODES = [
     toolName: 'analyze_evidence_vision',
     index: '01',
     label: 'Baca Bukti',
-    meta: 'Vision & SHA-256',
+    meta: 'Teks & lampiran',
   },
   {
     toolName: 'check_ojk_legality',
     index: '02',
-    label: 'Cek OJK',
+    label: 'Cek legalitas',
     meta: 'Izin & Kanal',
   },
   {
@@ -34,20 +34,20 @@ const PIPELINE_NODES = [
   {
     toolName: 'retrieve_regulations',
     index: '04',
-    label: '16 Pasal RI',
-    meta: 'Hybrid RAG',
+    label: 'Aturan terkait',
+    meta: 'Panduan pengaduan',
   },
   {
     toolName: 'synthesize_case_guidance',
     index: '05',
-    label: 'Mitigasi',
-    meta: 'Langkah Cepat',
+    label: 'Langkah berikutnya',
+    meta: 'Tindakan aman',
   },
   {
     toolName: 'prepare_complaint_plan',
     index: '06',
-    label: '3 Draf & HITL',
-    meta: 'Kunci 409',
+    label: 'Siapkan dokumen',
+    meta: 'Persetujuan Anda',
   },
 ] as const;
 
@@ -164,14 +164,14 @@ export function InvestigationPipelineGraph({
     ? completedCount === PIPELINE_NODES.length
       ? 'Menyelesaikan ringkasan akhir...'
       : activeNode
-        ? `Sedang menjalankan: ${activeNode.label} (${activeNode.meta})`
-        : 'Menghubungkan ke pipeline agen...'
-    : legalityLabel || 'Seluruh 6 tahap pemeriksaan selesai diverifikasi.';
+        ? `Sedang memeriksa: ${activeNode.label}`
+        : 'Menyiapkan rangkuman...'
+      : legalityLabel || 'Semua tahap pemeriksaan selesai.';
 
   return (
     <section
       className={styles.stage}
-      aria-label="Grafik proses pipeline agen 6 tool"
+      aria-label="Status pemeriksaan bukti"
       aria-live="polite"
     >
       <div className={styles.steppedColumns} aria-hidden="true">
@@ -189,7 +189,7 @@ export function InvestigationPipelineGraph({
         <div className={styles.headerRow}>
           <div className={styles.headerCopy}>
             <div className={styles.eyebrowRow}>
-              <span className={styles.eyebrow}>02 / PIPELINE AGEN 6 TOOL</span>
+              <span className={styles.eyebrow}>PEMERIKSAAN BUKTI</span>
               <span
                 className={`${styles.livePill} ${
                   loading ? styles.livePillActive : styles.livePillDone
@@ -206,7 +206,7 @@ export function InvestigationPipelineGraph({
             <p className={styles.headline}>{headline}</p>
             {evidenceCount > 0 && (
               <span className={styles.evidenceMeta}>
-                Memproses {evidenceCount} berkas bukti terhitung SHA-256
+                Memeriksa {evidenceCount} berkas bukti
               </span>
             )}
           </div>

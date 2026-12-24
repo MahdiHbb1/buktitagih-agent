@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "agent": "cd agent-service && uvicorn app.main:app --host 127.0.0.1 --port 8001"
+    "agent": "cd agent-service && .venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

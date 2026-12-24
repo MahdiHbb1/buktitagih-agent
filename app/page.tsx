@@ -4,17 +4,37 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AppShell } from './components/AppShell';
-import { IconAlert, IconArrowRight, IconHitlGate } from './components/BuktiIcons';
+import {
+  IconArrowRight,
+  IconCheck,
+  IconFileText,
+  IconHitlGate,
+  IconShieldSeal,
+  IconUpload,
+} from './components/BuktiIcons';
 import { FirstVisitGuide } from './components/FirstVisitGuide';
 import { DemoScenario, listDemoScenarios } from './services/agentApi';
 import { generateCaseId } from './utils/caseId';
-import styles from './beranda.module.css';
+import styles from './vaultmark-home.module.css';
+
+type DemoScenarioSummary = Pick<DemoScenario, 'scenario_id' | 'title' | 'description'>;
+
+const HOME_DEMOS: DemoScenarioSummary[] = [
+  {
+    scenario_id: 'demo-illegal-satgas',
+    title: 'Skenario A: Pinjol ilegal',
+    description: 'Contoh ancaman dan penyebaran data pribadi.',
+  },
+  {
+    scenario_id: 'demo-legal-flooding',
+    title: 'Skenario B: Pinjol legal OJK',
+    description: 'Contoh penagihan berulang (flooding) dalam satu hari.',
+  },
+];
 
 export default function BerandaPage() {
   const router = useRouter();
-  const [demos, setDemos] = useState<DemoScenario[]>([]);
-  const [demosLoading, setDemosLoading] = useState(true);
-  const [demosError, setDemosError] = useState('');
+  const [demos, setDemos] = useState<DemoScenarioSummary[]>(HOME_DEMOS);
   const [launchingDemoId, setLaunchingDemoId] = useState<string | null>(null);
   const [recentCase, setRecentCase] = useState<{ caseId: string; url: string } | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -33,6 +53,7 @@ export default function BerandaPage() {
       const savedUrl = window.sessionStorage.getItem('buktitagih_latest_case_url');
       const savedId = window.sessionStorage.getItem('buktitagih_latest_case_id');
       if (savedUrl && savedId) setRecentCase({ caseId: savedId, url: savedUrl });
+
       const seenGuide = window.localStorage.getItem('buktitagih_guide_seen') === 'true';
       if (!seenGuide && document.documentElement.dataset.launchSplash !== 'pending') {
         setGuideOpen(true);
@@ -45,17 +66,16 @@ export default function BerandaPage() {
     listDemoScenarios()
       .then((items) => {
         if (!active) return;
-        setDemos(items);
-        setDemosError('');
+        if (items.length > 0) {
+          setDemos(items.map(({ scenario_id, title, description }) => ({
+            scenario_id,
+            title,
+            description,
+          })));
+        }
       })
-      .catch((err) => {
-        if (!active) return;
-        setDemosError(
-          err instanceof Error ? err.message : 'Layanan agen tidak merespons.',
-        );
-      })
-      .finally(() => {
-        if (active) setDemosLoading(false);
+      .catch(() => {
+        // Keep the front-end demo cards visible when the agent service is offline.
       });
 
     return () => {
@@ -79,141 +99,146 @@ export default function BerandaPage() {
   return (
     <AppShell activeNav="beranda" mobileBadge={recentCase ? 'Kasus aktif' : 'Tanpa akun'}>
       <div className={styles.pageStack}>
-        {/* Board C: Stepped Architectural Dark Hero */}
-        <section className={styles.archHero} aria-labelledby="hero-display-title">
-          <div className={styles.steppedColumns} aria-hidden="true">
-            <span className={styles.col1} />
-            <span className={styles.col2} />
-            <span className={styles.col3} />
-            <span className={styles.col4} />
-            <span className={styles.col5} />
-            <span className={styles.col6} />
-            <span className={styles.col7} />
-          </div>
-          <div className={styles.jadeHalo} aria-hidden="true" />
-
-          <div className={styles.heroInner}>
-            <span className={styles.heroMeta}>TECH LEAGUE 2026 · ZERO-LOGIN PWA</span>
-
-            <h1 id="hero-display-title" className={styles.heroWordmark}>
-              BUKTITAGIH
+        <section className={styles.heroCard} aria-labelledby="hero-title">
+          <div className={styles.heroCopy}>
+            <span className={styles.heroKicker}>PENDAMPING PENGADUAN PRIBADI</span>
+            <h1 id="hero-title" className={styles.heroTitle}>
+              Bukti rapi.
             </h1>
-
-            <p className={styles.heroSerifHook}>Bukti teror pinjol, tertata siap lapor.</p>
-
-            <p className={styles.heroLead}>
-              Unggah 3 sampai 10 bukti tanpa membuat akun. Enam tool AI memeriksa izin OJK,
-              mencocokkan 16 pasal hukum RI, menyensor data pribadi menjadi{' '}
-              <span className={styles.inlineRedaction}>[DISENSOR]</span>, dan mengunci seluruh
-              keputusan di tangan Anda.
+            <p className={styles.heroTagline}>Bukti teror pinjol, tertata siap lapor.</p>
+            <p className={styles.heroDescription}>
+              Kumpulkan bukti, baca rangkuman, lalu tentukan sendiri langkah berikutnya. Tanpa akun.
             </p>
-
-            <div className={styles.heroCtaRow}>
-              <Link href="/kasus/baru" className={styles.heroPrimaryBtn}>
-                Mulai Kasus Anonim
+            <div className={styles.heroActions}>
+              <Link href="/kasus/baru" className={styles.primaryButton}>
+                <IconUpload size={17} />
+                <span>Mulai kumpulkan bukti</span>
+                <IconArrowRight size={17} />
               </Link>
-              <a href="#simulasi-demo" className={styles.heroSecondaryBtn}>
-                Coba Simulasi 1-Klik
-              </a>
             </div>
+            <div className={styles.heroTrust}>
+              <span><IconCheck size={14} /> Tanpa akun</span>
+              <span><IconCheck size={14} /> Keputusan tetap milikmu</span>
+            </div>
+          </div>
 
+          <div className={styles.heroArtwork}>
+            <div className={styles.artHalo} />
             <button
               type="button"
-              className={styles.heroGuideLink}
+              className={`${styles.glassButton} ${styles.artworkGuideButton}`}
               onClick={() => setGuideOpen(true)}
             >
-              Lihat panduan 4 slide
+              Cara pakai
             </button>
-          </div>
-
-          <div className={styles.heroFootStrip}>
-            <div className={styles.footCol}>
-              <span className={styles.footKey}>01 / ZERO-LOGIN PWA</span>
-              <span className={styles.footVal}>Langsung unggah 3 sampai 10 bukti tanpa akun</span>
+            <div className={styles.documentGlass}>
+              <div className={styles.documentHeading}>
+                <span><IconFileText size={17} /> Ringkasan bukti</span>
+                <IconCheck size={16} />
+              </div>
+              <div className={styles.documentLine} />
+              <div className={styles.documentLineShort} />
+              <div className={styles.documentRule} />
+              <div className={styles.documentLine} />
+              <div className={styles.documentLineMedium} />
+              <div className={styles.documentSeal}><IconShieldSeal size={16} /> Siap kamu periksa</div>
             </div>
-            <div className={styles.footCol}>
-              <span className={styles.footKey}>02 / HYBRID RAG 16 PASAL</span>
-              <span className={styles.footVal}>POJK 40/2024 · UU 1/2023 · UU PDP 27/2022</span>
-            </div>
-            <div className={styles.footCol}>
-              <span className={styles.footKey}>03 / FAIL-CLOSED HITL</span>
-              <span className={styles.footVal}>HTTP 409 · 0,0% bocor PII · 50/50 pytest lulus</span>
-            </div>
+            <div className={styles.floatingShield}><IconShieldSeal size={28} /></div>
           </div>
         </section>
 
-        {/* Resume active session strip (only shown when a case exists) */}
-        {recentCase && (
-          <div className={styles.resumeStrip}>
-            <div className={styles.resumeMeta}>
-              <span className={styles.monoLabel}>KASUS AKTIF</span>
-              <strong>Lanjutkan pemeriksaan kasus terakhir Anda di perangkat ini.</strong>
+        <section className={styles.quickGuide} aria-labelledby="quick-guide-title">
+          <div className={styles.quickGuideHeader}>
+            <div>
+              <span className={styles.sectionEyebrow}>MUDAH DIMULAI</span>
+              <h2 id="quick-guide-title" className={styles.sectionTitle}>Apa yang akan kamu lakukan?</h2>
             </div>
-            <Link href={recentCase.url} className={styles.resumeAction}>
-              <span>Lanjutkan kasus</span>
-              <IconArrowRight size={16} />
-            </Link>
+            <p className={styles.sectionIntro}>Hanya tiga langkah. Kamu tetap memegang kendali.</p>
           </div>
+          <ol className={styles.quickSteps}>
+            <li className={styles.quickStep}>
+              <span className={styles.stepNumber}>01</span>
+              <span className={styles.stepIcon}><IconUpload size={18} /></span>
+              <strong>Pilih bukti</strong>
+              <small>Tambahkan 3–10 foto atau berkas sekaligus.</small>
+            </li>
+            <li className={styles.quickStep}>
+              <span className={styles.stepNumber}>02</span>
+              <span className={styles.stepIcon}><IconFileText size={18} /></span>
+              <strong>Baca rangkuman</strong>
+              <small>Lihat urutan kejadian dan draf laporan.</small>
+            </li>
+            <li className={styles.quickStep}>
+              <span className={styles.stepNumber}>03</span>
+              <span className={styles.stepIcon}><IconHitlGate size={18} /></span>
+              <strong>Tentukan langkah</strong>
+              <small>Periksa dan setujui sendiri sebelum lanjut.</small>
+            </li>
+          </ol>
+          <p className={styles.promiseNote}>
+            <IconShieldSeal size={17} /> Tidak ada yang diteruskan sebelum kamu menyetujuinya.
+          </p>
+        </section>
+
+        {recentCase && (
+          <section className={styles.resumeCard} aria-label="Kasus tersimpan">
+            <div className={styles.resumeCopy}>
+              <span className={styles.sectionEyebrow}>KASUS TERSIMPAN</span>
+              <h2>Lanjutkan dari perangkat ini.</h2>
+            </div>
+            <Link href={recentCase.url} className={styles.resumeButton}>
+              Lanjutkan kasus <IconArrowRight size={16} />
+            </Link>
+          </section>
         )}
 
-        {/* 1-Click Synthetic Simulation Cases */}
-        <section id="simulasi-demo" className={styles.simSection} aria-labelledby="demo-title">
-          <div className={styles.sectionHead}>
+        <section id="simulasi-demo" className={styles.demoSection} aria-labelledby="demo-title">
+          <div className={styles.demoHeading}>
             <div>
-              <span className={styles.monoLabel}>SIMULASI 1-KLIK · DATA FIKTIF</span>
+              <span className={styles.sectionEyebrow}>COBA TANPA RISIKO</span>
               <h2 id="demo-title" className={styles.sectionTitle}>
-                Uji alur investigasi <span className={styles.serifAccent}>tanpa risiko.</span>
+                Lihat contoh <span className={styles.serifAccent}>sebelum mulai.</span>
               </h2>
             </div>
-            <p className={styles.sectionSub}>
-              Coba skenario sintetis untuk melihat kerja enam tool AI, cek legalitas OJK, dan
-              gerbang persetujuan manusia.
+            <p className={styles.sectionIntro}>
+              Kasus latihan memakai data fiktif. Kamu tidak perlu mengunggah bukti pribadi.
             </p>
           </div>
 
-          {demosLoading && (
-            <div className={styles.stateBox} role="status">
-              Menyiapkan skenario simulasi...
-            </div>
-          )}
-
-          {!demosLoading && demosError && (
-            <div className={`${styles.stateBox} ${styles.stateError}`} role="alert">
-              <IconAlert size={18} />
-              <div>
-                <strong>Simulasi belum tersedia.</strong> {demosError}
-              </div>
-            </div>
-          )}
-
-          {!demosLoading && !demosError && demos.length > 0 && (
-            <div className={styles.simGrid}>
-              {demos.map((demo, idx) => {
-                const isIllegal = demo.scenario_id.includes('illegal');
+          {demos.length > 0 && (
+            <div className={styles.demoGrid}>
+              {demos.map((demo, index) => {
+                const isIllegal = demo.scenario_id === 'demo-illegal-satgas';
+                const isLegalFlooding = demo.scenario_id === 'demo-legal-flooding';
+                const scenarioName = isIllegal
+                  ? 'Skenario A · Pinjol ilegal'
+                  : isLegalFlooding
+                    ? 'Skenario B · Pinjol legal OJK'
+                    : demo.title;
+                const scenarioDescription = isIllegal
+                  ? 'Contoh ancaman dan penyebaran data pribadi.'
+                  : isLegalFlooding
+                    ? 'Contoh penagihan berulang (flooding) dalam satu hari.'
+                    : demo.description;
                 const isBusy = launchingDemoId === demo.scenario_id;
                 return (
                   <button
                     key={demo.scenario_id}
                     type="button"
-                    className={styles.simCard}
+                    className={styles.demoCard}
                     disabled={launchingDemoId !== null}
                     onClick={() => handleLaunchDemo(demo.scenario_id)}
                   >
-                    <div className={styles.simCardTop}>
-                      <span className={styles.simIndex}>0{idx + 1}</span>
-                      <span
-                        className={`${styles.simStatus} ${
-                          isIllegal ? styles.simStatusWarn : styles.simStatusJade
-                        }`}
-                      >
-                        {isIllegal ? 'Pinjol ilegal' : 'Berizin OJK · >3x/hari'}
+                    <span className={styles.demoCardTop}>
+                      <span className={styles.demoNumber}>0{index + 1}</span>
+                      <span className={`${styles.demoBadge} ${isIllegal || isLegalFlooding ? styles.demoBadgeWarn : styles.demoBadgeSafe}`}>
+                        {isIllegal ? 'Ancaman & sebar data' : isLegalFlooding ? 'Flooding' : 'Contoh latihan'}
                       </span>
-                    </div>
-                    <span className={styles.simTitle}>{demo.title}</span>
-                    <span className={styles.simDesc}>{demo.description}</span>
-                    <span className={styles.simAction}>
-                      {isBusy ? 'Membuka simulasi...' : 'Jalankan simulasi'}
-                      <IconArrowRight size={15} />
+                    </span>
+                    <strong className={styles.demoTitle}>{scenarioName}</strong>
+                    <span className={styles.demoDescription}>{scenarioDescription}</span>
+                    <span className={styles.demoAction}>
+                      {isBusy ? 'Membuka contoh...' : 'Lihat contoh'} <IconArrowRight size={15} />
                     </span>
                   </button>
                 );
@@ -222,34 +247,45 @@ export default function BerandaPage() {
           )}
         </section>
 
-        {/* Verified Evidence Ledger (Swiss Hairline, C-5 real data only) */}
-        <section className={styles.evidenceLedger} aria-label="Bukti terverifikasi">
-          <div className={styles.ledgerCol}>
-            <span className={`${styles.ledgerNum} tabularNums`}>21.886</span>
-            <span className={styles.ledgerDesc}>
-              Pengaduan sektor fintech dari 56.620 pengaduan konsumen OJK sepanjang 2025.
-            </span>
+        <section className={styles.proofStats} aria-labelledby="proof-stats-title">
+          <div className={styles.proofStatsHeader}>
+            <span className={styles.sectionEyebrow}>FAKTA &amp; EVALUASI</span>
+            <h2 id="proof-stats-title" className={styles.sectionTitle}>Angka di balik layanan ini.</h2>
           </div>
-          <div className={styles.ledgerCol}>
-            <span className={`${styles.ledgerNum} tabularNums`}>0,0%</span>
-            <span className={styles.ledgerDesc}>
-              Kebocoran data pribadi pasca-sensor pada benchmark 24 kasus sintetis.
-            </span>
+          <div className={styles.proofStatGrid}>
+            <article className={styles.proofStat}>
+              <strong className={styles.statValue}>21.886</strong>
+              <div className={styles.statCopy}>
+                <span className={styles.statLabel}>pengaduan sektor fintech</span>
+                <span className={styles.statHint}>38,7% dari 56.620 pengaduan konsumen</span>
+              </div>
+              <span className={styles.statSource}>OJK · 2025</span>
+            </article>
+            <article className={styles.proofStat}>
+              <strong className={styles.statValue}>0,0%</strong>
+              <div className={styles.statCopy}>
+                <span className={styles.statLabel}>kebocoran data terukur</span>
+                <span className={styles.statHint}>pada 24 kasus sintetis pasca-sensor</span>
+              </div>
+              <span className={styles.statSource}>0 DARI 24</span>
+            </article>
+            <article className={styles.proofStat}>
+              <strong className={styles.statValue}>85,71%</strong>
+              <div className={styles.statCopy}>
+                <span className={styles.statLabel}>akurasi klasifikasi</span>
+                <span className={styles.statHint}>18/21 terbaca · routing OJK 100%</span>
+              </div>
+              <span className={styles.statSource}>UJI INTERNAL</span>
+            </article>
           </div>
-          <div className={styles.ledgerCol}>
-            <span className={`${styles.ledgerNum} tabularNums`}>85,71%</span>
-            <span className={styles.ledgerDesc}>
-              Akurasi klasifikasi live Gemini 24 kasus dengan routing OJK 100% tepat.
-            </span>
-          </div>
+          <p className={styles.statsFootnote}>
+            Data pengaduan OJK 2025 dan hasil evaluasi internal pada kasus sintetis; bukan jaminan hasil setiap kasus.
+          </p>
         </section>
 
         <footer className={styles.footer}>
-          <span className={styles.footerItem}>
-            <IconHitlGate size={14} />
-            Sesi anonim tanpa akun · Dokumentasi forensik, bukan nasihat hukum formal
-          </span>
-          <span className={styles.footerItem}>Keputusan akhir selalu milik Anda</span>
+          <span><IconHitlGate size={14} /> Tanpa akun · Keputusan tetap milikmu</span>
+          <span>Vaultmark bukan lembaga pemerintah atau penasihat hukum.</span>
         </footer>
       </div>
 

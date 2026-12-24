@@ -9,14 +9,14 @@ import { ServiceWorkerRegistrar } from './components/ServiceWorkerRegistrar';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'BuktiTagih AI | Asisten Pengaduan Pinjol & Bukti Digital',
+  title: 'Vaultmark | Pendamping Pengaduan',
   description:
     'Rapikan bukti penagihan pinjol langkah demi langkah menjadi berkas pengaduan resmi. Cek legalitas OJK, sensor data pribadi, dan kendali penuh persetujuan di tangan Anda.',
   manifest: '/manifest.json',
-  applicationName: 'BuktiTagih AI',
+  applicationName: 'Vaultmark',
   appleWebApp: {
     capable: true,
-    title: 'BuktiTagih AI',
+    title: 'Vaultmark',
     statusBarStyle: 'default',
   },
   icons: {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#07090C',
+  themeColor: '#0C6B61',
   viewportFit: 'cover',
 };
 

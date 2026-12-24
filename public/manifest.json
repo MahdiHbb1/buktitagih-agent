@@ -1,16 +1,16 @@
 {
   "id": "/",
-  "name": "BuktiTagih AI — Asisten Pengaduan Pinjol",
-  "short_name": "BuktiTagih",
-  "description": "Asisten penyusun berkas bukti penagihan pinjaman online dengan persetujuan manusia.",
+  "name": "Vaultmark — Pendamping Pengaduan",
+  "short_name": "Vaultmark",
+  "description": "Pendamping untuk merapikan bukti dan menyiapkan rangkuman pengaduan.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0B4B48",
-  "theme_color": "#0B4B48",
+  "background_color": "#F2EFE9",
+  "theme_color": "#0C6B61",
   "categories": ["productivity", "utilities"],
   "icons": [
     {
