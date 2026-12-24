@@ -405,8 +405,8 @@ export async function askCopilot(caseId: string, message: string): Promise<Copil
     },
   );
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(errText || `Case Co-Pilot gagal merespons (HTTP ${res.status})`);
+    const detail = await extractApiError(res, `Case Co-Pilot gagal merespons (HTTP ${res.status})`);
+    throw new Error(detail);
   }
   return res.json();
 }

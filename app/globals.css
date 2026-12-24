@@ -146,11 +146,25 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display), -apple-system, sans-serif;
-  color: var(--text-primary);
+  color: #063d37 !important;
   letter-spacing: -0.02em;
   line-height: 1.22;
   font-weight: 700;
   text-wrap: balance;
+}
+
+[data-theme='dark'] h1,
+[data-theme='dark'] h2,
+[data-theme='dark'] h3,
+[data-theme='dark'] h4,
+[data-theme='dark'] strong,
+[data-theme='dark'] b {
+  color: #9de2cf !important;
+}
+
+strong,
+b {
+  color: #063d37 !important;
 }
 
 p {
@@ -224,7 +238,7 @@ textarea:disabled {
 .brandWordmark {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.24em;
+  gap: 0;
   font-family: var(--font-display), sans-serif;
   font-size: 1.06rem;
   font-weight: 800;
@@ -671,4 +685,20 @@ textarea:disabled {
   .noPrint {
     display: none !important;
   }
+}
+
+.brandVault {
+  color: #063d37;
+}
+
+.brandMark {
+  color: #2a9d82;
+}
+
+[data-theme='dark'] .brandVault {
+  color: #9de2cf;
+}
+
+[data-theme='dark'] .brandMark {
+  color: #4ec3a8;
 }

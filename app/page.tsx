@@ -127,6 +127,7 @@ export default function BerandaPage() {
             <button
               type="button"
               className={`${styles.glassButton} ${styles.artworkGuideButton}`}
+              onPointerDown={() => setGuideOpen(true)}
               onClick={() => setGuideOpen(true)}
             >
               Cara pakai

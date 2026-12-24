@@ -1,5 +1,5 @@
 /* BuktiTagih AI PWA service worker: offline app shell with network-first navigations. */
-const CACHE_NAME = 'buktitagih-shell-v3';
+const CACHE_NAME = 'vaultmark-shell-v4';
 const PRECACHE_URLS = [
   '/',
   '/kasus/baru',

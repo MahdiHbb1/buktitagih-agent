@@ -15,12 +15,12 @@
 .primaryButton:hover { transform: translateY(-1px); background: #09544c; }
 .glassButton { border: 1px solid rgba(12,107,97,.2); background: rgba(255,255,255,.42); -webkit-backdrop-filter: blur(18px) saturate(155%); backdrop-filter: blur(18px) saturate(155%); color: #103f39; box-shadow: 0 10px 26px rgba(28,91,75,.1),inset 0 1px 0 rgba(255,255,255,.7); }
 .glassButton:hover { transform: translateY(-1px); border-color: rgba(12,107,97,.38); }
-.artworkGuideButton { min-height: 40px; flex: 0 0 auto; padding: 0 15px; transform: translateX(-8px); border-radius: 999px; font-size: .74rem; }
-.artworkGuideButton:hover { transform: translate(-8px,-1px); }
+.artworkGuideButton { position: relative; z-index: 5; min-height: 42px; padding: 0 15px; transform: translateX(-24px); font-size: .72rem; pointer-events: auto; touch-action: manipulation; }
+.artworkGuideButton:hover { transform: translate(-24px,-1px); }
 .heroTrust { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 18px; }
 .heroTrust span { display: inline-flex; align-items: center; gap: 5px; color: rgba(16,63,57,.78); font-size: .69rem; font-weight: 600; }
 .heroTrust svg { color: #0c6b61; }
-.heroArtwork { position: relative; display: flex; min-height: 282px; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+.heroArtwork { position: relative; z-index: 3; display: flex; min-height: 282px; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
 .artHalo { position: absolute; width: min(94%,330px); aspect-ratio: 1; border: 1px solid rgba(12,107,97,.14); border-radius: 50%; box-shadow: 0 0 0 24px rgba(12,107,97,.035),0 0 0 50px rgba(12,107,97,.02); }
 .documentGlass { position: relative; z-index: 1; display: flex; width: min(66%,270px); min-height: 220px; flex-direction: column; gap: 12px; padding: 20px; transform: rotate(-3deg); border: 1px solid rgba(255,255,255,.72); border-radius: 25px; background: linear-gradient(155deg,rgba(255,255,255,.72),rgba(232,247,238,.5)); -webkit-backdrop-filter: blur(23px) saturate(165%); backdrop-filter: blur(23px) saturate(165%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9),0 18px 38px -17px rgba(9,73,61,.25); }
 .documentHeading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid rgba(12,107,97,.14); color: #123d37; font-size: .75rem; font-weight: 750; }

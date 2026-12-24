@@ -26,8 +26,8 @@ export function BrandLogo({ variant = 'full', size = 34 }: BrandLogoProps) {
   return (
     <span className="brandLockup">
       {icon}
-      <span className="brandWordmark">
-        Vaultmark
+      <span className="brandWordmark" aria-label="Vaultmark">
+        <span className="brandVault">Vault</span><span className="brandMark">mark</span>
       </span>
     </span>
   );

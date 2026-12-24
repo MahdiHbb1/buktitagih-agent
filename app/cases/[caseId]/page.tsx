@@ -454,6 +454,7 @@ function CaseWorkspaceInner() {
                 type="button"
                 className={styles.copilotBtn}
                 onClick={() => setCopilotOpen(true)}
+                title="Buka Asisten kasus"
               >
                 <IconCopilot size={15} />
                 <span>Co-Pilot</span>

@@ -63,8 +63,13 @@ export function CaseCopilotDrawer({
       const res = await askCopilot(caseId, trimmed);
       setMessages((prev) => [...prev, { role: 'copilot', text: res.reply }]);
       onDraftUpdated(res);
-    } catch {
-      setErrorMsg('Asisten belum dapat merespons. Coba lagi sebentar.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      setErrorMsg(
+        message && /terminal|tidak dapat direvisi|berstatus/.test(message)
+          ? 'Kasus sudah selesai atau ditolak, sehingga Asisten tidak dapat mengubah draf lagi.'
+          : 'Asisten belum dapat merespons. Coba lagi sebentar.',
+      );
     } finally {
       setSending(false);
     }
