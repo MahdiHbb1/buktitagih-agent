@@ -6,6 +6,7 @@ import hashlib
 import json
 import time
 from collections.abc import Generator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any
 
@@ -19,6 +20,7 @@ from app.schemas import (
     HitlApprovalPayload,
     HitlVerifyPayload,
     LegalityResult,
+    LegalityStatus,
     RegulationChunk,
     TimelineFinding,
 )
@@ -92,12 +94,12 @@ def plan_investigation(evidences: list[EvidenceInput]) -> list[str]:
     """Decompose a multi-evidence case into explicit adaptive sub-tasks."""
     count = len(evidences)
     return [
-        f"Sub-task 1: Ekstraksi teks/gambar, entitas, & klasifikasi pelanggaran pada {count} bukti (Vision + SHA-256 Cache)",
-        "Sub-task 2: Verifikasi status legalitas entitas penagih (OJK Berizin vs Daftar Ilegal Satgas PASTI)",
-        "Sub-task 3: Korelasi kronologi lintas-bukti & deteksi pelanggaran frekuensi (>3x/hari) + eskalasi bukti buram",
-        "Sub-task 4: Pengambilan pasal hukum relevan berbasis Hybrid RAG (TF-IDF + Metadata Regulasi)",
-        "Sub-task 5: Penyusunan penjelasan sederhana, mitigasi darurat, & langkah tindak lanjut resmi",
-        "Sub-task 6: Penyusunan 3 draf artefak pengaduan & penguncian di Gerbang Persetujuan Manusia (HITL)",
+        f"Sub-task 1: Membaca teks dan gambar dari {count} bukti yang diunggah",
+        "Sub-task 2: Mengecek izin aplikasi penagih di daftar resmi OJK",
+        "Sub-task 3: Menyusun urutan waktu kejadian dan menghitung frekuensi penagihan harian",
+        "Sub-task 4: Mencocokkan temuan dengan pasal hukum perlindungan konsumen RI",
+        "Sub-task 5: Menyusun langkah darurat dan daftar kanal pengaduan resmi",
+        "Sub-task 6: Menyiapkan 3 draf laporan yang menunggu persetujuan Anda",
     ]
 
 
@@ -142,14 +144,24 @@ class InvestigationOrchestrator:
             {"tool_name": "analyze_evidence_vision", "detail": f"Memproses {len(evidences)} bukti"},
         )
         t0 = time.perf_counter()
-        analyses: list[EvidenceAnalysis] = [self._vision.analyze(ev) for ev in evidences]
+        if len(evidences) > 1:
+            with ThreadPoolExecutor(max_workers=min(2, len(evidences))) as executor:
+                analyses = list(executor.map(self._vision.analyze, evidences))
+        else:
+            analyses = [self._vision.analyze(ev) for ev in evidences]
         dur_ms = int((time.perf_counter() - t0) * 1000)
+        need_verify = sum(1 for a in analyses if a.needs_human_verification)
+        vision_summary = (
+            f"{len(analyses)} bukti terbaca jelas."
+            if need_verify == 0
+            else f"{len(analyses)} bukti selesai dibaca ({need_verify} bukti buram perlu Anda periksa)."
+        )
         yield _emit(
             "tool_result",
             {
                 "tool_name": "analyze_evidence_vision",
                 "duration_ms": dur_ms,
-                "summary": f"{len(analyses)} bukti selesai dianalisis ({sum(1 for a in analyses if a.needs_human_verification)} perlu verifikasi manual).",
+                "summary": vision_summary,
             },
         )
 
@@ -167,12 +179,17 @@ class InvestigationOrchestrator:
         t0 = time.perf_counter()
         legality: LegalityResult = check_ojk_legality(org_names)
         dur_ms = int((time.perf_counter() - t0) * 1000)
+        legality_label = {
+            LegalityStatus.LEGAL_OJK: "Berizin resmi OJK",
+            LegalityStatus.ILEGAL_TERIDENTIFIKASI: "Terindikasi pinjol ilegal",
+            LegalityStatus.TIDAK_TERDAFTAR: "Tidak tercatat di daftar OJK",
+        }.get(legality.status, "Perlu pengecekan OJK")
         yield _emit(
             "tool_result",
             {
                 "tool_name": "check_ojk_legality",
                 "duration_ms": dur_ms,
-                "summary": f"Status: {legality.status.value} -> Kanal: {', '.join(legality.recommended_channels)}",
+                "summary": f"{legality_label}. Kanal disarankan: {', '.join(legality.recommended_channels)}.",
             },
         )
         yield _emit(
@@ -192,16 +209,22 @@ class InvestigationOrchestrator:
         t0 = time.perf_counter()
         timeline: TimelineFinding = correlate_case_timeline(analyses)
         dur_ms = int((time.perf_counter() - t0) * 1000)
+        freq_summary = (
+            f"Terdeteksi penagihan berulang ({timeline.max_contacts_per_day} kali dalam 1 hari, melampaui batas 3 kali/hari)."
+            if timeline.flooding_detected
+            else f"Frekuensi tercatat {timeline.max_contacts_per_day} kali/hari (masih dalam batas wajar 3 kali/hari)."
+        )
+        verify_tail = (
+            f" {len(timeline.needs_human_verification_ids)} bukti perlu diperiksa manual."
+            if timeline.needs_human_verification_ids
+            else " Semua bukti terbaca jelas."
+        )
         yield _emit(
             "tool_result",
             {
                 "tool_name": "correlate_case_timeline",
                 "duration_ms": dur_ms,
-                "summary": (
-                    f"Maks kontak/hari: {timeline.max_contacts_per_day}, "
-                    f"Flooding: {timeline.flooding_detected}, "
-                    f"Verifikasi HITL: {len(timeline.needs_human_verification_ids)} bukti."
-                ),
+                "summary": f"{freq_summary}{verify_tail}",
             },
         )
 
@@ -230,12 +253,17 @@ class InvestigationOrchestrator:
                 has_flooding=timeline.flooding_detected,
                 query=analysis.reason,
             )
+        rag_summary = (
+            f"Ditemukan {len(regulations)} pasal hukum yang relevan dari basis data regulasi RI."
+            if len(regulations) > 0
+            else "Belum ada pelanggaran pasal hukum yang cocok pada bukti yang diunggah."
+        )
         yield _emit(
             "tool_result",
             {
                 "tool_name": "retrieve_regulations",
                 "duration_ms": dur_ms,
-                "summary": f"{len(regulations)} referensi pasal Hybrid RAG terverifikasi ditemukan.",
+                "summary": rag_summary,
             },
         )
 
@@ -258,7 +286,7 @@ class InvestigationOrchestrator:
             {
                 "tool_name": "synthesize_case_guidance",
                 "duration_ms": dur_ms,
-                "summary": f"Risiko {guidance.risk_level}: {len(guidance.immediate_mitigation)} mitigasi, {len(guidance.next_steps)} langkah lanjut ({guidance.generated_by}).",
+                "summary": f"Tingkat risiko {guidance.risk_level}: disiapkan {len(guidance.immediate_mitigation)} langkah cepat dan {len(guidance.next_steps)} kanal pengaduan resmi.",
             },
         )
 
@@ -281,7 +309,7 @@ class InvestigationOrchestrator:
             {
                 "tool_name": "prepare_complaint_plan",
                 "duration_ms": dur_ms,
-                "summary": f"Draf siap ditinjau ({len(drafts.pii_candidates)} kandidat PII terdeteksi).",
+                "summary": f"3 draf laporan siap Anda tinjau ({len(drafts.pii_candidates)} data pribadi siap disensor).",
             },
         )
         yield _emit("draft_ready", {"pii_candidates": drafts.pii_candidates})
@@ -433,6 +461,12 @@ class InvestigationOrchestrator:
         )
         audit_dict = audit.model_dump(mode="json")
 
+        gate_two_confirmations = {
+            "confirm_facts": bool(payload.confirm_facts),
+            "confirm_privacy": bool(payload.confirm_privacy),
+            "confirm_sandbox": bool(payload.confirm_sandbox),
+        }
+
         final_pdf_raw = {
             "case_id": case_id,
             "title": draft_pkg["pdf_summary_title"],
@@ -458,6 +492,7 @@ class InvestigationOrchestrator:
                 "decided_at": audit_dict["decided_at"],
                 "redacted_count": audit_dict["redacted_count"],
                 "reviewer_note": payload.reviewer_note,
+                "confirmations": gate_two_confirmations,
             },
         }
         final_pdf_data = redact_dict(final_pdf_raw, unique_redacted)
@@ -475,6 +510,7 @@ class InvestigationOrchestrator:
         )
 
         # ADR-004: persist redacted draft_package alongside final_pdf_data and execution_receipt
+        record["gate_two_confirmations"] = gate_two_confirmations
         record["draft_package"] = redacted_draft_pkg
         record["status"] = CaseStatus.EXECUTED.value
         record["final_pdf_data"] = final_pdf_data

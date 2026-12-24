@@ -12,6 +12,7 @@ import {
   IconShieldSeal,
   IconSparkles,
 } from './BuktiIcons';
+import { InvestigationPipelineGraph } from './InvestigationPipelineGraph';
 import {
   CaseGuidance,
   EvidenceAnalysis,
@@ -31,17 +32,36 @@ interface LiveAgentTraceProps {
   legality: LegalityResult | null;
   regulations: RegulationChunk[];
   guidance: CaseGuidance | null;
+  evidenceCount?: number;
   onNextStep: () => void;
 }
 
 const TOOL_LABELS: Record<string, string> = {
-  analyze_evidence_vision: 'Membaca teks & klasifikasi bukti',
-  check_ojk_legality: 'Mengecek daftar pinjol legal OJK',
-  correlate_case_timeline: 'Mengkorelasi linimasa & frekuensi',
-  retrieve_regulations: 'Mencocokkan pasal pelanggaran',
-  synthesize_case_guidance: 'Menyusun panduan mitigasi darurat',
-  prepare_complaint_plan: 'Menyiapkan 3 draf pengaduan',
+  analyze_evidence_vision: 'Membaca teks & gambar bukti',
+  check_ojk_legality: 'Mengecek izin resmi OJK',
+  correlate_case_timeline: 'Menyusun urutan & frekuensi',
+  retrieve_regulations: 'Mencocokkan pasal hukum RI',
+  synthesize_case_guidance: 'Menyusun panduan langkah cepat',
+  prepare_complaint_plan: 'Menyiapkan 3 draf laporan',
 };
+
+const TOOL_TECH_TAGS: Record<string, string> = {
+  analyze_evidence_vision: 'Vision · SHA-256',
+  check_ojk_legality: 'Cek OJK',
+  correlate_case_timeline: 'Linimasa',
+  retrieve_regulations: 'Hybrid RAG · 16 Pasal',
+  synthesize_case_guidance: 'Mitigasi',
+  prepare_complaint_plan: 'HITL Gate',
+};
+
+const PLAN_TECH_TAGS = [
+  'Vision · SHA-256',
+  'Cek OJK',
+  'Linimasa',
+  'Hybrid RAG · 16 Pasal',
+  'Mitigasi',
+  'HITL Gate',
+];
 
 const CATEGORY_LABELS: Record<ViolationCategory, string> = {
   THREAT: 'Ancaman',
@@ -80,6 +100,7 @@ export function LiveAgentTrace({
   legality,
   regulations,
   guidance,
+  evidenceCount = 0,
   onNextStep,
 }: LiveAgentTraceProps) {
   const toolStarts = traceEvents.filter((ev) => ev.event === 'tool_start');
@@ -129,15 +150,16 @@ export function LiveAgentTrace({
 
   const branchLabel = legality
     ? legality.status === 'LEGAL_OJK'
-      ? `Pinjaman legal OJK (${legality.matched_name || 'Terdaftar'}) → ${legality.recommended_channels.join(' / ')}`
-      : `Pinjaman ilegal / tidak terdaftar → ${legality.recommended_channels.join(' / ')}`
+      ? `Jalur pengaduan: Pinjaman berizin OJK (${legality.matched_name || 'Terdaftar'}), kanal ${legality.recommended_channels.join(', ')}`
+      : legality.status === 'ILEGAL_TERIDENTIFIKASI'
+        ? `Jalur pengaduan: Terindikasi pinjol ilegal, kanal ${legality.recommended_channels.join(', ')}`
+        : `Jalur pengaduan: Tidak terdaftar di OJK, kanal ${legality.recommended_channels.join(', ')}`
     : loading
       ? 'Menentukan jalur pengaduan resmi...'
-      : 'Menunggu hasil pengecekan legalitas OJK';
+      : 'Menunggu hasil pengecekan izin OJK';
 
   return (
     <div className={styles.pageStack}>
-      {/* Header matching docs/UI.pdf Page 3 & 5 */}
       <div className={styles.headerActionRow}>
         <div>
           <span
@@ -150,7 +172,7 @@ export function LiveAgentTrace({
           <h1 className={styles.pageTitle}>
             {loading ? 'AI sedang menyelidiki' : 'Hasil penyelidikan AI'}
           </h1>
-          <p className={styles.pageSub}>Jalur ditetapkan: {branchLabel}</p>
+          <p className={styles.pageSub}>{branchLabel}</p>
         </div>
 
         {!loading && legality && (
@@ -161,21 +183,28 @@ export function LiveAgentTrace({
         )}
       </div>
 
-      {/* 2-Column Layout: Rencana Kerja (Left) + Log Aktivitas (Right) (docs/UI.pdf Page 5) */}
+      <InvestigationPipelineGraph
+        loading={loading}
+        traceEvents={traceEvents}
+        evidenceCount={evidenceCount}
+        legalityLabel={branchLabel}
+      />
+
       <div className={styles.twoColGrid}>
         <section className={styles.card} aria-labelledby="rencana-kerja-title">
           <h2 id="rencana-kerja-title" className={styles.cardTitle}>
             <IconAgentTrace size={18} />
-            <span>Rencana kerja</span>
+            <span>Rencana pemeriksaan</span>
           </h2>
 
           {planSteps.length === 0 ? (
-            <p className={styles.mutedText}>Menyusun rencana sub-tugas investigasi...</p>
+            <p className={styles.mutedText}>Menyusun rencana pemeriksaan bukti...</p>
           ) : (
             <ol className={styles.planList}>
               {planSteps.map((stepText, idx) => {
                 const isDone = !loading || idx < toolResults.length;
                 const isRunning = loading && idx === toolResults.length;
+                const techTag = PLAN_TECH_TAGS[idx];
                 return (
                   <li
                     key={idx}
@@ -192,7 +221,10 @@ export function LiveAgentTrace({
                     ) : (
                       <span className={styles.planIconPending} aria-hidden="true" />
                     )}
-                    <span>{stepText.replace(/^Sub-task \d+:\s*/i, '')}</span>
+                    <div className={styles.planStepBody}>
+                      <span>{stepText.replace(/^Sub-task \d+:\s*/i, '')}</span>
+                      {techTag && <span className={styles.techTag}>{techTag}</span>}
+                    </div>
                   </li>
                 );
               })}
@@ -203,69 +235,73 @@ export function LiveAgentTrace({
         <section className={styles.card} aria-labelledby="log-aktivitas-title">
           <h2 id="log-aktivitas-title" className={styles.cardTitle}>
             <IconSearch size={18} />
-            <span>Log aktivitas</span>
+            <span>Ringkasan proses AI</span>
           </h2>
 
           {activityItems.length === 0 ? (
-            <p className={styles.mutedText}>Memulai pemanggilan tool otonom...</p>
+            <p className={styles.mutedText}>Memulai pemeriksaan bukti otomatis...</p>
           ) : (
             <div className={styles.activityList}>
-              {activityItems.map((item, idx) => (
-                <div key={`${item.toolName}-${idx}`} className={styles.activityCard}>
-                  <div className={styles.activityTop}>
-                    <div className={styles.activityLeft}>
-                      <span
-                        className={`${styles.activityIconBox} ${
-                          item.status === 'Selesai'
-                            ? styles.activityIconMint
-                            : styles.activityIconAmber
-                        }`}
-                      >
-                        {item.status === 'Selesai' ? (
-                          <IconCheck size={16} />
-                        ) : (
-                          <IconLoader size={16} className="spinIcon" />
-                        )}
-                      </span>
-                      <div>
-                        <div className={styles.activityTitle}>{item.title}</div>
-                        <div className={styles.activityMeta}>
-                          {item.timeLabel} · {item.durationLabel}
+              {activityItems.map((item, idx) => {
+                const techTag = TOOL_TECH_TAGS[item.toolName];
+                return (
+                  <div key={`${item.toolName}-${idx}`} className={styles.activityCard}>
+                    <div className={styles.activityTop}>
+                      <div className={styles.activityLeft}>
+                        <span
+                          className={`${styles.activityIconBox} ${
+                            item.status === 'Selesai'
+                              ? styles.activityIconMint
+                              : styles.activityIconAmber
+                          }`}
+                        >
+                          {item.status === 'Selesai' ? (
+                            <IconCheck size={16} />
+                          ) : (
+                            <IconLoader size={16} className="spinIcon" />
+                          )}
+                        </span>
+                        <div className={styles.planStepBody}>
+                          <div className={styles.activityTitle}>{item.title}</div>
+                          <div className={styles.activityMeta}>
+                            {item.timeLabel} · {item.durationLabel}
+                          </div>
+                          {techTag && <span className={styles.techTag}>{techTag}</span>}
                         </div>
                       </div>
+                      <span
+                        className={`${styles.statusPill} ${
+                          item.status === 'Selesai' ? styles.pillSuccess : styles.pillTeal
+                        }`}
+                      >
+                        {item.status === 'Selesai' ? 'Selesai' : `${item.progress}%`}
+                      </span>
                     </div>
-                    <span
-                      className={`${styles.statusPill} ${
-                        item.status === 'Selesai' ? styles.pillSuccess : styles.pillTeal
-                      }`}
-                    >
-                      {item.status === 'Selesai' ? 'Selesai' : `${item.progress}%`}
-                    </span>
-                  </div>
 
-                  {item.summary && <p className={styles.mutedText}>{item.summary}</p>}
+                    {item.summary && <p className={styles.mutedText}>{item.summary}</p>}
 
-                  <div className={styles.progressTrack} aria-hidden="true">
-                    <div
-                      className={styles.progressFill}
-                      style={{ width: `${item.progress}%` }}
-                    />
+                    <div className={styles.progressTrack} aria-hidden="true">
+                      <div
+                        className={styles.progressFill}
+                        style={{ width: `${item.progress}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
       </div>
 
-      {/* Temuan Sementara (2-col grid matching docs/UI.pdf Page 5) */}
       {analyses.length > 0 && (
         <section className={styles.pageStack} style={{ gap: '12px' }} aria-labelledby="temuan-title">
           <h2 id="temuan-title" className={styles.cardTitle}>
-            <span>Temuan sementara ({analyses.length} bukti)</span>
+            <span>Temuan per bukti ({analyses.length} bukti)</span>
           </h2>
           <div className={styles.findingsGrid}>
             {analyses.map((item, idx) => {
+              const isCleanNormal = item.category === 'NORMAL' && item.severity === 'LOW';
               const badgeStyle =
                 item.severity === 'HIGH'
                   ? styles.pillDanger
@@ -276,9 +312,11 @@ export function LiveAgentTrace({
                 <article key={item.evidence_id} className={styles.findingCard}>
                   <div className={styles.findingTop}>
                     <span className={`${styles.statusPill} ${badgeStyle}`}>
-                      <IconAlert size={13} />
+                      {isCleanNormal ? <IconCheck size={13} /> : <IconAlert size={13} />}
                       <span>
-                        {SEVERITY_LABELS[item.severity]} · {CATEGORY_LABELS[item.category]}
+                        {isCleanNormal
+                          ? 'Tidak ada pelanggaran'
+                          : `${SEVERITY_LABELS[item.severity]} · ${CATEGORY_LABELS[item.category]}`}
                       </span>
                     </span>
                     <span className={styles.evidenceTag}>Bukti #{idx + 1}</span>
@@ -293,13 +331,12 @@ export function LiveAgentTrace({
         </section>
       )}
 
-      {/* Legality & Guidance Summary */}
       {legality && guidance && (
         <section className={styles.card} aria-labelledby="guidance-title">
           <div className={styles.calloutTitleRow}>
             <h2 id="guidance-title" className={styles.cardTitle}>
               <IconShieldSeal size={18} />
-              <span>Pahami situasi &amp; langkah darurat</span>
+              <span>Ringkasan situasi &amp; langkah cepat</span>
             </h2>
             <span
               className={`${styles.statusPill} ${
@@ -314,9 +351,19 @@ export function LiveAgentTrace({
             </span>
           </div>
 
-          <p className={styles.mutedText} style={{ color: 'var(--text-primary)' }}>
-            {guidance.plain_summary}
-          </p>
+          <p className={styles.guidanceLead}>{guidance.plain_summary}</p>
+
+          {guidance.key_violations_explained.length > 0 && (
+            <ul className={styles.hairlineList} aria-label="Poin temuan utama">
+              {guidance.key_violations_explained.map((point, i) => (
+                <li key={i} className={styles.hairlineItem}>
+                  <p className={styles.mutedText} style={{ color: 'var(--text-primary)' }}>
+                    {point}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {guidance.immediate_mitigation.length > 0 && (
             <ul className={styles.hairlineList}>
@@ -338,6 +385,32 @@ export function LiveAgentTrace({
             </ul>
           )}
 
+          {guidance.next_steps.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <h3 className={styles.cardTitle} style={{ fontSize: '0.95rem' }}>
+                Kanal pengaduan resmi yang disarankan
+              </h3>
+              <ol className={styles.nextStepList}>
+                {guidance.next_steps.map((step) => (
+                  <li key={step.step_order} className={styles.nextStepRow}>
+                    <span className={styles.nextStepNum} aria-hidden="true">
+                      {step.step_order}
+                    </span>
+                    <div className={styles.planStepBody}>
+                      <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                        {step.channel_name}
+                      </strong>
+                      <span className={styles.mutedText} style={{ color: 'var(--text-primary)' }}>
+                        {step.contact_or_portal}
+                      </span>
+                      <span className={styles.mutedText}>{step.what_to_send}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
           {guidance.safety_boundaries.length > 0 && (
             <div className={`${styles.callout} ${styles.calloutAmber}`}>
               <div className={styles.calloutTitleRow}>
@@ -356,12 +429,11 @@ export function LiveAgentTrace({
         </section>
       )}
 
-      {/* Grounded Regulations */}
       {legality && regulations.length > 0 && (
         <section className={styles.card} aria-labelledby="pasal-title">
           <h2 id="pasal-title" className={styles.cardTitle}>
             <IconLawBook size={18} />
-            <span>Rujukan pasal hukum Hybrid RAG ({regulations.length} pasal)</span>
+            <span>Dasar hukum terkait ({regulations.length} pasal)</span>
           </h2>
           <ul className={styles.hairlineList}>
             {regulations.map((reg) => {
@@ -392,7 +464,7 @@ export function LiveAgentTrace({
       )}
 
       {!loading && legality && (
-        <div className={styles.stepFooter}>
+        <div id="workspace-step-bottom" className={styles.stepFooter}>
           <span className={styles.mutedText}>
             Langkah berikutnya: periksa fakta, sensor data pribadi, dan tinjau 3 draf laporan.
           </span>

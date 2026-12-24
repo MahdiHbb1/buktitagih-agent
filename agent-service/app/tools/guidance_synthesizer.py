@@ -69,6 +69,7 @@ def _build_deterministic_guidance(
     has_exposure = ViolationCategory.DATA_EXPOSURE in categories
     has_harassment = ViolationCategory.HARASSMENT in categories
     has_spam = ViolationCategory.SPAM in categories or timeline.flooding_detected
+    has_any_violation = has_threat or has_exposure or has_harassment or has_spam
     is_illegal = legality.status != LegalityStatus.LEGAL_OJK
 
     org_label = (
@@ -79,57 +80,66 @@ def _build_deterministic_guidance(
     # Risk assessment calibrated to legal & safety impact
     if (is_illegal and (has_threat or has_exposure)) or (has_threat and has_exposure):
         risk_level = "KRITIS"
-    elif has_threat or has_exposure or is_illegal:
+    elif has_threat or has_exposure or (is_illegal and has_any_violation):
         risk_level = "TINGGI"
-    elif has_harassment or has_spam or any(a.severity == SeverityLevel.MEDIUM for a in analyses):
+    elif has_harassment or has_spam or is_illegal or any(a.severity == SeverityLevel.MEDIUM for a in analyses):
         risk_level = "SEDANG"
     else:
         risk_level = "RENDAH"
 
-    if is_illegal:
+    if is_illegal and not has_any_violation:
         plain_summary = (
-            f"'{org_label}' tidak tercatat sebagai penyelenggara berizin OJK ({legality.status.value}). "
-            f"Dari {len(analyses)} bukti yang diperiksa, ditemukan pola pelanggaran yang mengarah ke jalur "
-            f"penindakan Satgas PASTI OJK, pemblokiran konten/nomor oleh Komdigi, dan laporan siber Polri. "
-            "Anda berada di posisi yang dilindungi hukum untuk mendokumentasikan intimidasi ini dan tidak perlu tunduk pada pemerasan."
+            f"Dari {len(analyses)} bukti yang diperiksa, belum ditemukan isi ancaman atau pelanggaran "
+            f"penagihan secara langsung. Namun, '{org_label}' tidak tercatat di daftar resmi OJK "
+            "sehingga Anda tetap perlu waspada jika ada penagihan dari pihak tersebut."
         )
-    elif has_threat or has_exposure or has_harassment or has_spam:
+    elif is_illegal and has_any_violation:
+        status_phrase = (
+            "terindikasi sebagai pinjaman daring ilegal"
+            if legality.status == LegalityStatus.ILEGAL_TERIDENTIFIKASI
+            else "tidak tercatat di daftar resmi OJK"
+        )
         plain_summary = (
-            f"'{org_label}' tercatat berizin OJK ({legality.status.value}), tetapi perilaku penagihannya "
-            f"terindikasi melanggar aturan pelindungan konsumen (POJK No. 22/2023 dan Kode Etik AFPI). "
-            "Anda tetap wajib menyelesaikan kewajiban pokok sesuai perjanjian yang sah, namun berhak penuh melaporkan "
-            "cara penagihan yang melampaui batas (termasuk flooding >3 kali/hari atau intimidasi) agar ditindak OJK."
+            f"'{org_label}' {status_phrase}. Dari {len(analyses)} bukti yang diperiksa, ditemukan "
+            "pola pelanggaran yang dapat dilaporkan ke Satgas PASTI OJK, Komdigi, dan Patroli Siber Polri. "
+            "Anda dilindungi hukum untuk mendokumentasikan kejadian ini dan tidak perlu menuruti pemerasan."
+        )
+    elif has_any_violation:
+        plain_summary = (
+            f"'{org_label}' tercatat berizin resmi OJK, tetapi cara penagihannya terindikasi melanggar "
+            "aturan perlindungan konsumen (POJK No. 22 Tahun 2023 dan Kode Etik AFPI). "
+            "Anda berhak melaporkan penagihan yang melampaui batas (termasuk kontak lebih dari 3 kali sehari atau intimidasi) ke APPK OJK."
         )
     else:
         plain_summary = (
-            f"Dari {len(analyses)} bukti terkait '{org_label}', belum ditemukan pelanggaran berat yang eksplisit. "
-            "Jika terdapat tangkapan layar buram atau pesan lanjutan yang belum terbaca penuh, periksa kembali pada Langkah 2."
+            f"Dari {len(analyses)} bukti terkait '{org_label}', belum ditemukan pelanggaran penagihan "
+            "yang eksplisit. Jika ada gambar buram atau pesan lain yang belum terunggah, Anda bisa memeriksa atau menambahkannya kembali."
         )
 
     explained: list[str] = []
     if has_threat:
         explained.append(
-            "Ancaman Bersyarat (THREAT): Penagih memaksa pembayaran dengan mengancam penyebaran data atau intimidasi (melanggar UU ITE Pasal 29 & Pasal 27B)."
+            "Ancaman Bersyarat: Penagih memaksa pembayaran dengan mengancam penyebaran data atau intimidasi (melanggar UU ITE Pasal 29 & Pasal 27B)."
         )
     if has_exposure:
         explained.append(
-            "Penyebaran Data Pribadi / Kontak Pihak Ketiga (DATA_EXPOSURE): Membocorkan KTP atau status utang ke atasan/keluarga melanggar UU PDP Pasal 65 ayat (2)."
+            "Penyebaran Data Pribadi / Kontak Pihak Ketiga: Membocorkan KTP atau status utang ke atasan atau keluarga melanggar UU PDP Pasal 65 ayat (2)."
         )
     if has_harassment:
         explained.append(
-            "Intimidasi & Penghinaan (HARASSMENT): Tekanan psikis atau kata merendahkan melanggar UU ITE Pasal 27A serta POJK 22/2023."
+            "Intimidasi & Penghinaan: Tekanan psikis atau kata merendahkan melanggar UU ITE Pasal 27A serta POJK No. 22 Tahun 2023."
         )
     if timeline.flooding_detected:
         explained.append(
-            f"Frekuensi Kontak Berlebihan (SPAM_FLOODING): Terdeteksi {timeline.max_contacts_per_day} kontak dalam 1 hari kalender, melewati batas wajar 3 kali/hari pada POJK 22/2023 Pasal 62(2) huruf d."
+            f"Frekuensi Kontak Berlebihan: Terdeteksi {timeline.max_contacts_per_day} kontak dalam 1 hari kalender, melewati batas wajar 3 kali/hari pada POJK No. 22 Tahun 2023 Pasal 62 ayat (2) huruf d."
         )
     elif has_spam:
         explained.append(
-            "Pesan Berulang / Spam Penagihan (SPAM): Pola pengiriman pesan berulang yang mengganggu ketenangan konsumen."
+            "Pesan Berulang / Spam Penagihan: Pola pengiriman pesan berulang yang mengganggu ketenangan konsumen."
         )
     if timeline.needs_human_verification_ids:
         explained.append(
-            f"Verifikasi Manual Diperlukan: Bukti {', '.join(timeline.needs_human_verification_ids)} memiliki tingkat keyakinan di bawah 75% atau buram sehingga perlu pengecekan Anda di Langkah 2."
+            f"Verifikasi Manual Diperlukan: Bukti {', '.join(timeline.needs_human_verification_ids)} memiliki tingkat keyakinan di bawah 75% atau buram sehingga perlu pengecekan Anda di tahap Periksa (Langkah 3)."
         )
 
     mitigation: list[MitigationStep] = [
@@ -157,7 +167,7 @@ def _build_deterministic_guidance(
                 priority="SEGERA",
                 title="Hentikan transfer uang tebusan di bawah ancaman",
                 action_detail=(
-                    "Jika penagih mengancam menyebar foto atau meminta biaya penghapusan data di luar kewajiban resmi, jangan mengirim uang. Putus respons emosional dan kirim balasan formal dari Langkah 3 saja."
+                    "Jika penagih mengancam menyebar foto atau meminta biaya penghapusan data di luar kewajiban resmi, jangan mengirim uang. Putus respons emosional dan kirim balasan formal di tab Balasan Tegas pada tahap Periksa."
                 ),
             )
         )
@@ -166,7 +176,7 @@ def _build_deterministic_guidance(
             priority="PENTING",
             title="Gunakan fitur sensor [DISENSOR] sebelum melapor ke pihak eksternal",
             action_detail=(
-                "Periksa tabel entitas di Langkah 2 untuk menyensor NIK, foto KTP, nomor pribadi, atau alamat rumah sebelum berkas dikirim agar tidak terjadi kebocoran data ulang."
+                "Periksa tabel entitas di tahap Periksa (Langkah 3) untuk menyensor NIK, foto KTP, nomor pribadi, atau alamat rumah sebelum berkas dikirim agar tidak terjadi kebocoran data ulang."
             ),
         )
     )
@@ -188,7 +198,7 @@ def _build_deterministic_guidance(
                 channel_name="Patroli Siber Polri & Komdigi",
                 contact_or_portal="patrolisiber.id / aduankonten.id / SPKT Polres terdekat",
                 what_to_send="Kronologi ancaman bersyarat, bukti penyebaran foto KTP/status utang, serta tangkapan layar dari saksi.",
-                why_this_channel="Menangani unsur pidana UU ITE (Pasal 29/27B/27A), UU PDP (Pasal 65), dan KUHP (Pasal 335/368).",
+                why_this_channel="Menangani unsur pidana UU ITE (Pasal 29/27B/27A), UU PDP (Pasal 65), dan KUHP Nasional UU No. 1/2023 (Pasal 448/482/483).",
             )
         )
         next_steps.append(
@@ -223,7 +233,7 @@ def _build_deterministic_guidance(
             NextStepAction(
                 step_order=3,
                 channel_name="Kirim Balasan Formal ke Penagih (Opsional)",
-                contact_or_portal="Draf tersedia di tab 'Balasan ke Penagih' pada Langkah 3",
+                contact_or_portal="Draf tersedia di tab Balasan Tegas pada tahap Periksa",
                 what_to_send="Pemberitahuan tertulis bahwa seluruh pesan sedang didokumentasikan sesuai POJK 22/2023 & UU PDP.",
                 why_this_channel="Menegaskan batas hukum tanpa memicu pertengkaran personal.",
             )

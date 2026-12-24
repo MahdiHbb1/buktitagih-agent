@@ -1,96 +1,113 @@
 :root,
 [data-theme='light'] {
-  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Inter Variable', 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Instrument Serif', 'Source Serif 4 Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Colors calibrated to docs/UI.pdf (Modern Civic Palette) */
-  --primary: #0f766e;
-  --primary-hover: #0d645d;
-  --primary-container: #ccfbf1;
-  --primary-on-container: #0f524c;
+  /* Strict 3-Color Identity: Warm Archival Bone + Obsidian Ink + Civic Jade (+ HITL Vermilion Seal) */
+  --primary: #0c6b61;
+  --primary-hover: #09544c;
+  --primary-container: #d7f2ec;
+  --primary-on-container: #063d37;
 
-  --secondary: #4f46e5;
-  --secondary-container: #eef2ff;
-  --secondary-on-container: #3730a3;
+  --secondary: #0a0d10;
+  --secondary-container: #e8e3d9;
+  --secondary-on-container: #0a0d10;
 
-  --tertiary: #d97706;
-  --tertiary-container: #fef3c7;
-  --tertiary-border: #fcd34d;
-  --tertiary-on-container: #92400e;
+  --tertiary: #d95d24;
+  --tertiary-container: #f9e8dc;
+  --tertiary-border: #e8a582;
+  --tertiary-on-container: #7c2d0d;
 
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --surface-container: #e2e8f0;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --bg-canvas: #f2efe9;
+  --bg-surface: #faf8f4;
+  --bg-subtle: #e8e3d9;
+  --surface-container: #dfd9cd;
+  --border-subtle: #d6d0c4;
+  --border-strong: #b8b0a0;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #0a0d10;
+  --text-secondary: #3a414a;
+  --text-muted: #5c5850;
 
-  --success-ink: #15803d;
-  --success: #16a34a;
-  --success-bg: #dcfce7;
-  --success-border: #86efac;
+  --success-ink: #065f46;
+  --success: #0c6b61;
+  --success-bg: #d7f2ec;
+  --success-border: #6ee7b7;
 
-  --danger-ink: #b91c1c;
+  --danger-ink: #991b1b;
   --danger: #dc2626;
-  --danger-bg: #fee2e2;
-  --danger-border: #fca5a5;
+  --danger-bg: #fde8e8;
+  --danger-border: #f8b4b4;
 
-  --focus-ring: #0f766e;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -4px rgba(15, 23, 42, 0.04);
-  --shadow-elevated: 0 14px 32px -10px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --focus-ring: #0c6b61;
+  --shadow-card: 0 1px 0 rgba(10, 13, 16, 0.04);
+  --shadow-elevated: 0 18px 36px -14px rgba(10, 13, 16, 0.16);
 
-  --radius-card: 16px;
-  --radius-control: 12px;
+  --radius-card: 10px;
+  --radius-control: 6px;
   --radius-pill: 9999px;
+
+  /* Purpose-gated Liquid Glass tokens (R-10) */
+  --glass-bg: linear-gradient(155deg, rgba(250, 248, 244, 0.78) 0%, rgba(242, 239, 233, 0.58) 100%);
+  --glass-dark-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 13, 16, 0.58) 55%, rgba(0, 168, 143, 0.08) 100%);
+  --glass-border: rgba(255, 255, 255, 0.62);
+  --glass-dark-border: rgba(255, 255, 255, 0.16);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(10, 13, 16, 0.06), 0 14px 32px -14px rgba(10, 13, 16, 0.18);
+  --glass-dark-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 18px 38px -16px rgba(0, 0, 0, 0.65);
 }
 
 [data-theme='dark'] {
-  --primary: #14b8a6;
-  --primary-hover: #2dd4bf;
-  --primary-container: #113835;
-  --primary-on-container: #99f6e4;
+  --primary: #00a88f;
+  --primary-hover: #14c2a7;
+  --primary-container: #0b2d28;
+  --primary-on-container: #7cf0dc;
 
-  --secondary: #818cf8;
-  --secondary-container: #1e1b4b;
-  --secondary-on-container: #c7d2fe;
+  --secondary: #f2efe9;
+  --secondary-container: #161c24;
+  --secondary-on-container: #f2efe9;
 
-  --tertiary: #f59e0b;
-  --tertiary-container: #2b200d;
-  --tertiary-border: #92400e;
-  --tertiary-on-container: #fde68a;
+  --tertiary: #f07138;
+  --tertiary-container: #2a160d;
+  --tertiary-border: #8a3918;
+  --tertiary-on-container: #ffd5bf;
 
-  --bg-canvas: #0b1120;
-  --bg-surface: #111827;
-  --bg-subtle: #1e293b;
-  --surface-container: #1e293b;
-  --border-subtle: #273449;
-  --border-strong: #3b4c68;
+  --bg-canvas: #07090c;
+  --bg-surface: #0f1319;
+  --bg-subtle: #161c24;
+  --surface-container: #1c2430;
+  --border-subtle: #222b38;
+  --border-strong: #364356;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #f2efe9;
+  --text-secondary: #b6c2d1;
+  --text-muted: #8896a8;
 
-  --success-ink: #86efac;
-  --success: #22c55e;
-  --success-bg: #0f291e;
-  --success-border: #166534;
+  --success-ink: #7cf0dc;
+  --success: #00a88f;
+  --success-bg: #0b2d28;
+  --success-border: #0c6b61;
 
   --danger-ink: #fca5a5;
   --danger: #ef4444;
-  --danger-bg: #2c1317;
+  --danger-bg: #2a1215;
   --danger-border: #7f1d1d;
 
-  --focus-ring: #2dd4bf;
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(148, 163, 184, 0.08);
-  --shadow-elevated: 0 20px 44px -12px rgba(0, 0, 0, 0.65);
+  --focus-ring: #00a88f;
+  --shadow-card: 0 0 0 1px rgba(242, 239, 233, 0.04);
+  --shadow-elevated: 0 24px 48px -16px rgba(0, 0, 0, 0.72);
+
+  /* Purpose-gated Liquid Glass tokens (R-10) */
+  --glass-bg: linear-gradient(155deg, rgba(24, 30, 40, 0.76) 0%, rgba(11, 14, 20, 0.62) 100%);
+  --glass-dark-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 13, 16, 0.62) 55%, rgba(0, 168, 143, 0.09) 100%);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-dark-border: rgba(255, 255, 255, 0.16);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.48), 0 16px 36px -14px rgba(0, 0, 0, 0.7);
+  --glass-dark-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 18px 38px -16px rgba(0, 0, 0, 0.75);
 }
 
 *,
@@ -207,12 +224,12 @@ textarea:disabled {
 .brandWordmark {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 0.24em;
   font-family: var(--font-display), sans-serif;
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 1.06rem;
+  font-weight: 800;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
@@ -268,44 +285,378 @@ textarea:disabled {
   }
 }
 
-.printDocument { display: none; }
+/* Formal A4 Monochrome Complaint Letter (Shared Screen Preview & Print) */
+.printDocument {
+  display: none;
+}
+
+.formalPaperPreview {
+  display: block;
+  width: 100%;
+  max-width: 794px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 44px);
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: var(--shadow-elevated);
+}
+
+.formalLetter {
+  font-family: 'Times New Roman', 'Liberation Serif', Georgia, serif;
+  font-size: 10.5pt;
+  line-height: 1.48;
+  color: #000000;
+  background: #ffffff;
+}
+
+.formalLetter p,
+.formalLetter h1,
+.formalLetter h2,
+.formalLetter dt,
+.formalLetter dd,
+.formalLetter li,
+.formalLetter th,
+.formalLetter td,
+.formalLetter span,
+.formalLetter strong {
+  color: #000000;
+}
+
+.formalKop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14pt;
+  padding-bottom: 8pt;
+  border-bottom: 2.5pt solid #000000;
+}
+
+.formalKopThinRule {
+  height: 0.75pt;
+  background: #000000;
+  margin-top: 2pt;
+  margin-bottom: 12pt;
+}
+
+.formalKopLeft {
+  display: flex;
+  align-items: center;
+  gap: 11pt;
+}
+
+.formalEmblem {
+  width: 40pt;
+  height: 40pt;
+  flex: 0 0 auto;
+}
+
+.formalBrandName {
+  margin: 0;
+  font-size: 14.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+}
+
+.formalBrandSub {
+  margin: 1pt 0 0;
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.formalBrandTag {
+  margin: 1pt 0 0;
+  font-size: 7.8pt;
+  font-style: italic;
+}
+
+.formalStampBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5pt 9pt;
+  border: 1.25pt solid #000000;
+  text-align: center;
+}
+
+.formalStampLabel {
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.formalStampSub {
+  margin-top: 1pt;
+  font-size: 6.8pt;
+  letter-spacing: 0.04em;
+}
+
+.formalTitleBlock {
+  text-align: center;
+  margin: 8pt 0 12pt;
+}
+
+.formalTitle {
+  margin: 0;
+  font-family: 'Times New Roman', 'Liberation Serif', Georgia, serif;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-decoration: underline;
+  text-underline-offset: 3pt;
+}
+
+.formalSubtitle {
+  margin: 3pt 0 0;
+  font-size: 8.8pt;
+  font-style: italic;
+}
+
+.formalMetaGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16pt;
+  margin-bottom: 12pt;
+  align-items: start;
+}
+
+.formalMetaList {
+  margin: 0;
+}
+
+.formalMetaList div {
+  display: grid;
+  grid-template-columns: 68pt 1fr;
+  gap: 6pt;
+  padding: 2pt 0;
+  font-size: 9.8pt;
+}
+
+.formalMetaList dt {
+  font-weight: 700;
+}
+
+.formalMetaList dd {
+  margin: 0;
+}
+
+.formalAddressee {
+  font-size: 9.8pt;
+  line-height: 1.38;
+}
+
+.formalAddressee p {
+  margin: 1pt 0;
+}
+
+.formalDateLine {
+  margin: 0 0 6pt !important;
+  font-weight: 700;
+}
+
+.formalAddresseeLabel {
+  margin-top: 4pt;
+}
+
+.formalSection {
+  margin: 11pt 0;
+  break-inside: avoid;
+}
+
+.formalSection h2 {
+  margin: 0 0 5pt;
+  padding-bottom: 2.5pt;
+  border-bottom: 0.75pt solid #000000;
+  font-family: 'Times New Roman', 'Liberation Serif', Georgia, serif;
+  font-size: 10.5pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.formalProse {
+  margin: 0 0 5pt;
+  text-align: justify;
+  font-size: 10pt;
+  line-height: 1.48;
+}
+
+.formalProseSmall {
+  margin: 0 0 4pt;
+  font-size: 9pt;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.formalNumberedList {
+  margin: 3pt 0 0;
+  padding-left: 18pt;
+  font-size: 9.8pt;
+  line-height: 1.45;
+}
+
+.formalNumberedList li {
+  margin-bottom: 3.5pt;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+
+.formalTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4pt;
+  font-size: 9.2pt;
+  line-height: 1.36;
+}
+
+.formalTable th,
+.formalTable td {
+  border: 0.75pt solid #000000;
+  padding: 4.5pt 6.5pt;
+  text-align: left;
+  vertical-align: top;
+  background: #ffffff;
+}
+
+.formalTable thead th {
+  font-size: 8.2pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.formalMono {
+  font-family: 'Courier New', var(--font-mono), monospace;
+  font-size: 8.4pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.formalBreak {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.formalSignatureGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20pt;
+  margin-top: 16pt;
+  align-items: start;
+  break-inside: avoid;
+}
+
+.formalVerifyCol {
+  padding: 7pt 9pt;
+  border: 0.75pt solid #000000;
+  font-size: 8.4pt;
+  line-height: 1.42;
+}
+
+.formalVerifyTitle {
+  margin: 0 0 4pt;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-bottom: 0.5pt solid #000000;
+  padding-bottom: 2pt;
+}
+
+.formalVerifyLine {
+  margin: 2pt 0;
+  overflow-wrap: anywhere;
+}
+
+.formalSigCol {
+  font-size: 9.6pt;
+  line-height: 1.42;
+  text-align: left;
+}
+
+.formalSigCol p {
+  margin: 0 0 3pt;
+}
+
+.formalSigLabel {
+  margin-top: 6pt !important;
+}
+
+.formalSigSpace {
+  height: 36pt;
+}
+
+.formalSigName {
+  margin-bottom: 0 !important;
+  text-decoration: underline;
+  text-underline-offset: 2pt;
+}
+
+.formalSigNote {
+  font-size: 7.8pt;
+  font-style: italic;
+}
+
+.formalDisclaimer {
+  margin-top: 14pt;
+  padding-top: 6pt;
+  border-top: 0.75pt solid #000000;
+  font-size: 7.6pt;
+  line-height: 1.38;
+  font-style: italic;
+  text-align: justify;
+  break-inside: avoid;
+}
+
+@media (max-width: 640px) {
+  .formalKop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .formalMetaGrid,
+  .formalSignatureGrid {
+    grid-template-columns: 1fr;
+    gap: 10pt;
+  }
+}
 
 @media print {
-  @page { size: A4; margin: 20mm 22mm; }
-  html, body { min-height: 0 !important; background: #fff !important; color: #17211f !important; }
-  body * { visibility: hidden !important; }
-  .printDocument, .printDocument * { visibility: visible !important; }
+  @page {
+    size: A4;
+    margin: 14mm 18mm;
+  }
+  html,
+  body {
+    min-height: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .printDocument,
+  .printDocument * {
+    visibility: visible !important;
+  }
   .printDocument {
     position: absolute !important;
     inset: 0 auto auto 0 !important;
     display: block !important;
     width: 100% !important;
     padding: 0 !important;
-    color: #17211f !important;
-    background: #fff !important;
-    font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 11pt !important;
-    line-height: 1.65 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .printLetterhead { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 3px solid #0f766e; }
-  .printBrandMark { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #0f766e !important; color: #fff !important; font-size: 21pt; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .printBrandName { margin: 0; color: #0b514c !important; font-size: 14pt; font-weight: 800; letter-spacing: .11em; }
-  .printBrandSub { margin: 2px 0 0; color: #52615f !important; font-size: 9pt; }
-  .printReviewStamp { margin-left: auto; padding: 5px 8px; border: 1px solid #0f766e; border-radius: 4px; color: #0f766e !important; font-size: 7.5pt; font-weight: 800; letter-spacing: .08em; }
-  .printTitle { margin: 25px 0 2px; text-align: center; font-size: 15pt; letter-spacing: .04em; }
-  .printDate { margin: 0 0 20px; color: #52615f !important; text-align: center; font-size: 9pt; }
-  .printLetterMeta { margin: 0 0 21px; padding: 13px 15px; border: 1px solid #cbd5d1; border-radius: 4px; }
-  .printLetterMeta div { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 3px 0; }
-  .printLetterMeta dt { font-weight: 700; }
-  .printLetterMeta dd { margin: 0; }
-  .printSection { margin: 18px 0; break-inside: avoid; }
-  .printSection h2 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid #d6dfdc; color: #0b514c !important; font-size: 11pt; }
-  .printSection p { margin: 7px 0; white-space: pre-wrap; }
-  .printChronology { white-space: pre-wrap !important; }
-  .printAttachments { margin: 5px 0; padding-left: 23px; }
-  .printAttachments li { padding: 2px 0; overflow-wrap: anywhere; }
-  .printClosing { display: flex; flex-direction: column; gap: 16px; margin-top: 23px; }
-  .printClosing p { margin: 0; white-space: pre-wrap; }
-  .printDisclaimer { margin-top: 30px; padding-top: 9px; border-top: 1px solid #cbd5d1; color: #52615f !important; font-size: 8pt; line-height: 1.45; }
-  .noPrint { display: none !important; }
+  .formalPaperPreview,
+  .noPrint {
+    display: none !important;
+  }
 }

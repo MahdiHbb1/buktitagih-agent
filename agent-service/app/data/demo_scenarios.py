@@ -177,7 +177,7 @@ DEMO_SCENARIOS: dict[str, dict[str, Any]] = {
         scenario_id="demo-illegal-satgas",
         title="Skenario A: Pinjol Ilegal (Ancaman + Sebar KTP + Bukti Buram)",
         description=(
-            "Simulasi 100% data sintetis korban Sinta Dewi menghadapi 'PinjamKilat Abadi' — "
+            "Simulasi 100% data sintetis korban Sinta Dewi menghadapi 'PinjamKilat Abadi', "
             "memicu deteksi Satgas PASTI OJK & verifikasi manual HITL Gate 1 untuk 1 screenshot buram."
         ),
         raw_items=_SCENARIO_A_EVIDENCES_RAW,
@@ -186,7 +186,7 @@ DEMO_SCENARIOS: dict[str, dict[str, Any]] = {
         scenario_id="demo-legal-flooding",
         title="Skenario B: Pinjol Legal OJK Flooding >3x/Hari",
         description=(
-            "Simulasi 100% data sintetis korban Bagas Pratama menghadapi 'PinjamAman Resmi' — "
+            "Simulasi 100% data sintetis korban Bagas Pratama menghadapi 'PinjamAman Resmi': "
             "4 pesan tampak normal secara terpisah, tetapi korelasi timeline mendeteksi pelanggaran POJK 22/2023 Pasal 62(2)d (>3x/hari)."
         ),
         raw_items=_SCENARIO_B_EVIDENCES_RAW,

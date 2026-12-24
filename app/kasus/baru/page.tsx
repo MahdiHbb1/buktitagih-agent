@@ -7,6 +7,7 @@ import {
   IconAlert,
   IconArrowRight,
   IconCheck,
+  IconCopy,
   IconFileImage,
   IconFileText,
   IconTrash,
@@ -15,6 +16,8 @@ import {
 import { CaseStepper } from '../../components/CaseStepper';
 import { computeSha256Hex } from '../../services/agentApi';
 import { generateCaseId } from '../../utils/caseId';
+import { formatShortHash } from '../../utils/hash';
+import { prepareEvidenceFile } from '../../utils/imageCompress';
 import {
   MAX_UPLOAD_FILE_BYTES,
   MAX_UPLOAD_FILES,
@@ -33,6 +36,7 @@ interface QueuedFile {
 }
 
 const ISSUE_CHIPS = ['Ancaman', 'Data disebar', 'Telepon berulang', 'Lainnya'] as const;
+const MAX_TOTAL_UPLOAD_BYTES = Math.floor(4.2 * 1024 * 1024);
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.pdf', '.txt']);
 const MIME_BY_EXTENSION: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -62,6 +66,17 @@ export default function NewCasePage() {
   const [autoRedactPii, setAutoRedactPii] = useState(true);
   const [formError, setFormError] = useState('');
   const [startingCase, setStartingCase] = useState(false);
+  const [copiedHashId, setCopiedHashId] = useState<string | null>(null);
+
+  const handleCopyHash = async (id: string, sha256: string) => {
+    try {
+      await navigator.clipboard.writeText(sha256);
+      setCopiedHashId(id);
+      window.setTimeout(() => setCopiedHashId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   useEffect(() => {
     // Generate after mount so SSR markup and first client render match (no hydration mismatch).
@@ -101,10 +116,11 @@ export default function NewCasePage() {
         const extension = getFileExtension(f.name);
         const unsupported = !ALLOWED_EXTENSIONS.has(extension);
         const tooLarge = f.size > MAX_UPLOAD_FILE_BYTES;
-        const sha256 = unsupported || tooLarge ? '' : await computeSha256Hex(f);
+        const prepared = unsupported || tooLarge ? f : await prepareEvidenceFile(f);
+        const sha256 = unsupported || tooLarge ? '' : await computeSha256Hex(prepared);
         processed.push({
           id: generateCaseId('ev'),
-          file: f,
+          file: prepared,
           sha256,
           tooLarge,
           unsupported,
@@ -138,6 +154,13 @@ export default function NewCasePage() {
     if (validFiles.length < MIN_UPLOAD_FILES) {
       setFormError(
         `Unggah minimal ${MIN_UPLOAD_FILES} berkas bukti yang valid (maks ${MAX_UPLOAD_FILES} berkas, 5 MB/berkas) untuk memulai.`,
+      );
+      return;
+    }
+    const totalBytes = validFiles.reduce((sum, item) => sum + item.file.size, 0);
+    if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
+      setFormError(
+        `Total ukuran berkas ${(totalBytes / (1024 * 1024)).toFixed(1)} MB melebihi batas pengiriman 4,2 MB per sekali proses. Kurangi ukuran PDF atau pilih tangkapan layar yang lebih ringkas.`,
       );
       return;
     }
@@ -197,35 +220,64 @@ export default function NewCasePage() {
   return (
     <AppShell activeNav="kasus" mobileBadge="Kasus baru">
       <form onSubmit={(e) => void handleSubmit(e)} className={styles.pageStack}>
-        <div className={styles.topMetaRow}>
-          <span className={styles.caseIdLabel}><span className={styles.liveDot} /> Kasus baru</span>
-          <span className={`${styles.countPill} tabularNums`} aria-live="polite">
-            {queuedFiles.length} / {MAX_UPLOAD_FILES} berkas
-          </span>
-        </div>
-
-        <div className={styles.headerActionRow}>
-          <div>
-            <span className={styles.eyebrow}>MULAI KASUS BARU</span>
-            <h1 className={styles.pageTitle}>Kumpulkan buktinya</h1>
-            <p className={styles.pageSub}>Pilih 3–10 berkas sekaligus dari galeri atau perangkatmu, seperti foto percakapan, PDF, atau catatan penagihan yang membantu menjelaskan kejadian.</p>
+        {/* Board C Stepped Obsidian Mini-Hero */}
+        <header className={styles.uploadHero}>
+          <div className={styles.steppedColumns} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
           </div>
-          <button
-            type="submit"
-            className={`${styles.primaryBtn} ${styles.desktopCta}`}
-            disabled={
-              validFiles.length < MIN_UPLOAD_FILES ||
-              hashingFiles ||
-              startingCase ||
-              !draftCaseId
-            }
-          >
-            <span>
-              {startingCase ? 'Membuka penyelidikan...' : 'Jalankan penyelidikan'}
-            </span>
-            <IconArrowRight size={18} />
-          </button>
-        </div>
+          <div className={styles.jadeHalo} aria-hidden="true" />
+
+          <div className={styles.heroContent}>
+            <div className={styles.heroCopy}>
+              <span className={styles.heroEyebrow}>01 / MULAI KASUS ANONIM</span>
+              <h1 className={styles.pageTitle}>
+                Kumpulkan bukti.{' '}
+                <em className={styles.heroSerif}>Tiga foto cukup untuk memulai.</em>
+              </h1>
+              <p className={styles.pageSub}>
+                Pilih beberapa tangkapan layar chat, log panggilan, atau PDF sekaligus dari
+                perangkat Anda. Hash SHA-256 dihitung lokal di browser tanpa login.
+              </p>
+            </div>
+
+            <div className={styles.heroAside}>
+              {/* Liquid Glass #1 on desktop: focal status counter */}
+              <div className={styles.heroGlassCounter} aria-live="polite">
+                <span className={styles.counterKey}>BRANKAS LOKAL</span>
+                <span className={`${styles.counterValue} tabularNums`}>
+                  {validFiles.length} / {MAX_UPLOAD_FILES}
+                </span>
+                <span className={styles.counterNote}>
+                  {validFiles.length >= MIN_UPLOAD_FILES
+                    ? 'Siap dianalisis agen'
+                    : `Minimal ${MIN_UPLOAD_FILES} berkas valid`}
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                className={`${styles.primaryBtn} ${styles.desktopCta}`}
+                disabled={
+                  validFiles.length < MIN_UPLOAD_FILES ||
+                  hashingFiles ||
+                  startingCase ||
+                  !draftCaseId
+                }
+              >
+                <span>
+                  {startingCase ? 'Membuka penyelidikan...' : 'Jalankan penyelidikan'}
+                </span>
+                <IconArrowRight size={17} />
+              </button>
+            </div>
+          </div>
+        </header>
 
         <CaseStepper currentStep={1} maxReachableStep={1} />
 
@@ -246,9 +298,10 @@ export default function NewCasePage() {
           <span className={styles.dropIconBox}>
             <IconUpload size={22} />
           </span>
-          <div className={styles.dropTitle}>Tambahkan foto atau bukti</div>
+          <div className={styles.dropTitle}>Tambahkan foto atau dokumen bukti</div>
           <p className={styles.dropHint}>
-            Kamu bisa memilih hingga 10 berkas sekaligus. Pilih minimal 3 bukti untuk mulai.
+            Anda dapat memilih beberapa foto sekaligus. Unggah minimal 3 bukti agar korelasi
+            kronologi dan deteksi frekuensi berjalan optimal.
           </p>
           <button
             type="button"
@@ -258,9 +311,12 @@ export default function NewCasePage() {
             Pilih foto / berkas sekaligus
           </button>
           <div className={styles.uploadLimits}>
-            <span>JPG</span><span>PNG</span><span>PDF</span><span>TXT</span>
+            <span>JPG</span>
+            <span>PNG</span>
+            <span>PDF</span>
+            <span>TXT</span>
             <i aria-hidden="true" />
-            <span>3–10 bukti · maks. 5 MB per berkas</span>
+            <span>3 sampai 10 bukti · maks. 5 MB per berkas</span>
           </div>
           <input
             id="evidence-upload-input"
@@ -276,14 +332,14 @@ export default function NewCasePage() {
 
         {hashingFiles && (
           <div className={styles.statusBox} role="status">
-            Menyiapkan bukti yang kamu pilih...
+            Menghitung sidik jari SHA-256 untuk bukti yang Anda pilih...
           </div>
         )}
 
         {!hashingFiles && missingFilesCount > 0 && queuedFiles.length > 0 && (
           <div className={styles.statusBox} role="status">
-            Tambah {missingFilesCount} berkas valid lagi — minimal {MIN_UPLOAD_FILES} bukti agar agen
-            dapat mengorelasikan bukti lintas-berkas.
+            Tambah {missingFilesCount} berkas valid lagi: minimal {MIN_UPLOAD_FILES} bukti agar
+            agen dapat mengorelasikan bukti lintas berkas.
           </div>
         )}
 
@@ -298,71 +354,103 @@ export default function NewCasePage() {
         {queuedFiles.length > 0 && (
           <section className={styles.evidenceSection} aria-labelledby="evidence-heading">
             <div className={styles.sectionHeading}>
-              <div><span className={styles.sectionEyebrow}>BRANKAS SEMENTARA</span><h2 id="evidence-heading" className={styles.sectionTitle}>Bukti yang dipilih</h2></div>
-              <span className={styles.countPill}>{validFiles.length} siap ditinjau</span>
+              <div>
+                <span className={styles.sectionEyebrow}>BRANKAS SEMENTARA</span>
+                <h2 id="evidence-heading" className={styles.sectionTitle}>
+                  Bukti yang dipilih
+                </h2>
+              </div>
+              <span className={`${styles.countPill} tabularNums`}>
+                {validFiles.length} siap ditinjau
+              </span>
             </div>
             <div className={styles.vaultGrid} aria-label="Brankas bukti sementara">
               {queuedFiles.map((item) => {
-              const isImage = item.file.type.startsWith('image/');
-              const isInvalid = item.tooLarge || item.unsupported;
-              return (
-                <article
-                  key={item.id}
-                  className={`${styles.fileCard} ${isInvalid ? styles.fileCardWarn : ''}`}
-                >
-                  <div className={styles.fileTop}>
-                    <div className={styles.fileLeft}>
-                      <span
-                        className={`${styles.fileThumbIcon} ${
-                          isInvalid ? styles.thumbWarn : styles.thumbNeutral
-                        }`}
-                      >
-                        {isImage ? <IconFileImage size={19} /> : <IconFileText size={19} />}
-                      </span>
-                      <div className={styles.fileMeta}>
-                        <div className={styles.fileName}>{item.file.name}</div>
+                const isImage = item.file.type.startsWith('image/');
+                const isInvalid = item.tooLarge || item.unsupported;
+                return (
+                  <article
+                    key={item.id}
+                    className={`${styles.fileCard} ${isInvalid ? styles.fileCardWarn : ''}`}
+                  >
+                    <div className={styles.fileTop}>
+                      <div className={styles.fileLeft}>
+                        <span
+                          className={`${styles.fileThumbIcon} ${
+                            isInvalid ? styles.thumbWarn : styles.thumbNeutral
+                          }`}
+                        >
+                          {isImage ? <IconFileImage size={19} /> : <IconFileText size={19} />}
+                        </span>
+                        <div className={styles.fileMeta}>
+                          <div className={styles.fileName}>{item.file.name}</div>
+                          {item.sha256 && (
+                            <div className={styles.hashRow}>
+                              <span title={item.sha256}>
+                                SHA-256: {formatShortHash(item.sha256)}
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.hashCopyBtn}
+                                onClick={() => void handleCopyHash(item.id, item.sha256)}
+                                aria-label={`Salin hash SHA-256 untuk ${item.file.name}`}
+                              >
+                                {copiedHashId === item.id ? (
+                                  <>
+                                    <IconCheck size={11} />
+                                    <span>Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <IconCopy size={11} />
+                                    <span>Salin</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    <button
-                      type="button"
-                      className={styles.iconActionBtn}
-                      onClick={() => handleRemoveFile(item.id)}
-                      aria-label={`Hapus ${item.file.name}`}
-                    >
-                      <IconTrash size={16} />
-                    </button>
-                  </div>
-
-                  <div className={styles.fileBottom}>
-                    <span
-                      className={`${styles.tagPill} ${
-                        isInvalid ? styles.pillWarn : styles.pillIssue
-                      }`}
-                    >
-                      {item.unsupported
-                        ? 'Format tidak didukung'
-                        : item.tooLarge
-                          ? 'Ukuran > 5 MB'
-                          : selectedIssues[0] || 'Siap diperiksa AI'}
-                    </span>
-                    {isInvalid ? (
                       <button
                         type="button"
-                        className={styles.replaceLink}
+                        className={styles.iconActionBtn}
                         onClick={() => handleRemoveFile(item.id)}
+                        aria-label={`Hapus ${item.file.name}`}
                       >
-                        Hapus berkas
+                        <IconTrash size={16} />
                       </button>
-                    ) : (
-                      <span className={`${styles.tagPill} ${styles.pillReady}`}>
-                        <IconCheck size={13} />
-                        <span>Siap</span>
+                    </div>
+
+                    <div className={styles.fileBottom}>
+                      <span
+                        className={`${styles.tagPill} ${
+                          isInvalid ? styles.pillWarn : styles.pillIssue
+                        }`}
+                      >
+                        {item.unsupported
+                          ? 'Format tidak didukung'
+                          : item.tooLarge
+                            ? 'Ukuran > 5 MB'
+                            : selectedIssues[0] || 'Siap diperiksa AI'}
                       </span>
-                    )}
-                  </div>
-                </article>
-              );
+                      {isInvalid ? (
+                        <button
+                          type="button"
+                          className={styles.replaceLink}
+                          onClick={() => handleRemoveFile(item.id)}
+                        >
+                          Hapus berkas
+                        </button>
+                      ) : (
+                        <span className={`${styles.tagPill} ${styles.pillReady}`}>
+                          <IconCheck size={13} />
+                          <span>Siap</span>
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                );
               })}
             </div>
           </section>
@@ -370,9 +458,12 @@ export default function NewCasePage() {
 
         {/* Friendly Optional Case Context (PRD Layar 2) */}
         <section className={styles.contextCard} aria-labelledby="context-heading">
-          <h2 id="context-heading" className={styles.contextTitle}>
-            Detail tambahan (opsional)
-          </h2>
+          <div className={styles.contextHeader}>
+            <span className={styles.sectionEyebrow}>KONTEKS OPSIONAL</span>
+            <h2 id="context-heading" className={styles.contextTitle}>
+              Detail tambahan kasus
+            </h2>
+          </div>
 
           <div className={styles.fieldGroup}>
             <span className={styles.fieldLabel}>Kategori masalah yang dialami</span>
@@ -448,11 +539,12 @@ export default function NewCasePage() {
             />
             <span>
               Otomatis tandai data pribadi (<span className="monoCode">[DISENSOR]</span>) di tahap
-              pemeriksaan. Kamu tetap bisa membuka atau mengubahnya satu per satu nanti.
+              pemeriksaan. Anda tetap bisa membuka atau mengubahnya satu per satu nanti.
             </span>
           </label>
         </section>
 
+        {/* Liquid Glass #2 on mobile: sticky submit bar */}
         <div className={styles.mobileStickyBar}>
           <button
             type="submit"
@@ -467,7 +559,7 @@ export default function NewCasePage() {
             <span>
               {startingCase ? 'Membuka penyelidikan...' : 'Jalankan penyelidikan'}
             </span>
-            <IconArrowRight size={18} />
+            <IconArrowRight size={17} />
           </button>
         </div>
       </form>

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import { LaunchSplash } from './components/LaunchSplash';
 import { ServiceWorkerRegistrar } from './components/ServiceWorkerRegistrar';
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0b4b48',
+  themeColor: '#07090C',
   viewportFit: 'cover',
 };
 

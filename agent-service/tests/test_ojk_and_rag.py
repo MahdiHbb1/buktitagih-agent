@@ -79,3 +79,36 @@ def test_hybrid_rag_scores_and_free_text_query_search() -> None:
     )
     assert len(hits) >= 1
     assert any("Pasal 62" in hit.article for hit in hits)
+
+
+def test_rag_uses_pojk_40_2024_and_kuhp_nasional_2023_never_repealed_laws() -> None:
+    import json
+    from pathlib import Path
+
+    assert get_corpus_size() == 16
+    corpus_path = Path(__file__).resolve().parents[1] / "app" / "data" / "regulations_corpus.json"
+    raw_items = json.loads(corpus_path.read_text(encoding="utf-8"))
+    assert all("POJK No. 10/POJK.05/2022" not in item["law"] for item in raw_items)
+    assert all(item["law"] != "KUHP" for item in raw_items)
+
+    legal_chunks = retrieve_regulations(
+        categories=["DATA_EXPOSURE"],
+        legality_status=LegalityStatus.LEGAL_OJK,
+    )
+    assert any(
+        "POJK No. 40 Tahun 2024" in chunk.law and "Pasal 161" in chunk.article
+        for chunk in legal_chunks
+    )
+
+    illegal_chunks = retrieve_regulations(
+        categories=["THREAT", "DATA_EXPOSURE"],
+        legality_status=LegalityStatus.ILEGAL_TERIDENTIFIKASI,
+    )
+    assert any(
+        "UU No. 1 Tahun 2023" in chunk.law and "Pasal 448" in chunk.article
+        for chunk in illegal_chunks
+    )
+    assert any(
+        "UU No. 1 Tahun 2023" in chunk.law and "Pasal 482" in chunk.article
+        for chunk in illegal_chunks
+    )

@@ -12,22 +12,22 @@ export function LaunchSplash() {
   useEffect(() => {
     if (document.documentElement.dataset.launchSplash !== 'pending') return;
 
-    let onboardingSeen = false;
+    let hasSeenGuide = false;
     try {
-      onboardingSeen = window.localStorage.getItem('buktitagih_pwa_onboarding_v2') === 'true';
+      hasSeenGuide = window.localStorage.getItem('buktitagih_guide_seen') === 'true';
     } catch {
-      onboardingSeen = false;
+      // Show the guide if browser storage is unavailable.
     }
 
     let removeAttributeTimer = 0;
     const dismissTimer = window.setTimeout(() => {
       document.documentElement.dataset.launchSplash = 'leaving';
       setShowSplash(false);
-      if (!onboardingSeen) setGuideOpen(true);
+      if (!hasSeenGuide) setGuideOpen(true);
       removeAttributeTimer = window.setTimeout(() => {
         delete document.documentElement.dataset.launchSplash;
       }, 320);
-    }, onboardingSeen ? 780 : 950);
+    }, hasSeenGuide ? 780 : 950);
 
     return () => {
       window.clearTimeout(dismissTimer);
@@ -37,8 +37,6 @@ export function LaunchSplash() {
 
   const finishGuide = () => {
     try {
-      window.localStorage.setItem('buktitagih_pwa_onboarding_v2', 'true');
-      window.localStorage.setItem('buktitagih_pwa_guide_seen', 'true');
       window.localStorage.setItem('buktitagih_guide_seen', 'true');
     } catch {
       // The guide can still be dismissed when storage is unavailable.

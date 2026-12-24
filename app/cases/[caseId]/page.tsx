@@ -10,11 +10,13 @@ import {
   IconArrowRight,
   IconCheck,
   IconCopilot,
+  IconCopy,
   IconFileText,
   IconHitlGate,
 } from '../../components/BuktiIcons';
 import { CaseCopilotDrawer } from '../../components/CaseCopilotDrawer';
 import { CaseStepper, WorkflowStep } from '../../components/CaseStepper';
+import { FloatingWorkspaceDock } from '../../components/FloatingWorkspaceDock';
 import { HitlVerificationPanel } from '../../components/HitlVerificationPanel';
 import { LiveAgentTrace } from '../../components/LiveAgentTrace';
 import {
@@ -29,8 +31,17 @@ import {
   TraceEvent,
   verifyCaseGateOne,
 } from '../../services/agentApi';
+import { formatShortHash } from '../../utils/hash';
 import { deleteUploadBatch, getUploadBatch, type UploadBatch } from '../../utils/uploadBatch';
 import styles from './workspace.module.css';
+
+const EVIDENCE_CATEGORY_LABELS: Record<string, string> = {
+  THREAT: 'Ancaman',
+  DATA_EXPOSURE: 'Sebar Data',
+  HARASSMENT: 'Pelecehan',
+  SPAM: 'Penagihan Berulang',
+  NORMAL: 'Catatan',
+};
 
 function CaseWorkspaceInner() {
   const params = useParams<{ caseId: string }>();
@@ -56,6 +67,17 @@ function CaseWorkspaceInner() {
   const [actionError, setActionError] = useState('');
   const [gateOneError, setGateOneError] = useState('');
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [copiedHashId, setCopiedHashId] = useState<string | null>(null);
+
+  const handleCopyHash = async (id: string, sha256: string) => {
+    try {
+      await navigator.clipboard.writeText(sha256);
+      setCopiedHashId(id);
+      window.setTimeout(() => setCopiedHashId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   const startedRef = useRef(false);
 
@@ -356,6 +378,60 @@ function CaseWorkspaceInner() {
               ? 'Checkpoint'
               : 'Siap Periksa';
 
+  const completedToolsCount = new Set(
+    traceEvents.filter((ev) => ev.event === 'tool_result' && ev.tool_name).map((ev) => ev.tool_name),
+  ).size;
+
+  let dockProps: {
+    loading?: boolean;
+    loadingText?: string;
+    scrollTargetId?: string;
+    scrollLabel?: string;
+    primaryLabel?: string;
+    primaryDisabled?: boolean;
+    onPrimaryAction?: () => void;
+  } = {};
+
+  if (activeStep === 1 && caseRecord) {
+    dockProps = {
+      scrollLabel: 'Ke bawah',
+      primaryLabel: 'Lihat hasil penyelidikan',
+      onPrimaryAction: () => selectStep(2),
+    };
+  } else if (activeStep === 2 && loading) {
+    dockProps = {
+      loading: true,
+      loadingText: `Memeriksa (${completedToolsCount}/6)`,
+      scrollTargetId: 'log-aktivitas-title',
+      scrollLabel: 'Log proses',
+    };
+  } else if (activeStep === 2 && !loading && caseRecord?.legality) {
+    dockProps = {
+      scrollTargetId: 'guidance-title',
+      scrollLabel: 'Ringkasan',
+      primaryLabel: 'Lanjut periksa data',
+      onPrimaryAction: () => selectStep(3),
+    };
+  } else if (activeStep === 3 && !isTerminal) {
+    dockProps = {
+      scrollTargetId: 'draft-preview-title',
+      scrollLabel: 'Pratinjau draf',
+      primaryLabel: savingGateOne ? 'Menyimpan...' : 'Lanjut ke persetujuan',
+      primaryDisabled: savingGateOne,
+      onPrimaryAction: () => void handleProceedToApproval(),
+    };
+  } else if (activeStep === 4 && !isTerminal) {
+    dockProps = {
+      scrollTargetId: 'checkpoint2-title',
+      scrollLabel: 'Ke Checkpoint Persetujuan',
+    };
+  } else if (activeStep === 4 && currentStatus === 'EXECUTED') {
+    dockProps = {
+      scrollTargetId: 'audit-trail-anchor',
+      scrollLabel: 'Ke Aksi & Riwayat',
+    };
+  }
+
   return (
     <AppShell
       activeNav="kasus"
@@ -391,7 +467,7 @@ function CaseWorkspaceInner() {
           </div>
         </div>
 
-        {/* 4-Step Progress Stepper (docs/UI.pdf Pages 2–4) */}
+        {/* 4-Step Progress Stepper (docs/UI.pdf Pages 2-4) */}
         <CaseStepper
           currentStep={activeStep}
           maxReachableStep={maxReachable}
@@ -449,6 +525,52 @@ function CaseWorkspaceInner() {
                         </span>
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{ev.file_name}</div>
+                          {ev.sha256 && (
+                            <div
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                marginTop: '4px',
+                                fontSize: '0.7rem',
+                                color: 'var(--text-muted)',
+                              }}
+                            >
+                              <span className="monoCode" title={ev.sha256}>
+                                SHA-256: {formatShortHash(ev.sha256)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyHash(ev.evidence_id, ev.sha256)}
+                                aria-label={`Salin hash SHA-256 untuk ${ev.file_name}`}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '3px',
+                                  padding: '2px 6px',
+                                  border: '1px solid var(--border-subtle)',
+                                  borderRadius: '6px',
+                                  background: 'var(--bg-canvas)',
+                                  color: 'var(--text-secondary)',
+                                  fontSize: '0.66rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {copiedHashId === ev.evidence_id ? (
+                                  <>
+                                    <IconCheck size={11} />
+                                    <span>Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <IconCopy size={11} />
+                                    <span>Salin</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -461,14 +583,14 @@ function CaseWorkspaceInner() {
                             analysis.severity === 'HIGH' ? styles.pillDanger : styles.pillIndigo
                           }`}
                         >
-                          {analysis.category}
+                          {EVIDENCE_CATEGORY_LABELS[analysis.category] || analysis.category}
                         </span>
                         <span
                           className={`${styles.statusPill} ${
                             needsAttention ? styles.pillAmber : styles.pillSuccess
                           }`}
                         >
-                          {needsAttention ? 'Perlu perhatian' : '✓ Siap'}
+                          {needsAttention ? 'Perlu perhatian' : 'Siap'}
                         </span>
                       </div>
                     )}
@@ -489,6 +611,7 @@ function CaseWorkspaceInner() {
             legality={caseRecord?.legality ?? null}
             regulations={caseRecord?.regulations ?? []}
             guidance={caseRecord?.guidance ?? null}
+            evidenceCount={caseRecord?.evidences.length ?? 0}
             onNextStep={() => selectStep(3)}
           />
         )}
@@ -518,9 +641,15 @@ function CaseWorkspaceInner() {
         {/* Step 4: Setujui (HITL Gate 2 + Results & Audit Trail) */}
         {activeStep === 4 && (
           <ApprovalActionCenter
+            caseId={caseId}
             status={currentStatus}
             drafts={caseRecord?.draft_package ?? null}
+            legality={caseRecord?.legality ?? null}
             attachmentNames={caseRecord?.evidences.map((evidence) => evidence.file_name) ?? []}
+            evidences={caseRecord?.evidences ?? []}
+            regulations={caseRecord?.regulations ?? []}
+            auditLogs={caseRecord?.audit_logs ?? []}
+            executionReceipt={caseRecord?.execution_receipt ?? null}
             recipientEmail={recipientEmail}
             reviewerNote={reviewerNote}
             redactedValues={redactedValues}
@@ -535,6 +664,11 @@ function CaseWorkspaceInner() {
           />
         )}
       </div>
+
+      <FloatingWorkspaceDock
+        visible={!copilotOpen && !errorMsg}
+        {...dockProps}
+      />
 
       <CaseCopilotDrawer
         open={copilotOpen}

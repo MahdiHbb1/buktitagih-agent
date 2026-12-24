@@ -72,20 +72,39 @@ export function HitlVerificationPanel({
 }: HitlVerificationPanelProps) {
   const [activeTab, setActiveTab] = useState<DraftTab>('pdf');
 
-  const flattenedEntities: Array<{ key: string; evidenceId: string; entity: EntityItem }> = [];
+  const groupedEntities: Array<{
+    groupKey: string;
+    keys: string[];
+    evidenceId: string;
+    entity: EntityItem;
+  }> = [];
+  const groupIndexBySig = new Map<string, number>();
+
   for (const analysis of analyses) {
     analysis.entities.forEach((entity, idx) => {
-      flattenedEntities.push({
-        key: `${analysis.evidence_id}:${idx}:${entity.entity_type}`,
-        evidenceId: analysis.evidence_id,
-        entity,
-      });
+      const key = `${analysis.evidence_id}:${idx}:${entity.entity_type}`;
+      const normalized = entity.entity_value.trim().toLowerCase();
+      const sig = `${entity.entity_type}::${normalized}`;
+      const existingIdx = groupIndexBySig.get(sig);
+      if (existingIdx !== undefined) {
+        groupedEntities[existingIdx].keys.push(key);
+        if (entity.confidence > groupedEntities[existingIdx].entity.confidence) {
+          groupedEntities[existingIdx].entity = entity;
+        }
+      } else {
+        groupIndexBySig.set(sig, groupedEntities.length);
+        groupedEntities.push({
+          groupKey: key,
+          keys: [key],
+          evidenceId: analysis.evidence_id,
+          entity,
+        });
+      }
     });
   }
 
   return (
     <div className={styles.pageStack}>
-      {/* Checkpoint 1 Card (docs/UI.pdf Page 3) */}
       <section className={styles.checkpointCard} aria-labelledby="checkpoint1-title">
         <div className={styles.checkpointHead}>
           <span className={styles.lockIconBox}>
@@ -93,11 +112,11 @@ export function HitlVerificationPanel({
           </span>
           <div>
             <h1 id="checkpoint1-title" className={styles.checkpointTitle}>
-              Checkpoint 1: Periksa data kamu
+              Checkpoint 1: Periksa data Anda
             </h1>
             <p className={styles.checkpointSub}>
-              Kamu bisa mengoreksi teks hasil pembacaan AI dan menyensor data pribadi menjadi{' '}
-              <span className="monoCode">[DISENSOR]</span> sebelum masuk ke laporan.
+              Koreksi hasil baca AI jika perlu, lalu centang data pribadi yang ingin disamarkan
+              menjadi <span className="monoCode">[DISENSOR]</span> sebelum masuk ke laporan.
             </p>
           </div>
         </div>
@@ -110,8 +129,7 @@ export function HitlVerificationPanel({
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <IconAlert size={17} />
               <span>
-                Deteksi Lintas-Bukti (SPAM_FLOODING): {timeline.max_contacts_per_day} kontak dalam 1
-                hari
+                Terdeteksi penagihan berulang: {timeline.max_contacts_per_day} kontak dalam 1 hari
               </span>
             </span>
           </div>
@@ -128,7 +146,7 @@ export function HitlVerificationPanel({
           <div className={styles.calloutTitleRow}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <IconAlert size={17} />
-              <span>Perlu Verifikasi Manusia (Confidence &lt; 75%)</span>
+              <span>Perlu diperiksa ulang oleh Anda</span>
             </span>
           </div>
           <span>
@@ -157,7 +175,7 @@ export function HitlVerificationPanel({
                     onChange={() => onToggleHoldEvidence(evId)}
                   />
                   <span>
-                    <span className="monoCode">{evId}</span> — Tahan untuk verifikasi manual
+                    <span className="monoCode">{evId}</span>: Tahan untuk verifikasi manual
                   </span>
                 </label>
               );
@@ -166,51 +184,59 @@ export function HitlVerificationPanel({
         </div>
       )}
 
-      {/* Entity Cards (docs/UI.pdf Page 3 style) */}
       <section className={styles.pageStack} style={{ gap: '12px' }} aria-labelledby="entities-title">
         <div className={styles.calloutTitleRow}>
           <h2 id="entities-title" className={styles.cardTitle}>
             <IconRedact size={18} />
-            <span>Data terdeteksi &amp; sensor privasi ({flattenedEntities.length})</span>
+            <span>Data terdeteksi &amp; sensor privasi ({groupedEntities.length})</span>
           </h2>
           <span className={`${styles.statusPill} ${styles.pillIndigo}`}>
             {redactedValues.length} item disensor
           </span>
         </div>
 
-        {flattenedEntities.length === 0 ? (
+        {groupedEntities.length === 0 ? (
           <div className={styles.card}>
             <p className={styles.mutedText}>Tidak ada entitas yang diekstrak dari bukti.</p>
           </div>
         ) : (
           <div className={styles.entityGrid}>
-            {flattenedEntities.map(({ key, evidenceId, entity }, rowIdx) => {
-              const currentVal = editedEntities[key] ?? entity.entity_value;
+            {groupedEntities.map(({ groupKey, keys, evidenceId, entity }, rowIdx) => {
+              const currentVal = editedEntities[groupKey] ?? entity.entity_value;
               const isRedacted = redactedValues.includes(currentVal);
               const isIllegalOrg =
                 entity.entity_type === 'organization' &&
                 legality &&
                 legality.status !== 'LEGAL_OJK';
+              const orgPillLabel =
+                legality?.status === 'ILEGAL_TERIDENTIFIKASI'
+                  ? 'Terindikasi ilegal'
+                  : 'Tidak terdaftar OJK';
               const safeId = `entity-${rowIdx}-${evidenceId}-${entity.entity_type}`.replace(
                 /[^a-zA-Z0-9_-]/g,
                 '_',
               );
 
               return (
-                <article key={key} className={styles.entityCard}>
+                <article key={groupKey} className={styles.entityCard}>
                   <div className={styles.entityCardTop}>
                     <span className={styles.entityLabel}>
                       {ENTITY_LABELS[entity.entity_type] || entity.entity_type}
                     </span>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      {keys.length > 1 && (
+                        <span className={`${styles.statusPill} ${styles.pillNeutral}`}>
+                          Di {keys.length} bukti
+                        </span>
+                      )}
                       {isRedacted ? (
                         <span className={`${styles.statusPill} ${styles.pillIndigo}`}>
                           Sensor Aktif
                         </span>
                       ) : isIllegalOrg ? (
                         <span className={`${styles.statusPill} ${styles.pillDanger}`}>
-                          Ilegal
+                          {orgPillLabel}
                         </span>
                       ) : (
                         <span
@@ -231,14 +257,19 @@ export function HitlVerificationPanel({
                     value={currentVal}
                     disabled={locked}
                     aria-label={`Edit ${ENTITY_LABELS[entity.entity_type]} dari ${evidenceId}`}
-                    onChange={(e) => onEditEntityValue(key, e.target.value)}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      keys.forEach((k) => onEditEntityValue(k, nextVal));
+                    }}
                   />
 
                   <div className={styles.entityBottom}>
                     {isRedacted ? (
                       <span className={styles.disensorChip}>[DISENSOR]</span>
                     ) : (
-                      <span className={styles.evidenceTag}>Bukti pendukung</span>
+                      <span className={styles.mutedText} style={{ fontSize: '0.78rem' }}>
+                        Tampak di laporan
+                      </span>
                     )}
 
                     <label htmlFor={`${safeId}-redact`} className={styles.toggleLabel}>
@@ -260,7 +291,6 @@ export function HitlVerificationPanel({
         )}
       </section>
 
-      {/* Pratinjau 3 Draf + Case Co-Pilot (PRD Layar 6) */}
       {drafts && (
         <section className={styles.card} aria-labelledby="draft-preview-title">
           <div className={styles.tabHeaderRow}>
@@ -270,8 +300,8 @@ export function HitlVerificationPanel({
                 <span>Pratinjau 3 draf laporan</span>
               </h2>
               <p className={styles.mutedText}>
-                Sensor <span className="monoCode">[DISENSOR]</span> langsung terlihat pada pratinjau
-                di bawah. Kamu bisa meminta revisi ke Case Co-Pilot.
+                Teks bertanda <span className="monoCode">[DISENSOR]</span> langsung diterapkan pada
+                pratinjau di bawah. Anda juga bisa meminta revisi lewat Asisten AI.
               </p>
             </div>
             <button
@@ -281,7 +311,7 @@ export function HitlVerificationPanel({
               onClick={onOpenCopilot}
             >
               <IconCopilot size={16} />
-              <span>Minta revisi (Case Co-Pilot)</span>
+              <span>Ubah draf (Asisten AI)</span>
             </button>
           </div>
 
@@ -302,7 +332,7 @@ export function HitlVerificationPanel({
               className={`${styles.tabBtn} ${activeTab === 'email' ? styles.tabBtnActive : ''}`}
               onClick={() => setActiveTab('email')}
             >
-              Email Pengaduan
+              Email
             </button>
             <button
               type="button"

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-12-13
-- **Konteks:** Dalam domain hukum konsumen Indonesia, kesalahan mengutip pasal yang sudah dicabut (mis. POJK 77/2016 yang telah diganti `POJK 10/2022` & `POJK 22/2023`) atau salah menyarankan kanal pelaporan antara pinjol legal OJK dan pinjol ilegal berbahaya bagi korban.
+- **Konteks:** Dalam domain hukum konsumen Indonesia, kesalahan mengutip pasal yang sudah dicabut (mis. POJK 77/2016 dan POJK 10/2022 yang telah dicabut dan diganti `POJK 40/2024` & `POJK 22/2023`) atau salah menyarankan kanal pelaporan antara pinjol legal OJK dan pinjol ilegal berbahaya bagi korban.
 
 ## Pilihan yang Dipertimbangkan
 1. **Free-text LLM Parametric Memory:** Mengandalkan memori model bahasa langsung tanpa corpus terkurasi.

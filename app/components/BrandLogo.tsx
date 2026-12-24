@@ -15,7 +15,7 @@ export function BrandLogo({ variant = 'full', size = 34 }: BrandLogoProps) {
       height={size}
       unoptimized
       aria-hidden="true"
-      style={{ flexShrink: 0, display: 'block' }}
+      style={{ flexShrink: 0, display: 'block', borderRadius: '8px' }}
     />
   );
 
