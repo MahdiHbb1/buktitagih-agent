@@ -827,30 +827,29 @@
 }
 :global([data-theme='dark']) .glassArtifact { border: 0; background: transparent; box-shadow: none; }
 .illustration { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 15px 14px color-mix(in srgb,var(--primary) 18%,transparent)); animation: illustrationFloat 6s ease-in-out infinite; }
-.calendarBoard { fill: color-mix(in srgb,var(--primary-container) 75%,var(--bg-surface)); stroke: color-mix(in srgb,var(--primary) 72%,var(--text-primary)); stroke-width: 4; }
-.calendarTop,.clip { fill: var(--primary); stroke: color-mix(in srgb,var(--primary) 72%,var(--text-primary)); stroke-width: 3; stroke-linejoin: round; }
-.calendarRing { fill: none; stroke: var(--primary-on-container); stroke-width: 5; stroke-linecap: round; }
-.calendarGrid { fill: none; stroke: color-mix(in srgb,var(--primary) 30%,var(--border-strong)); stroke-width: 3; }
-.calendarMark { fill: none; stroke: var(--text-primary); stroke-width: 5; stroke-linecap: round; }
-.pencilBody { fill: var(--primary); stroke: color-mix(in srgb,var(--primary) 70%,var(--text-primary)); stroke-width: 3; stroke-linejoin: round; }
-.pencilHighlight { fill: color-mix(in srgb,var(--primary-container) 70%,var(--primary)); }
-.pencilTip { fill: var(--bg-surface); stroke: var(--text-primary); stroke-width: 3; stroke-linejoin: round; }
-.pencilEraser { fill: var(--primary-container); stroke: color-mix(in srgb,var(--primary) 70%,var(--text-primary)); stroke-width: 3; }
-.boardShadow { fill: color-mix(in srgb,var(--secondary) 78%,transparent); opacity: .14; }
-.boardFrame { fill: var(--primary-container); stroke: color-mix(in srgb,var(--primary) 74%,var(--text-primary)); stroke-width: 6; }
-.paper { fill: color-mix(in srgb,var(--bg-surface) 94%,var(--primary-container)); stroke: color-mix(in srgb,var(--primary) 18%,var(--glass-border)); stroke-width: 2; }
-.clipHole { fill: var(--bg-canvas); stroke: color-mix(in srgb,var(--primary) 45%,var(--text-primary)); stroke-width: 3; }
-.checkBox { fill: color-mix(in srgb,var(--primary-container) 55%,var(--primary)); stroke: color-mix(in srgb,var(--primary) 72%,var(--text-primary)); stroke-width: 3; }
-.checkBoxMuted { fill: color-mix(in srgb,var(--primary-container) 82%,var(--bg-surface)); stroke: color-mix(in srgb,var(--primary) 62%,var(--text-secondary)); stroke-width: 3; }
-.checkMark { fill: none; stroke: var(--primary-on-container); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.paperLine { fill: none; stroke: color-mix(in srgb,var(--text-secondary) 58%,var(--border-strong)); stroke-width: 2.3; stroke-linecap: round; }
-.paperText { fill: var(--text-primary); font-family: var(--font-sans),sans-serif; font-size: 16px; font-weight: 750; }
-.paperSubtext { fill: var(--text-secondary); font-family: var(--font-sans),sans-serif; font-size: 11.5px; font-weight: 500; }
-.clockRim { fill: var(--primary); stroke: color-mix(in srgb,var(--primary) 70%,var(--text-primary)); stroke-width: 3; }
-.clockFace { fill: color-mix(in srgb,var(--primary-container) 64%,var(--bg-surface)); stroke: var(--bg-surface); stroke-width: 5; }
-.clockTicks { fill: none; stroke: var(--text-primary); stroke-width: 2.5; stroke-linecap: round; }
-.clockHands { fill: none; stroke: var(--text-primary); stroke-width: 4; stroke-linecap: round; }
-.clockPin { fill: var(--text-primary); }
+.uploadHalo { fill: color-mix(in srgb,var(--primary) 7%,transparent); stroke: color-mix(in srgb,var(--primary) 18%,transparent); stroke-width: 2; }
+.photoFrame { fill: color-mix(in srgb,var(--bg-surface) 94%,var(--primary-container)); stroke: color-mix(in srgb,var(--primary) 68%,var(--text-primary)); stroke-width: 4; }
+.photoSky { fill: color-mix(in srgb,var(--primary-container) 82%,var(--bg-surface)); stroke: color-mix(in srgb,var(--primary) 24%,var(--border-subtle)); stroke-width: 2; }
+.photoChat { fill: var(--bg-surface); stroke: var(--primary); stroke-width: 3; stroke-linejoin: round; }
+.photoDocument { fill: none; stroke: color-mix(in srgb,var(--text-secondary) 58%,var(--border-strong)); stroke-width: 4; stroke-linecap: round; }
+.photoCheck { fill: var(--primary-container); stroke: var(--primary); stroke-width: 3; }
+.carouselDots circle { fill: color-mix(in srgb,var(--text-muted) 30%,transparent); }
+.carouselDots .dotActive { fill: var(--primary); }
+.uploadBadge,.timelineBadge,.approvalBadge { fill: color-mix(in srgb,var(--bg-surface) 82%,var(--primary-container)); stroke: var(--glass-border); stroke-width: 2; }
+.uploadArrow { fill: none; stroke: var(--primary); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.uploadBadgeText,.timelineBadgeText,.approvalText,.privacyText { fill: var(--guide-ink); font-family: var(--font-sans),sans-serif; font-size: 14px; font-weight: 800; }
+.uploadBadgeSub,.approvalSubtext,.privacySubtext { fill: var(--text-secondary); font-family: var(--font-sans),sans-serif; font-size: 11px; font-weight: 600; }
+.timelineThread { fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 14; }
+.timelineNode { fill: var(--primary); stroke: var(--bg-surface); stroke-width: 4; }
+.timelineNumber { fill: var(--bg-surface); font-family: var(--font-mono),sans-serif; font-size: 12px; font-weight: 800; text-anchor: middle; }
+.privacyPanel { fill: color-mix(in srgb,var(--bg-surface) 92%,var(--primary-container)); stroke: color-mix(in srgb,var(--primary) 34%,var(--glass-border)); stroke-width: 3; }
+.shieldOuter { fill: var(--primary-container); stroke: var(--primary); stroke-width: 7; stroke-linejoin: round; }
+.shieldInner { fill: var(--bg-surface); stroke: color-mix(in srgb,var(--primary) 55%,var(--text-primary)); stroke-width: 4; }
+.shieldCheck { fill: none; stroke: var(--primary); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.privacyRow { fill: color-mix(in srgb,var(--primary-container) 68%,var(--bg-surface)); stroke: var(--glass-border); stroke-width: 2; }
+.privacyEye { fill: var(--primary); }
+.privacyEyeMark { fill: none; stroke: var(--bg-surface); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.approvalDot { fill: var(--primary); }
 
 @keyframes illustrationFloat {
   0%,100% { transform: translateY(0) rotate(-.4deg); }
@@ -887,3 +886,36 @@
 @media (max-width:760px) {
   .stage { min-height: 285px; padding: 12px 0; }
 }
+
+.calendarBoard { fill: #dff3ec; stroke: #176e63; stroke-width: 4; }
+.calendarTop { fill: #22a68e; stroke: #176e63; stroke-width: 3; stroke-linejoin: round; }
+.calendarRing { fill: none; stroke: #063d37; stroke-width: 5; stroke-linecap: round; }
+.calendarGrid { fill: none; stroke: #8fcbbb; stroke-width: 3; }
+.calendarMark { fill: none; stroke: #063d37; stroke-width: 5; stroke-linecap: round; }
+.boardShadow { fill: #063d37; opacity: .12; }
+.boardFrame { fill: #d9f1e8; stroke: #176e63; stroke-width: 6; }
+.paper { fill: #fcfefa; stroke: #86bdb0; stroke-width: 2; }
+.clip { fill: #22a68e; stroke: #176e63; stroke-width: 3; stroke-linejoin: round; }
+.clipHole { fill: #ecf8f3; stroke: #176e63; stroke-width: 3; }
+.checkBox { fill: #bfe8dc; stroke: #176e63; stroke-width: 3; }
+.checkBoxMuted { fill: #eff8f4; stroke: #176e63; stroke-width: 3; }
+.checkMark { fill: none; stroke: #063d37; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pencilBody { fill: #22a68e; stroke: #176e63; stroke-width: 3; stroke-linejoin: round; }
+.pencilHighlight { fill: #89d1c1; }
+.pencilTip { fill: #f6faf8; stroke: #063d37; stroke-width: 3; }
+.pencilEraser { fill: #c7ede2; stroke: #176e63; stroke-width: 3; }
+.clockRim { fill: #176e63; stroke: #063d37; stroke-width: 3; }
+.clockFace { fill: #f6fbf8; stroke: #176e63; stroke-width: 5; }
+.clockTicks,.clockHands { fill: none; stroke: #063d37; stroke-width: 3; stroke-linecap: round; }
+.clockPin { fill: #063d37; }
+
+:global([data-theme='dark']) .calendarBoard { fill: #143a34; stroke: #62bda9; }
+:global([data-theme='dark']) .calendarTop,:global([data-theme='dark']) .clip { fill: #278f7a; stroke: #86d7c4; }
+:global([data-theme='dark']) .calendarRing,:global([data-theme='dark']) .calendarMark,:global([data-theme='dark']) .clockTicks,:global([data-theme='dark']) .clockHands,:global([data-theme='dark']) .clockPin { stroke: #b5ecdc; fill: #b5ecdc; }
+:global([data-theme='dark']) .boardFrame { fill: #173e38; stroke: #62bda9; }
+:global([data-theme='dark']) .paper { fill: #10211e; stroke: #62bda9; }
+:global([data-theme='dark']) .clipHole,:global([data-theme='dark']) .clockFace { fill: #10211e; stroke: #86d7c4; }
+:global([data-theme='dark']) .checkBox { fill: #1d6658; stroke: #86d7c4; }
+:global([data-theme='dark']) .checkBoxMuted { fill: #15312d; stroke: #62bda9; }
+:global([data-theme='dark']) .checkMark { stroke: #b5ecdc; }
+:global([data-theme='dark']) .clockRim { fill: #278f7a; stroke: #86d7c4; }
