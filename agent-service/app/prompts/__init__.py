@@ -1,1 +1,1 @@
-"""Prompt definitions for BuktiTagih AI v2."""
+"""Prompt definitions for Vaultmark v2."""

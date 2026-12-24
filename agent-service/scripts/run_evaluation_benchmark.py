@@ -1,4 +1,4 @@
-"""Reproducible 24-case synthetic evaluation benchmark for BuktiTagih AI v2."""
+"""Reproducible 24-case synthetic evaluation benchmark for Vaultmark v2."""
 
 from __future__ import annotations
 

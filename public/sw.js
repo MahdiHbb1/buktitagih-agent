@@ -1,4 +1,4 @@
-/* BuktiTagih AI PWA service worker: offline app shell with network-first navigations. */
+/* Vaultmark PWA service worker: offline app shell with network-first navigations. */
 const CACHE_NAME = 'vaultmark-shell-v4';
 const PRECACHE_URLS = [
   '/',

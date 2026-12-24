@@ -1,4 +1,4 @@
-"""Shared Pydantic v2 contracts for BuktiTagih AI v2 Agent Service."""
+"""Shared Pydantic v2 contracts for Vaultmark v2 Agent Service."""
 
 from __future__ import annotations
 

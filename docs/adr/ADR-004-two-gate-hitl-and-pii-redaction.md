@@ -14,7 +14,7 @@
 3. **Transparansi Tahapan Redaksi PII (`post-extraction-pre-export`):**
    - Kami menyatakan secara transparan di `/health`, UI, ADR, dan README: modul Vision AI membutuhkan pembacaan bukti untuk mengenali konteks/entitas, lalu `redact_text()` & `redact_dict()` menyensor seluruh PII terpilih dan varian nomor telepon Indonesia menjadi `[DISENSOR]` **sebelum** menyusun `final_pdf_data`, mengirim email (`execution_receipt`), menyimpan ulang `draft_package` ter-redaksi di database, dan menyalin format portal APPK OJK.
 4. **Sandbox Regulator Diversion:**
-   - `SandboxEmailDispatcher` mengalihkan domain instansi resmi (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) ke `demo-sandbox@buktitagih.local` agar demo kompetisi 100% aman dari spam regulator.
+   - `SandboxEmailDispatcher` mengalihkan domain instansi resmi (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) ke `demo-sandbox@vaultmark.local` agar demo kompetisi 100% aman dari spam regulator.
 
 ## Konsekuensi
 - **Positif:** Teruji `0.0%` kebocoran PII pasca-HITL pada `24/24` kasus benchmark setelah perbaikan persistensi `draft_package` di `orchestrator.py`.

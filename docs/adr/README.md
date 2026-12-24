@@ -1,6 +1,6 @@
-# Architecture Decision Records (ADRs) — BuktiTagih AI v2
+# Architecture Decision Records (ADRs) — Vaultmark v2
 
-Kumpulan Architecture Decision Records (ADR) ini mendokumentasikan pilihan arsitektur inti pada **BuktiTagih AI v2** untuk menghadapi tinjauan teknis dan sesi tanya-jawab (*Code Ownership*) **Tech League 2026 GDGoC IPB**.
+Kumpulan Architecture Decision Records (ADR) ini mendokumentasikan pilihan arsitektur inti pada **Vaultmark v2** untuk menghadapi tinjauan teknis dan sesi tanya-jawab (*Code Ownership*) **Tech League 2026 GDGoC IPB**.
 
 | ID | Keputusan Arsitektur | Status | Dampak Utama |
 |---|---|---|---|

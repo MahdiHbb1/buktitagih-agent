@@ -1,4 +1,4 @@
-"""Persistence layer for BuktiTagih AI v2 supporting SQLite (local) and Supabase PostgreSQL."""
+"""Persistence layer for Vaultmark v2 supporting SQLite (local) and PostgreSQL."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def _resolve_default_db_path() -> str:
     if explicit_path:
         return explicit_path
     if os.getenv("VERCEL", "").strip():
-        return str(Path(tempfile.gettempdir()) / "buktitagih_cases.db")
+        return str(Path(tempfile.gettempdir()) / "vaultmark_cases.db")
     return str(_DEFAULT_DB_PATH)
 
 

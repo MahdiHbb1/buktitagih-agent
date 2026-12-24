@@ -1,4 +1,4 @@
-# **PRD — BuktiTagih AI v2**
+# **PRD — Vaultmark v2**
 
 Tech League 2026 GDGoC IPB · Software Development · Tema: Agentic Era Versi PRD: 1.0 · 8 Des 2026 · Periode kerja: 7 Des 2026 – 6 Jan 2027 (code freeze 23.59 WIB)
 
@@ -6,12 +6,12 @@ Tech League 2026 GDGoC IPB · Software Development · Tema: Agentic Era Versi PR
 
 ## **1\. Ringkasan Produk**
 
-**BuktiTagih AI** adalah aplikasi web (PWA, mobile-first) berbasis agen AI yang membantu korban penagihan pinjaman online bermasalah mengubah bukti yang berantakan (screenshot chat, call log, bukti bayar) menjadi paket pengaduan yang rapi. Agen bekerja otonom (OCR, klasifikasi, cek legalitas, pencocokan pasal, penyusunan draf), tetapi **tidak ada aksi permanen tanpa persetujuan manusia** (HITL).
+**Vaultmark** adalah aplikasi web (PWA, mobile-first) berbasis agen AI yang membantu korban penagihan pinjaman online bermasalah mengubah bukti yang berantakan (screenshot chat, call log, bukti bayar) menjadi paket pengaduan yang rapi. Agen bekerja otonom (OCR, klasifikasi, cek legalitas, pencocokan pasal, penyusunan draf), tetapi **tidak ada aksi permanen tanpa persetujuan manusia** (HITL).
 
 **Satu masalah utama:** bukti penagihan korban tersebar dan tidak terstruktur sehingga sulit dipakai untuk mengadu.  
  **Satu pelanggan utama:** peminjam individual yang ditagih dengan cara bermasalah dan ingin mengadu ke OJK/AFPI/LBH/Satgas PASTI. (Panitia mewajibkan satu masalah dan satu pelanggan utama, jadi jangan melebar.)
 
-**Pernyataan posisi:** BuktiTagih AI bukan chatbot dan bukan pengganti lembaga hukum. Ia adalah *agen penyusun berkas bukti* yang membuat keputusan dan eksekusi akhir tetap di tangan korban.
+**Pernyataan posisi:** Vaultmark bukan chatbot dan bukan pengganti lembaga hukum. Ia adalah *agen penyusun berkas bukti* yang membuat keputusan dan eksekusi akhir tetap di tangan korban.
 
 ### **Deklarasi reuse (wajib di Proposal \+ Surat Orisinalitas)**
 
@@ -248,7 +248,7 @@ Commit fitur agentik harus tercatat di GitHub dalam rentang 7 Des–6 Jan (bukti
 ## **Prompt Master (design system)**
 
 ```
-Design a mobile-first web app called "BuktiTagih AI" — an AI agent that helps victims of abusive online-loan collection turn messy evidence (chat screenshots, call logs, payment proofs) into a clean complaint package, with the human always approving before anything is sent.
+Design a mobile-first web app called "Vaultmark" — an AI agent that helps victims of abusive online-loan collection turn messy evidence (chat screenshots, call logs, payment proofs) into a clean complaint package, with the human always approving before anything is sent.
 
 Audience: stressed, non-technical Indonesian users, 18–35, on phones. The tone must feel calm, warm, trustworthy and empowering — never scary, never legalistic. UI language: Bahasa Indonesia, plain and friendly.
 
@@ -266,7 +266,7 @@ Accessibility: WCAG AA contrast, clear labels, no tiny text.
 ## **Layar 1 — Landing**
 
 ```
-Using the BuktiTagih AI design system: a landing screen. Hero with a warm illustration of a shield protecting a pile of messy screenshots turning into one tidy document. Headline: "Rapikan bukti penagihanmu. Kamu tidak sendirian." Subtext: "Unggah screenshot, biar asisten AI menyusun berkas pengaduan. Kamu yang memutuskan apa yang dikirim." Two buttons: primary "Mulai Susun Bukti", secondary "Coba Demo". Below: 3 numbered step cards (Unggah bukti, AI menyelidiki, Kamu setujui). A small banner "Data demo 100% fiktif". A privacy reassurance row with padlock icon. Bottom tab bar.
+Using the Vaultmark design system: a landing screen. Hero with a warm illustration of a shield protecting a pile of messy screenshots turning into one tidy document. Headline: "Rapikan bukti penagihanmu. Kamu tidak sendirian." Subtext: "Unggah screenshot, biar asisten AI menyusun berkas pengaduan. Kamu yang memutuskan apa yang dikirim." Two buttons: primary "Mulai Susun Bukti", secondary "Coba Demo". Below: 3 numbered step cards (Unggah bukti, AI menyelidiki, Kamu setujui). A small banner "Data demo 100% fiktif". A privacy reassurance row with padlock icon. Bottom tab bar.
 ```
 
 ## **Layar 2 — Buat Kasus & Demo**

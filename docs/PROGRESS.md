@@ -1,4 +1,4 @@
-# BuktiTagih AI — Progress Log & Roadmap Sprint
+# Vaultmark — Progress Log & Roadmap Sprint
 
 ## Tentang Dokumen Ini
 
@@ -17,7 +17,7 @@ File ini di-update setiap ada progres baru dan di-commit ke `docs/PROGRESS.md` s
 
 | | |
 |---|---|
-| Nama proyek | BuktiTagih AI |
+| Nama proyek | Vaultmark |
 | Event | IBM SkillsBuild University Education National Hackathon 2026 |
 | Track | Track 1 (Langflow) |
 | Tim | 2 orang: Person A (AI Workflow Engineer), Person B (Product Engineer) |

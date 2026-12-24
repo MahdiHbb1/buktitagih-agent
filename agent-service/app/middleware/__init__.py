@@ -1,1 +1,1 @@
-"""Middleware package for BuktiTagih AI v2 Agent Service."""
+"""Middleware package for Vaultmark v2 Agent Service."""

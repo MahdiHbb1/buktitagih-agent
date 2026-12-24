@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "buktitagih-agent-service"
+name = "vaultmark-agent-service"
 version = "2.1.0"
-description = "Autonomous Evidence Investigation Agent, Hybrid RAG & HITL Execution Service for BuktiTagih AI v2"
+description = "Autonomous Evidence Investigation Agent, Hybrid RAG & HITL Execution Service for Vaultmark v2"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.104.0",

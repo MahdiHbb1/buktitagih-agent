@@ -147,7 +147,7 @@ def _build_deterministic_guidance(
             priority="SEGERA",
             title="Arsipkan bukti tanpa memutus jejak digital",
             action_detail=(
-                "Jangan menghapus riwayat chat, SMS, atau log panggilan. Simpan seluruh tangkapan layar yang sudah terhitung hash SHA-256 pada Paket PDF BuktiTagih AI."
+                "Jangan menghapus riwayat chat, SMS, atau log panggilan. Simpan seluruh tangkapan layar yang sudah terhitung hash SHA-256 pada Paket PDF Vaultmark."
             ),
         )
     ]
@@ -206,7 +206,7 @@ def _build_deterministic_guidance(
                 step_order=3,
                 channel_name="Bantuan Hukum (LBH / Posbakum)",
                 contact_or_portal="YLBHI / LBH setempat atau pos bantuan hukum pengadilan negeri",
-                what_to_send="Ringkasan Paket PDF BuktiTagih AI jika teror berlanjut ke tempat kerja atau rumah.",
+                what_to_send="Ringkasan Paket PDF Vaultmark jika teror berlanjut ke tempat kerja atau rumah.",
                 why_this_channel="Memberikan pendampingan hukum gratis bagi korban pemerasan atau intimidasi berat.",
             )
         )
@@ -243,7 +243,7 @@ def _build_deterministic_guidance(
         "Jangan klik tautan mencurigakan (.apk atau tautan pelunasan tidak resmi) yang dikirim penagih.",
         "Jangan mengirim ulang foto KTP, swafoto, atau daftar kontak untuk 'verifikasi penghapusan data'.",
         "Jangan membalas dengan ancaman balik agar posisi hukum Anda tetap bersih di laporan resmi.",
-        "BuktiTagih AI adalah asisten dokumentasi forensik dan bukan pengganti nasihat hukum pengacara.",
+        "Vaultmark adalah asisten dokumentasi forensik dan bukan pengganti nasihat hukum pengacara.",
     ]
 
     if not regulations and timeline.needs_human_verification_ids:
@@ -298,7 +298,7 @@ def generate_case_guidance(
         for a in analyses
     )
     sys_prompt = (
-        "Kamu adalah pendamping pelindungan konsumen fintech Indonesia untuk BuktiTagih AI. "
+        "Kamu adalah pendamping pelindungan konsumen fintech Indonesia untuk Vaultmark. "
         "Susun JSON persis sesuai skema: risk_level (KRITIS|TINGGI|SEDANG|RENDAH), plain_summary (string), "
         "key_violations_explained (list[str]), immediate_mitigation (list[{priority: SEGERA|PENTING|PENCEGAHAN, title, action_detail}]), "
         "next_steps (list[{step_order: int, channel_name, contact_or_portal, what_to_send, why_this_channel}]), "

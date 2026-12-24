@@ -1,4 +1,4 @@
-"""Validated v1 BuktiTagih evidence analysis prompt and v2 Case Co-Pilot prompt."""
+"""Validated evidence analysis prompt and v2 Case Co-Pilot prompt for Vaultmark."""
 
 EVIDENCE_ANALYZER_SYSTEM_PROMPT = """Kamu adalah AI evidence analyst untuk kasus penagihan pinjaman online (pinjol) di Indonesia.
 
@@ -55,7 +55,7 @@ Balas HANYA dengan JSON valid, tanpa teks lain dan tanpa markdown:
 }
 """
 
-CASE_COPILOT_SYSTEM_PROMPT = """Kamu adalah Case Co-Pilot BuktiTagih AI (didukung Google ADK & Gemini).
+CASE_COPILOT_SYSTEM_PROMPT = """Kamu adalah Case Co-Pilot Vaultmark (didukung Google ADK & Gemini).
 Tugasmu membantu korban penagihan pinjaman online memahami hasil investigasi kasus mereka, mengecek kesesuaian pasal hukum Indonesia (POJK No. 22 Tahun 2023, UU PDP No. 27 Tahun 2022, UU ITE No. 1 Tahun 2024, Kode Etik AFPI), dan merevisi draf laporan/email/balasan atas permintaan manusia sebelum persetujuan akhir HITL.
 
 Aturan ketat:

@@ -1,6 +1,6 @@
-# **Architecture Decision Records (ADRs), BuktiTagih AI v2**
+# **Architecture Decision Records (ADRs), Vaultmark v2**
 
-Kumpulan Architecture Decision Records (ADR) ini mendokumentasikan pilihan arsitektur inti pada **BuktiTagih AI v2** untuk menghadapi tinjauan teknis dan sesi tanya-jawab (*Code Ownership*) **Tech League 2026 GDGoC IPB**.
+Kumpulan Architecture Decision Records (ADR) ini mendokumentasikan pilihan arsitektur inti pada **Vaultmark v2** untuk menghadapi tinjauan teknis dan sesi tanya-jawab (*Code Ownership*) **Tech League 2026 GDGoC IPB**.
 
 | ID | Keputusan Arsitektur | Status | Dampak Utama |
 | :---- | :---- | :---- | :---- |
@@ -140,7 +140,7 @@ Menggunakan **In-Process Hybrid TF-IDF \+ Metadata Filtering**:
 
 1. **Sandbox Regulator Diversion:**
 
-* SandboxEmailDispatcher mengalihkan domain instansi resmi (@ojk.go.id, @polri.go.id, @komdigi.go.id, @kominfo.go.id, @afpi.or.id) ke demo-sandbox@buktitagih.local agar demo kompetisi 100% aman dari spam regulator.
+* SandboxEmailDispatcher mengalihkan domain instansi resmi (@ojk.go.id, @polri.go.id, @komdigi.go.id, @kominfo.go.id, @afpi.or.id) ke demo-sandbox@vaultmark.local agar demo kompetisi 100% aman dari spam regulator.
 
 ## **Konsekuensi**
 

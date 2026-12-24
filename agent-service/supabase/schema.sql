@@ -1,4 +1,4 @@
--- BuktiTagih AI v2 — Normalized PostgreSQL / Supabase Schema
+-- Vaultmark v2 - Normalized PostgreSQL / Supabase Schema
 -- Covers PRD Section 7 & ADR-001/ADR-004 (Decimal(5,2) confidence fix + HITL audit trail)
 
 CREATE TABLE IF NOT EXISTS cases (

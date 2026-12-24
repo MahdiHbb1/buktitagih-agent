@@ -1,4 +1,4 @@
-# BuktiTagih AI v2.2: Design System & Brand Direction (`DESIGN.md`)
+# Vaultmark v2.2: Design System & Brand Direction (`DESIGN.md`)
 
 ## 1. Visual World & Precision Legal-Forensics Identity
 - **Aesthetic World:** *Precision Dark Legal-Forensics* (`#070A10` default canvas with `#0D121C` elevated surface and `rgba(255, 255, 255, 0.08)` hairline borders) alongside optional *Clean Daylight Paper* Light Mode (`#F8F9FB` canvas, `#FFFFFF` sheet), inspired by Linear precision grids and Harvey AI legal authority.

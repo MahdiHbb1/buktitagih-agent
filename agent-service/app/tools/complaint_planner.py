@@ -100,7 +100,7 @@ def prepare_complaint_plan(
         f"DASAR REGULASI TERKAIT:\n{reg_block}\n\n"
         "Berkas bukti pendukung dilampirkan sesuai daftar pemeriksaan pelapor.\n"
         "Mohon tindak lanjut sesuai kewenangan instansi terkait.\n\n"
-        "Hormat kami,\nPelapor (via BuktiTagih AI)"
+        "Hormat kami,\nPelapor (via Vaultmark)"
     )
 
     cited_short = regulations[0].law + " " + regulations[0].article if regulations else "POJK No. 22 Tahun 2023"

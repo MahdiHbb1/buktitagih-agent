@@ -1,6 +1,6 @@
-# Deployment Guide — BuktiTagih AI v2 (Vercel + Python Agent Service)
+# Deployment Guide — Vaultmark v2 (Vercel + Python Agent Service)
 
-Panduan ini menjawab langsung cara deploy **BuktiTagih AI v2** ke produksi secara stabil dan gratis/berbiaya minimal hingga akhir kompetisi **Tech League 2026 (30 Januari 2027)**.
+Panduan ini menjawab langsung cara deploy **Vaultmark v2** ke produksi secara stabil dan gratis/berbiaya minimal hingga akhir kompetisi **Tech League 2026 (30 Januari 2027)**.
 
 ## Deployment Aktif Saat Ini
 
@@ -19,7 +19,7 @@ Panduan ini menjawab langsung cara deploy **BuktiTagih AI v2** ke produksi secar
   3. **Persistensi Database (`SQLite`):** Sistem file `/tmp` di Serverless terhapus tiap *cold start*, sedangkan di Render/Railway (atau Cloud Run + Postgres) status kasus tetap persisten (*sesuai saran mentoring Hacktiv8: jangan in-memory!*).
   4. **Rate Limiter Per-IP:** Memori sliding-window rate limiter bekerja akurat di 1 instance proses berjalan.
 
-> **Opsional Vercel Python runtime:** [`agent-service/vercel.json`](../agent-service/vercel.json) tetap disediakan untuk deployment cepat/fallback. Pada Vercel, `CaseStore` otomatis memakai SQLite di `/tmp` (`CASE_DB_PATH` atau `/tmp/buktitagih_cases.db`) sehingga data tidak persisten antar cold start. Gunakan `DATABASE_URL` (Supabase/PostgreSQL) untuk persistensi penuh.
+> **Opsional Vercel Python runtime:** [`agent-service/vercel.json`](../agent-service/vercel.json) tetap disediakan untuk deployment cepat/fallback. Pada Vercel, `CaseStore` otomatis memakai SQLite di `/tmp` (`CASE_DB_PATH` atau `/tmp/vaultmark_cases.db`) sehingga data tidak persisten antar cold start. Gunakan `DATABASE_URL` (Supabase/PostgreSQL) untuk persistensi penuh.
 
 ---
 
@@ -39,7 +39,7 @@ Gunakan [`agent-service/Dockerfile`](../agent-service/Dockerfile) dengan **Root 
    - `RATE_LIMIT_MAX_REQUESTS` = `60` *(isi `0` untuk menonaktifkan limiter saat load test)*
    - `RATE_LIMIT_WINDOW_SECONDS` = `60`
    - `CASE_RETENTION_HOURS` = `24`
-   - `SANDBOX_ALLOWED_RECIPIENTS` = `demo-sandbox@buktitagih.local`
+   - `SANDBOX_ALLOWED_RECIPIENTS` = `demo-sandbox@vaultmark.local`
    - `DATABASE_URL` = *(opsional)* Session/Transaction Pooler URI Supabase/PostgreSQL; bila kosong memakai SQLite
    - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` = *(belum dipakai runtime saat ini; disiapkan untuk integrasi Supabase Storage berikutnya — server-side saja, jangan pernah diekspos ke browser)*
    - `RESEND_API_KEY` = *(opsional)* untuk pengiriman email sandbox non-regulator; domain regulator resmi selalu dialihkan ke sandbox
@@ -63,7 +63,7 @@ Tier gratis Render/hosting tertidur setelah ~15 menit idle. **Selalu buka URL ap
 
 ## Langkah 3 — Database Persisten (Supabase / PostgreSQL, Opsional)
 
-- **SQLite (default):** tanpa konfigurasi, data tersimpan di `agent-service/data/cases.db` (lokal) atau `/tmp/buktitagih_cases.db` (Vercel). Cocok untuk demo lokal.
+- **SQLite (default):** tanpa konfigurasi, data tersimpan di `agent-service/data/cases.db` (lokal) atau `/tmp/vaultmark_cases.db` (Vercel). Cocok untuk demo lokal.
 - **Supabase / PostgreSQL:** buat project Supabase, jalankan [`agent-service/supabase/schema.sql`](../agent-service/supabase/schema.sql) di SQL Editor (atau biarkan `PostgresCaseStore` menerapkan DDL saat startup — `Dockerfile` sudah menyalin `supabase/schema.sql` ke image), lalu set `DATABASE_URL` ke connection string pooler.
 - Tabel ternormalisasi mencakup `cases`, `evidence`, `extracted_entities` (dengan `confidence NUMERIC(5,2)`), `agent_runs`, `agent_steps`, `analyses`, `drafts`, `approval_logs` (termasuk kolom audit `actor`, `action`, `result`, `document_hash`), `regulations`, dan `legality_registry`.
 - **Retensi & penghapusan (UU PDP 27/2022):** kasus lebih tua dari `CASE_RETENTION_HOURS` dibersihkan otomatis; pengguna dapat menghapus kasus via `DELETE /agent/cases/{case_id}`.

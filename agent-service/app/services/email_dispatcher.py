@@ -16,7 +16,7 @@ _BLOCKED_REGULATOR_DOMAINS = (
     "kominfo.go.id",
     "afpi.or.id",
 )
-_DEFAULT_SANDBOX_RECIPIENT = "demo-sandbox@buktitagih.local"
+_DEFAULT_SANDBOX_RECIPIENT = "demo-sandbox@vaultmark.local"
 
 
 class SandboxEmailDispatcher:
@@ -61,7 +61,7 @@ class SandboxEmailDispatcher:
                         "Content-Type": "application/json",
                     },
                     json={
-                        "from": "BuktiTagih AI <onboarding@resend.dev>",
+                        "from": "Vaultmark <onboarding@resend.dev>",
                         "to": [recipient],
                         "subject": subject,
                         "text": body,

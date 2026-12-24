@@ -1,5 +1,5 @@
 /**
- * Typed client for BuktiTagih AI v2 Python FastAPI Agent Service.
+ * Typed client for Vaultmark v2 Python FastAPI Agent Service.
  * Mirrors contracts in agent-service/app/schemas.py.
  */
 

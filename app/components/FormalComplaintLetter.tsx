@@ -66,9 +66,10 @@ export function FormalComplaintLetter({
 }: FormalComplaintLetterProps) {
   const targetChannel = drafts.email_recipient_channel || 'Satgas PASTI OJK';
   const recipientTitle = 'Tim Layanan Pengaduan dan Perlindungan Konsumen';
-  const shortRef = caseId
-    ? `BT/${caseId.length > 14 ? caseId.slice(0, 14).toUpperCase() : caseId.toUpperCase()}`
-    : 'BT/DRAFT';
+  const cleanedRef = caseId ? caseId.replace(/^(BT|VM)-/i, '') : '';
+  const shortRef = cleanedRef
+    ? `VM/${cleanedRef.length > 14 ? cleanedRef.slice(0, 14).toUpperCase() : cleanedRef.toUpperCase()}`
+    : 'VM/DRAFT';
 
   const entityDisplay = applyPreviewRedaction(
     legality?.matched_name || drafts.pdf_summary_title.replace(/^Laporan Pengaduan Penagihan\s*-\s*/i, ''),
@@ -90,10 +91,22 @@ export function FormalComplaintLetter({
     }
   }
 
+  const countWords: Record<number, string> = {
+    1: 'satu',
+    2: 'dua',
+    3: 'tiga',
+    4: 'empat',
+    5: 'lima',
+    6: 'enam',
+    7: 'tujuh',
+    8: 'delapan',
+    9: 'sembilan',
+    10: 'sepuluh',
+  };
   const totalAttachments = attachmentNames.length;
   const attachmentText =
     totalAttachments > 0
-      ? `${totalAttachments} (${totalAttachments === 1 ? 'satu' : `${totalAttachments}`}) berkas bukti digital`
+      ? `${totalAttachments} (${countWords[totalAttachments] || String(totalAttachments)}) berkas bukti digital`
       : 'Tidak ada lampiran tercantum';
 
   const rootClass = mode === 'print' ? 'printDocument formalLetter' : 'formalPaperPreview formalLetter';

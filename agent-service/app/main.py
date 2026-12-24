@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for BuktiTagih AI v2 Agent Service."""
+"""FastAPI entrypoint for Vaultmark v2 Agent Service."""
 
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ def create_app(
 ) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     application = FastAPI(
-        title="BuktiTagih AI v2 Agent Service",
+        title="Vaultmark v2 Agent Service",
         version="2.1.0",
         description="Autonomous debt-collection evidence investigation, Hybrid RAG & HITL execution service.",
     )
@@ -220,7 +220,7 @@ def create_app(
     def health() -> dict[str, Any]:
         return {
             "status": "ok",
-            "service": "buktitagih-agent-service",
+            "service": "vaultmark-agent-service",
             "engine": "google-genai-gemini",
             "gemini_api_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
             "genai_sdk_installed": bool(importlib.util.find_spec("google.genai")),

@@ -238,7 +238,7 @@ def test_resolve_default_db_path_for_local_vercel_and_override(
     monkeypatch.setenv("VERCEL", "1")
     vercel_path = Path(_resolve_default_db_path())
     assert vercel_path.parent == Path(tempfile.gettempdir())
-    assert vercel_path.name == "buktitagih_cases.db"
+    assert vercel_path.name == "vaultmark_cases.db"
 
     monkeypatch.setenv("CASE_DB_PATH", "/custom/cases.db")
     assert _resolve_default_db_path() == "/custom/cases.db"

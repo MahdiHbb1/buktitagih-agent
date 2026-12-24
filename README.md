@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="public/icons/icon-512.png" alt="Logo BuktiTagih AI" width="88" height="88" />
-  <h1>BuktiTagih AI</h1>
+  <img src="public/icons/icon-512.png" alt="Logo Vaultmark" width="88" height="88" />
+  <h1>Vaultmark</h1>
   <p>
     <strong>Agentic Digital-Forensics &amp; Human-in-the-Loop Legal Companion for Consumer Debt-Collection Protection.</strong>
   </p>
@@ -31,11 +31,11 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/landing-light.png" alt="BuktiTagih AI Landing Page — Modern Legal Press Light UI" width="100%" />
+  <img src="docs/screenshots/landing-light.png" alt="Vaultmark Landing Page — Modern Legal Press Light UI" width="100%" />
 </p>
 
 > [!IMPORTANT]
-> **Forensic Documentation Aid, Not Formal Legal Counsel:** BuktiTagih AI structures user evidence, verifies fintech licensing metadata, and retrieves grounded Indonesian statutory citations. Official regulator emails are automatically diverted to a local sandbox (`demo-sandbox@buktitagih.local`) during evaluation so zero unsolicited emails are ever sent to OJK, Polri, or Komdigi.
+> **Forensic Documentation Aid, Not Formal Legal Counsel:** Vaultmark structures user evidence, verifies fintech licensing metadata, and retrieves grounded Indonesian statutory citations. Official regulator emails are automatically diverted to a local sandbox (`demo-sandbox@vaultmark.local`) during evaluation so zero unsolicited emails are ever sent to OJK, Polri, or Komdigi.
 
 ---
 
@@ -124,7 +124,7 @@ Copy `agent-service/.env.example` to `agent-service/.env`.
 | `RATE_LIMIT_WINDOW_SECONDS` | No | `60` | Sliding-window duration in seconds |
 | `CASE_RETENTION_HOURS` | No | `24` | Auto-purge cases updated more than this many hours ago (UU PDP data minimization) |
 | `RESEND_API_KEY` | No | empty | Optional Resend key for live email to non-regulator sandbox recipients |
-| `SANDBOX_ALLOWED_RECIPIENTS` | No | `demo-sandbox@buktitagih.local` | Sandbox recipient (first address used) |
+| `SANDBOX_ALLOWED_RECIPIENTS` | No | `demo-sandbox@vaultmark.local` | Sandbox recipient (first address used) |
 
 ---
 
@@ -188,7 +188,7 @@ npm run build
 1. **Landing** — choose **Mulai kasus baru** to upload 3–10 evidence files (JPG/PNG/PDF/TXT, max 5 MB each; SHA-256 hashed in-browser, staged as raw files in IndexedDB, then sent as `multipart/form-data` and re-verified server-side), or click one of the two 1-click synthetic demo cards.
 2. **Selidik (Step 2)** — watch the Live Agent Trace stream the planner, adaptive legal/illegal branch, 6 tool calls, risk verdict, mitigation steps, and grounded regulations.
 3. **Periksa (Step 3 / Gate 1)** — inspect blurry-evidence flags, edit entity values, toggle `[DISENSOR]` masking per entity, preview the 3 drafts (PDF package, complaint email, firm reply) with live redaction, and optionally ask **Case Co-Pilot** to revise drafts. Click **Lanjut ke persetujuan** to persist Gate 1 via `POST /verify`.
-4. **Setujui (Step 4 / Gate 2)** — tick all three confirmations, optionally set a sandbox recipient and reviewer note, then click **Setujui dan jalankan**. Official domains (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) are automatically diverted to `demo-sandbox@buktitagih.local`.
+4. **Setujui (Step 4 / Gate 2)** — tick all three confirmations, optionally set a sandbox recipient and reviewer note, then click **Setujui dan jalankan**. Official domains (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) are automatically diverted to `demo-sandbox@vaultmark.local`.
 5. **Finish** — review the redacted receipt, audit trail (timestamp, actor, action, result, document hash), print/save the PDF, or copy the APPK OJK portal format.
 
 ### API Example (Sandbox Demo End-to-End)
@@ -226,7 +226,7 @@ curl -X POST http://127.0.0.1:8001/agent/cases/BT-DEMO-1/execute \
 | **Demo Scenario A (Illegal)** | Click **Jalankan Skenario Pinjol Ilegal** on the landing page — `PinjamKilat Abadi`, synthetic evidence `demo-a-ev-1..3` including intentionally blurry `demo-a-ev-3`; routes to Satgas PASTI / Polri / Komdigi |
 | **Demo Scenario B (Legal OJK Flooding)** | Click **Jalankan Skenario Pinjol Legal (>3x/hari)** — `PinjamAman Resmi`, 4 contacts on 14 Nov 2026; routes to APPK OJK (157) & AFPI under POJK 22/2023 Pasal 62 ayat (2) huruf d |
 | **Synthetic sample data** | `Sinta Dewi`, `Bagas Pratama`, `+62 811-0000-1122`, `081200009901`, `Jl. Kenanga No. 45 Surabaya` — 100% fictional |
-| **Sandbox recipient** | `demo-sandbox@buktitagih.local` (official regulator domains are auto-diverted here) |
+| **Sandbox recipient** | `demo-sandbox@vaultmark.local` (official regulator domains are auto-diverted here) |
 | **Live Gemini (optional)** | Set `GEMINI_API_KEY` in `agent-service/.env`; demos use cached synthetic analyses without any key |
 
 ---
@@ -234,7 +234,7 @@ curl -X POST http://127.0.0.1:8001/agent/cases/BT-DEMO-1/execute \
 ## Architecture
 
 <p align="center">
-  <img src="docs/team/buktitagih-v2-concept-diagram.png" alt="BuktiTagih AI v2 Three-Layer Agentic Architecture" width="95%" />
+  <img src="docs/team/buktitagih-v2-concept-diagram.png" alt="Vaultmark v2 Three-Layer Agentic Architecture" width="95%" />
 </p>
 
 ```mermaid
@@ -364,7 +364,7 @@ buktitagih-agent/
 ## Privacy & Safety Guarantees
 
 - **Post-Extraction, Pre-Export PII Redaction:** Vision AI reads evidence to extract context/entities, then `redact_text()`/`redact_dict()` (and the matching client preview) mask selected PII and Indonesian phone variants as `[DISENSOR]` **before** generating `final_pdf_data`, dispatching the sandbox email, and persisting the redacted `draft_package`. Gate 1 selections are persisted and applied fail-safe at execution.
-- **No Real Spam to Regulators:** Official domains (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) are automatically intercepted by `SandboxEmailDispatcher` and diverted to `demo-sandbox@buktitagih.local`.
+- **No Real Spam to Regulators:** Official domains (`@ojk.go.id`, `@polri.go.id`, `@komdigi.go.id`, `@kominfo.go.id`, `@afpi.or.id`) are automatically intercepted by `SandboxEmailDispatcher` and diverted to `demo-sandbox@vaultmark.local`.
 - **No Real Victim Screenshots in Git:** `.gitignore` strictly blocks `.env` files, local SQLite `.db` stores, and real screenshot test directories.
 - **Terminal State Integrity:** Executed or rejected cases reject further `/execute` and `/copilot` mutations with `HTTP 409`.
 
@@ -372,7 +372,7 @@ buktitagih-agent/
 
 ## License & Acknowledgments
 
-- **License:** [MIT License](LICENSE) © 2026 BuktiTagih AI Team.
+- **License:** [MIT License](LICENSE) © 2026 Vaultmark Team.
 - **Acknowledgments:** Built for **Tech League 2026 — GDGoC IPB University (Software Development track)**. Thanks to Google AI Studio / Gemini, FastAPI, Next.js, scikit-learn, and the open Indonesian consumer-protection references (OJK, Satgas PASTI, AFPI) that ground this work. This project is a forensic documentation aid and does not provide formal legal counsel.
 
 <div align="center">

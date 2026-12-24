@@ -1,7 +1,7 @@
 schemaVersion: 1.2
 endpoints:
-  - name: buktitagih-agent-api
-    displayName: BuktiTagih Agent API
+  - name: vaultmark-agent-api
+    displayName: Vaultmark Agent API
     service:
       basePath: /
       port: 8001

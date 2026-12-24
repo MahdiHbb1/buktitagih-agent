@@ -24,7 +24,7 @@ def test_health_endpoint_returns_google_adk_status() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
-    assert payload["service"] == "buktitagih-agent-service"
+    assert payload["service"] == "vaultmark-agent-service"
     assert payload["engine"] == "google-genai-gemini"
     assert payload["genai_sdk_installed"] is True
     assert payload["rag_engine"] == "hybrid-tfidf-metadata"

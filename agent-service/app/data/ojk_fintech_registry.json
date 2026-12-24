@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-07",
-  "source_note": "Snapshot daftar penyelenggara LPBBTI berizin OJK untuk demo teknis BuktiTagih AI v2, dilengkapi entitas sintetis khusus pengujian agar tidak mencemarkan entitas nyata.",
+  "source_note": "Snapshot daftar penyelenggara LPBBTI berizin OJK untuk demo teknis Vaultmark v2, dilengkapi entitas sintetis khusus pengujian agar tidak mencemarkan entitas nyata.",
   "legal_ojk": [
     {"name": "AdaKami", "company": "PT Pembiayaan Digital Indonesia", "is_synthetic_demo": false},
     {"name": "Asetku", "company": "PT Pintar Inovasi Digital", "is_synthetic_demo": false},

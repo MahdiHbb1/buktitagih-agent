@@ -1,4 +1,4 @@
-name: BuktiTagih AI CI
+name: Vaultmark CI
 
 on:
   push:
