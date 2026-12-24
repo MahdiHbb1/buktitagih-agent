@@ -4,9 +4,9 @@ Panduan ini menjawab langsung cara deploy **Vaultmark v2** ke produksi secara st
 
 ## Deployment Aktif Saat Ini
 
-- **Frontend (Vercel):** https://buktitagih-ai.vercel.app/
-- **Backend API (Vercel Python runtime):** https://buktitagih-agent-api.vercel.app/ — cek `https://buktitagih-agent-api.vercel.app/health`
-- Backend sudah mengizinkan origin frontend (`ALLOWED_ORIGINS`), tetapi saat ini `gemini_api_configured=false` dan `storage_backend=sqlite` (`/tmp`, tidak persisten antar cold start). Untuk produksi penuh, isi `GEMINI_API_KEY` dan `DATABASE_URL` (Supabase/PostgreSQL) di Environment Variables project backend lalu redeploy. Alternatif yang disarankan untuk persistensi file: pindahkan backend ke Render/Railway/Cloud Run dengan Dockerfile.
+- **Frontend (Vercel):** https://vaultmark-app.vercel.app/ (domain lama `buktitagih-ai.vercel.app` diarahkan permanen 308)
+- **Backend API (Vercel Python runtime):** https://vaultmark-api.vercel.app/ - cek `https://vaultmark-api.vercel.app/health`
+- Backend sudah mengizinkan origin frontend (`ALLOWED_ORIGINS`), `gemini_api_configured=true`, dan `storage_backend=postgresql` (Neon Serverless Postgres `sin1`). Alternatif host container tetap tersedia melalui Dockerfile untuk Render/Railway/Cloud Run.
 
 ---
 
@@ -57,7 +57,7 @@ Tier gratis Render/hosting tertidur setelah ~15 menit idle. **Selalu buka URL ap
 3. Tambahkan **Environment Variable**:
    - `NEXT_PUBLIC_AGENT_API_URL` = `https://<url-backend>.onrender.com` *(tanpa garis miring `/` di akhir)*
 4. Klik **Deploy**.
-5. Setelah mendapat URL produksi (mis. `https://buktitagih-agent.vercel.app`), **kembali ke pengaturan backend (`ALLOWED_ORIGINS`)** dan pastikan domain Vercel tersebut tercantum persis lalu *restart/redeploy* backend.
+5. Setelah mendapat URL produksi (mis. `https://vaultmark-app.vercel.app`), **kembali ke pengaturan backend (`ALLOWED_ORIGINS`)** dan pastikan domain Vercel tersebut tercantum persis lalu *restart/redeploy* backend.
 
 ---
 
