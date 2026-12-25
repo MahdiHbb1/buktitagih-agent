@@ -10,10 +10,13 @@ import threading
 import time
 from typing import Any, Protocol
 
+from pydantic import BaseModel
+
 from app.data.demo_scenarios import get_demo_cached_analyses
 from app.prompts.evidence_analyzer import EVIDENCE_ANALYZER_SYSTEM_PROMPT
 from app.schemas import (
     EntityItem,
+    EntityType,
     EvidenceAnalysis,
     EvidenceInput,
     SeverityLevel,
@@ -27,9 +30,52 @@ _PLACEHOLDER_PREFIX = "Bukti gambar/dokumen terlampir:"
 _PHONE_RE = re.compile(r"(?:\+?62|0)8\d{7,11}")
 _LENDER_CTX_RE = re.compile(r"Nama aplikasi penagih:\s*([^|\n]+)", flags=re.IGNORECASE)
 _THREAT_CUES = ("ancam", "sebar", "ktp", "polisi", "lapor", "mati", "bawa", "datang ke rumah", "viralkan")
-_EXPOSURE_CUES = ("kontak darurat", "sebar data", "grup", "atasan", "keluarga", "kantor", "sosmed", "facebook")
+_EXPOSURE_CUES = (
+    "kontak darurat",
+    "sebar data",
+    "grup",
+    "atasan",
+    "keluarga",
+    "kantor",
+    "sosmed",
+    "facebook",
+    "daftar kontak",
+    "seluruh kontak",
+    "kontak telepon",
+    "tetangga",
+)
 _HARASSMENT_CUES = ("kasar", "maki", "anjing", "babi", "bangsat", "hina", "malu", "tidak tahu diri")
-_SPAM_CUES = ("telepon berulang", "spam", "berkali-kali", "puluhan kali", "flooding", "nonstop")
+_SPAM_CUES = (
+    "telepon berulang",
+    "spam",
+    "berkali-kali",
+    "puluhan kali",
+    "flooding",
+    "nonstop",
+    "robocall",
+    "missed call",
+    "panggilan telepon terus",
+    "otp",
+)
+
+
+class _GeminiEntityOutput(BaseModel):
+    entity_type: EntityType
+    entity_value: str
+    confidence: int
+
+
+class _GeminiEvidenceOutput(BaseModel):
+    category: ViolationCategory
+    severity: SeverityLevel
+    reason: str
+    confidence: int
+    entities: list[_GeminiEntityOutput]
+
+
+def _wrap_untrusted_evidence(text: str) -> str:
+    """Isolate raw evidence text so embedded directives cannot override system rules."""
+    return f"<untrusted_evidence>\n{text}\n</untrusted_evidence>"
 
 
 def _extract_meaningful_text(raw_text: str | None) -> str:
@@ -121,7 +167,7 @@ class GoogleGenAIClient:
             evidence.raw_text
             or f"Analisis bukti terlampir ({evidence.file_name}, mime: {evidence.mime_type}) secara teliti."
         )
-        parts.append(prompt_text)
+        parts.append(_wrap_untrusted_evidence(prompt_text))
 
         if evidence.content_base64:
             payload = evidence.content_base64
@@ -130,14 +176,32 @@ class GoogleGenAIClient:
             raw_bytes = base64.b64decode(payload)
             parts.append(self._types.Part.from_bytes(data=raw_bytes, mime_type=evidence.mime_type))
 
-        response = self._client.models.generate_content(
-            model=model,
-            contents=parts,
-            config=self._types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                response_mime_type="application/json",
-            ),
+        config_with_schema = self._types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            temperature=0.0,
+            response_mime_type="application/json",
+            response_schema=_GeminiEvidenceOutput,
         )
+        try:
+            response = self._client.models.generate_content(
+                model=model,
+                contents=parts,
+                config=config_with_schema,
+            )
+        except Exception as exc:
+            err_msg = str(exc).lower()
+            if "response_schema" in err_msg or "schema" in err_msg or "400" in err_msg:
+                response = self._client.models.generate_content(
+                    model=model,
+                    contents=parts,
+                    config=self._types.GenerateContentConfig(
+                        system_instruction=system_prompt,
+                        temperature=0.0,
+                        response_mime_type="application/json",
+                    ),
+                )
+            else:
+                raise
         return response.text or ""
 
 
@@ -178,8 +242,8 @@ def _is_transient_error(exc: Exception) -> bool:
 def _normalize_analysis(evidence_id: str, raw_dict: dict[str, Any]) -> EvidenceAnalysis:
     reason = str(raw_dict.get("reason", "Tidak ada keterangan.")).strip()
     confidence = max(0, min(100, int(raw_dict.get("confidence", 0))))
-    category = ViolationCategory(raw_dict["category"])
-    severity = SeverityLevel(raw_dict["severity"])
+    category = ViolationCategory(str(raw_dict["category"]).strip().upper())
+    severity = SeverityLevel(str(raw_dict["severity"]).strip().upper())
 
     # Enforce prompt guardrail: unreadable screenshots are capped at NORMAL/LOW/confidence <= 20
     lowered_reason = reason.lower()
@@ -312,6 +376,10 @@ class VisionAnalyzer:
                         evidence=evidence,
                     )
                     parsed = json.loads(_strip_json_fences(raw_response))
+                    if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+                        parsed = parsed[0]
+                    if not isinstance(parsed, dict):
+                        raise ValueError("Expected JSON object")
                     analysis = _normalize_analysis(evidence.evidence_id, parsed)
                     with self._lock:
                         self._cache[evidence.sha256] = analysis
