@@ -49,6 +49,7 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const dialogRef = useRef<HTMLElement | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const ignoreClickRef = useRef(false);
 
   const goToSlide = useCallback((direction: -1 | 1) => {
     setActiveSlide((current) => Math.max(0, Math.min(slides.length - 1, current + direction)));
@@ -101,7 +102,13 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
         touchStartX.current = null;
         if (startX === null || endX === undefined) return;
         const delta = endX - startX;
-        if (Math.abs(delta) > 50) goToSlide(delta < 0 ? 1 : -1);
+        if (Math.abs(delta) > 50) {
+          ignoreClickRef.current = true;
+          goToSlide(delta < 0 ? 1 : -1);
+          window.setTimeout(() => {
+            ignoreClickRef.current = false;
+          }, 0);
+        }
       }}
     >
       <section
@@ -112,6 +119,17 @@ export function FirstVisitGuide({ open, onFinish }: FirstVisitGuideProps) {
         aria-modal="true"
         aria-labelledby="guide-title"
         aria-describedby="guide-description"
+        onClick={(event) => {
+          if (ignoreClickRef.current) {
+            ignoreClickRef.current = false;
+            return;
+          }
+          if (event.target instanceof Element && event.target.closest('button, a, input, [role="button"]')) {
+            return;
+          }
+          const bounds = event.currentTarget.getBoundingClientRect();
+          goToSlide(event.clientX < bounds.left + bounds.width / 2 ? -1 : 1);
+        }}
       >
         <header className={styles.topBar}>
           <div className={styles.brandLockup}>
