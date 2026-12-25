@@ -174,6 +174,7 @@ export interface TraceEvent {
   status?: CaseStatus;
   needs_human_verification_ids?: string[];
   message?: string;
+  case_record?: CaseRecord;
 }
 
 export interface GateOneRedactionState {
@@ -300,9 +301,17 @@ async function readCaseStreamResponse(
   const reader = res.body.getReader();
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
+  let completedCase: CaseRecord | null = null;
 
   while (true) {
-    const { done, value } = await reader.read();
+    let chunk: ReadableStreamReadResult<Uint8Array>;
+    try {
+      chunk = await reader.read();
+    } catch (error) {
+      if (completedCase) return completedCase;
+      throw error;
+    }
+    const { done, value } = chunk;
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
 
@@ -320,7 +329,11 @@ async function readCaseStreamResponse(
       if (dataLine) {
         try {
           const parsed = JSON.parse(dataLine) as TraceEvent;
-          onEvent(parsed);
+          if (parsed.event === 'case_completed' && parsed.case_record) {
+            completedCase = parsed.case_record;
+          } else {
+            onEvent(parsed);
+          }
         } catch {
           // Ignore malformed SSE chunk
         }
@@ -328,7 +341,7 @@ async function readCaseStreamResponse(
     }
   }
 
-  return getCase(caseId);
+  return completedCase ?? getCase(caseId);
 }
 
 export async function investigateCaseStream(

@@ -137,6 +137,23 @@ def test_multipart_upload_streams_sse_events() -> None:
     assert res.headers["content-type"].startswith("text/event-stream")
     assert "event: plan_created" in res.text
     assert "event: hitl_required" in res.text
+    assert "event: case_completed" in res.text
+
+    completion_block = next(
+        block for block in res.text.split("\n\n") if block.startswith("event: case_completed")
+    )
+    completion_data = next(
+        line.removeprefix("data: ")
+        for line in completion_block.splitlines()
+        if line.startswith("data: ")
+    )
+    completed_event = json.loads(completion_data)
+    assert completed_event["case_id"] == "case-upload-sse"
+    assert completed_event["case_record"]["case_id"] == "case-upload-sse"
+    assert completed_event["case_record"]["status"] in {
+        "AWAITING_VERIFICATION",
+        "AWAITING_APPROVAL",
+    }
 
 
 def test_multipart_upload_rejects_count_type_size_and_hash_violations() -> None:

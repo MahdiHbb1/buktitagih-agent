@@ -202,7 +202,23 @@ def create_app(
             return orchestrator.run_investigation(case_id, evidences)
 
         def _sse_generator():
-            for event in orchestrator.stream_investigation(case_id, evidences):
+            investigation = orchestrator.stream_investigation(case_id, evidences)
+            while True:
+                try:
+                    event = next(investigation)
+                except StopIteration as result:
+                    case_record = result.value
+                    if isinstance(case_record, dict):
+                        completed_event = {
+                            "event": "case_completed",
+                            "case_id": case_id,
+                            "case_record": case_record,
+                        }
+                        yield (
+                            "event: case_completed\n"
+                            f"data: {json.dumps(completed_event, ensure_ascii=False)}\n\n"
+                        )
+                    break
                 event_name = event.get("event", "message")
                 yield f"event: {event_name}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
 
