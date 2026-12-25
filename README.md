@@ -13,8 +13,8 @@
     <a href="#getting-started"><img src="docs/badges/nextjs-15.svg" alt="Next.js 15" /></a>
     <a href="#architecture"><img src="docs/badges/fastapi.svg" alt="FastAPI Agent Service" /></a>
     <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/gemini.svg" alt="Google Gemini" /></a>
-    <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/hybrid-rag.svg" alt="Hybrid RAG 16 Laws" /></a>
-    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 49/49 Passing" /></a>
+    <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/hybrid-rag.svg" alt="Hybrid RAG 17 Laws" /></a>
+    <a href=".github/workflows/ci.yml"><img src="docs/badges/pytest.svg" alt="Pytest 58/58 Passing" /></a>
     <a href="DESIGN.md"><img src="docs/badges/wcag-aa.svg" alt="WCAG AA Contrast Verified" /></a>
     <a href="LICENSE"><img src="docs/badges/license-mit.svg" alt="License MIT" /></a>
   </p>
@@ -62,10 +62,10 @@
 
 | Metric | Value | Source / Verification Method |
 |---|---|---|
-| **Legal Knowledge Base Coverage** | **16 grounded Indonesian statutory chunks** (`POJK 22/2023`, `POJK 40/2024`, `UU PDP 27/2022`, `UU ITE 1/2024`, `UU P2SK 4/2023`, `KUHP Nasional UU 1/2023`, `AFPI`) | [`regulations_corpus.json`](agent-service/app/data/regulations_corpus.json) |
-| **Automated Backend Test Suite** | **49 / 49 tests passing** (Vision SHA-256 cache, `429`/`503` fallback, Hybrid RAG scoring, `POJK 40/2024` & `UU 1/2023` citation checks, flooding correlation, multipart upload validation, PII redaction, Gate 1 `/verify`, Gate 2 3-flag server guard & hash binding, HITL `409` guard, audit hash, Co-Pilot, terminal lock, rate limit, input bounds, UU PDP delete) | `cd agent-service && pytest tests/ -v` |
-| **24-Case Synthetic Benchmark (Offline)** | **100% schema/blurry/legality/RAG integrity & `0.0%` post-HITL PII leakage** (`10.88 ms` mean deterministic backend latency) | [`evaluation-worksheet.md`](docs/evaluation-worksheet.md) (`python scripts/run_evaluation_benchmark.py`) |
-| **24-Case Live Gemini Benchmark (`gemini-3.5-flash-lite`)** | **`85.71%` readable accuracy (`18/21`, macro recall `0.8700`)**, **`100%` legality routing**, **`0.9500` Entity F1**, **`100%` actual blurry flagged (`3/3`)**, **`94.74%` RAG coverage**, **`0.0%` PII leaks**, `1/24` safe fallback (`SYN-09`), mean `4.26s` | [`benchmark-live-gemini-2026-12-23.json`](docs/benchmark-live-gemini-2026-12-23.json) |
+| **Legal Knowledge Base Coverage** | **17 grounded Indonesian statutory chunks** (`POJK 22/2023`, `POJK 40/2024`, `UU PDP 27/2022`, `UU ITE 1/2024`, `UU P2SK 4/2023`, `KUHP Nasional UU 1/2023` incl. `Pasal 391`, `AFPI`) | [`regulations_corpus.json`](agent-service/app/data/regulations_corpus.json) |
+| **Automated Backend Test Suite** | **58 / 58 tests passing** (Vision SHA-256 cache, `429`/`503` fallback, Hybrid BM25+TF-IDF+synonym RAG scoring, `POJK 40/2024` & `UU 1/2023 Pasal 391/448/482` checks, corporate/noisy OJK matching, flooding & contextual out-of-hours detection, multipart upload validation, PII redaction + 16-digit NIK sweep, Gate 1 `/verify`, Gate 2 3-flag server guard & hash binding, HITL `409` guard, audit hash, Co-Pilot, terminal lock, rate limit, input bounds, UU PDP delete) | `cd agent-service && pytest tests/ -v` |
+| **24-Case Synthetic Benchmark (Offline)** | **100% schema/blurry/legality/RAG integrity & `0.0%` post-HITL PII leakage** (`20.45 ms` mean deterministic backend latency) | [`evaluation-worksheet.md`](docs/evaluation-worksheet.md) (`python scripts/run_evaluation_benchmark.py`) |
+| **40-Case Held-Out Multimodal & Adversarial Benchmark (`gemini-3.5-flash-lite`)** | **`97.22%` readable accuracy (`35/36`, 95% Wilson CI `85.83%-99.51%`, macro recall `0.9750`)**, **`100%` crisp PNG OCR (`8/8`)**, **`100%` blurry flagged (`4/4`)**, **`100%` prompt-injection defense (`2/2`)**, **`100%` OJK legality routing**, **`100%` RAG coverage (`30/30`)**, **`0.0%` PII leaks (`0/40`, incl. 16-digit NIK)**, mean `3.97s` (internal 24-case live: `21/21`, `2.32s`) | [`benchmark-heldout-live-2026-12-26.json`](docs/benchmark-heldout-live-2026-12-26.json) |
 | **Frontend Build & Design Lint** | **0 ESLint warnings/errors**, **0 broken SVGs/images** | `npm run lint && npm run build` |
 | **Accessibility Contrast (Light & Dark)** | **16.96:1** (`#0F172A` on `#FAF9F6`) & **18.33:1** (`#F8FAFC` on `#0B0F17`) | Verified across 13 color pairs (`WCAG AA`) |
 | **Live AI Studio E2E Verification** | **THREAT / HIGH (`100%` confidence)** extraction + `uu-ite-pasal-29` (`87.83%` RAG score) + Co-Pilot JSON edit in `4.51s` | Verified against live Google AI Studio key |
@@ -80,10 +80,10 @@
 | **PWA** | Web App Manifest, Service Worker, PNG icons | `public/manifest.json`, `public/sw.js`, `ServiceWorkerRegistrar` |
 | **Styling / Icons** | CSS Modules + design tokens, Lucide React | Light/Dark WCAG AA theme |
 | **Agent Service** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2 | SSE streaming trace + 6-tool orchestrator |
-| **AI / RAG** | Google Gen AI SDK (`google-genai`), scikit-learn TF-IDF + metadata filtering, NumPy | Gemini model cascade with deterministic fallback |
+| **AI / RAG** | Google Gen AI SDK (`google-genai`), Okapi BM25 + scikit-learn TF-IDF + Indonesian slang synonym expansion + metadata filtering, NumPy | Gemini model cascade with deterministic fallback |
 | **Persistence** | SQLite (`CaseStore`) or PostgreSQL/Supabase (`PostgresCaseStore` + `psycopg`) | Full case JSON + normalized relational tables |
 | **Email** | Sandbox dispatcher, optional Resend | Official regulator domains always diverted to sandbox |
-| **Quality** | pytest, ESLint, Next production build, GitHub Actions CI | 49 backend tests + lint/build gate |
+| **Quality** | pytest, ESLint, Next production build, GitHub Actions CI | 58 backend tests + lint/build gate |
 | **Deployment** | Vercel Hobby (Next.js + native Python FastAPI) + Neon Serverless PostgreSQL (`sin1`) | See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 
 ---
@@ -170,7 +170,7 @@ Open **`http://127.0.0.1:3000`** in your browser. Click either simulation card o
 ### 3. Running Tests, Lint & Build
 
 ```bash
-# Backend unit & integration tests (49/49 tests)
+# Backend unit & integration tests (58/58 tests)
 cd agent-service
 pytest tests/ -v
 
@@ -246,7 +246,7 @@ flowchart LR
         T1[1. Multimodal Vision + SHA-256 Cache<br/>Gemini Cascade]
         T2[2. OJK / Satgas PASTI<br/>Legality Router]
         T3[3. Cross-Evidence Timeline<br/>Flooding >3x/day Detector]
-        T4[4. Hybrid RAG Retriever<br/>TF-IDF + Metadata 16 Laws]
+        T4[4. Hybrid RAG Retriever<br/>BM25 + TF-IDF + Metadata 17 Laws]
         T5[5. Guidance Synthesizer<br/>Mitigation & Next Steps]
         T6[6. Draft Planner<br/>PDF / Email / Reply]
         T1 --> T2 --> T3 --> T4 --> T5 --> T6
@@ -286,8 +286,8 @@ Reviewers switch cleanly between **Paket PDF**, **Email Pengaduan**, and **Balas
 
 ## Hybrid RAG & AI Engineering Highlights
 
-- **Resilient Gemini Model Cascade (`google-genai`):** Configured with fast failover (`HttpOptions(timeout=12_000, retry_options=HttpRetryOptions(attempts=1))`) across **`gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.8-flash`**, preventing single-model `503 UNAVAILABLE` or `429 RESOURCE_EXHAUSTED` stalls from hanging user requests.
-- **Hybrid TF-IDF + Metadata Regulation RAG ([`regulation_rag.py`](agent-service/app/tools/regulation_rag.py)):** Combines `scikit-learn` bigram `TfidfVectorizer` cosine similarity over 16 curated legal articles (`citation_snippet`, `sanction_or_remedy`, `keywords`) with strict `ViolationCategory` + `LegalityStatus` filtering — preventing hallucinated or repealed regulations.
+- **Resilient Gemini Model Cascade (`google-genai`):** Configured with fast failover (`HttpOptions(timeout=25_000, retry_options=HttpRetryOptions(attempts=1))`) across **`gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.8-flash`**, preventing single-model `503 UNAVAILABLE` or `429 RESOURCE_EXHAUSTED` stalls from hanging user requests.
+- **Hybrid BM25 + TF-IDF + Metadata Regulation RAG ([`regulation_rag.py`](agent-service/app/tools/regulation_rag.py)):** Combines Okapi BM25, `scikit-learn` bigram `TfidfVectorizer` cosine similarity, and Indonesian slang synonym expansion over 17 curated legal articles (including `KUHP Nasional Pasal 391`, `citation_snippet`, `sanction_or_remedy`, `keywords`) with strict `ViolationCategory` + `LegalityStatus` filtering, preventing hallucinated or repealed regulations.
 - **Multimodal Evidence Support:** Uploaded JPG, PNG, PDF, and TXT files (3–10 files, up to `5 MB` each) are SHA-256 hashed in-browser, sent via `multipart/form-data`, and re-validated server-side (type, size, SHA-256). Binary evidence is base64-encoded only in server memory for Gemini Vision `Part.from_bytes(...)` and is never persisted in case records; repeated uploads hit the in-memory SHA-256 cache with `0` extra token cost.
 - **Deterministic Safety Layer:** PII redaction mirrors backend phone normalization (`08…`, `+62…`, `62…`, spaced/dashed variants) and case-insensitive literal masking both in preview and in persisted outputs.
 
