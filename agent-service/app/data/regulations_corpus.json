@@ -174,5 +174,16 @@
     "applicable_categories": ["THREAT", "HARASSMENT", "DATA_EXPOSURE", "SPAM"],
     "applies_to_legality": ["ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
     "keywords": ["pinjol ilegal", "tanpa izin", "satgas pasti", "blokir rekening", "apk ilegal", "uu p2sk"]
+  },
+  {
+    "chunk_id": "kuhp-2023-pasal-391",
+    "law": "UU No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (KUHP Nasional)",
+    "article": "Pasal 391 ayat (1)-(2) (menggantikan Pasal 263 KUHP lama)",
+    "note": "Pembuatan atau penggunaan surat palsu yang mengatasnamakan kepolisian, kejaksaan, pengadilan, atau somasi fiktif untuk menakut-nakuti debitur merupakan tindak pidana pemalsuan surat.",
+    "citation_snippet": "Setiap orang yang membuat secara tidak benar atau memalsu surat yang dapat menimbulkan suatu hak, perikatan, atau pembebasan utang, atau menggunakannya seolah-olah asli, diancam pidana pemalsuan surat.",
+    "sanction_or_remedy": "Simpan dokumen atau tangkapan layar surat panggilan palsu tanpa mentransfer uang, lalu laporkan ke SPKT/Reskrim Polri.",
+    "applicable_categories": ["THREAT", "HARASSMENT"],
+    "applies_to_legality": ["LEGAL_OJK", "ILEGAL_TERIDENTIFIKASI", "TIDAK_TERDAFTAR"],
+    "keywords": ["surat panggilan", "palsu", "kepolisian", "pengadilan", "kejaksaan", "somasi palsu", "pemalsuan", "penangkapan", "bap"]
   }
 ]

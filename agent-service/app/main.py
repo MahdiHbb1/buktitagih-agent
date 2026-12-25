@@ -243,6 +243,7 @@ def create_app(
             "primary_model": os.getenv("GEMINI_PRIMARY_MODEL", "gemini-3.5-flash-lite"),
             "fallback_model": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.6-flash"),
             "rag_engine": "hybrid-tfidf-metadata",
+            "rag_scoring": "bm25+tfidf+synonym-expansion+metadata",
             "rag_corpus_chunks": get_corpus_size(),
             "storage_backend": store.backend_name,
             "supabase_configured": bool(os.getenv("DATABASE_URL", "").strip()),
