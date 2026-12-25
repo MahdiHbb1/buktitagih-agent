@@ -8,6 +8,30 @@ from typing import Any
 
 REDACTED_TOKEN = "[DISENSOR]"
 
+_NIK_RE = re.compile(r"(?<!\d)\d{16}(?!\d)")
+_MOBILE_PHONE_RE = re.compile(r"(?:\+?62|0)8[\d\s\-]{7,13}\d")
+_EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
+
+
+def detect_pii_patterns(text: str) -> list[str]:
+    """Detect common Indonesian PII patterns (16-digit NIK, mobile phone, email)."""
+    if not text:
+        return []
+    found: list[str] = []
+    for pattern in (_NIK_RE, _MOBILE_PHONE_RE, _EMAIL_RE):
+        for match in pattern.findall(text):
+            cleaned = match.strip()
+            if cleaned and cleaned not in found:
+                found.append(cleaned)
+    return found
+
+
+def redact_unmatched_nik(text: str) -> str:
+    """Mask any stray 16-digit Indonesian NIK sequence with [DISENSOR]."""
+    if not text:
+        return text
+    return _NIK_RE.sub(REDACTED_TOKEN, text)
+
 
 def _build_phone_patterns(value: str) -> list[re.Pattern[str]]:
     digits = re.sub(r"\D", "", value)

@@ -10,6 +10,9 @@ from app.schemas import (
     RegulationChunk,
     TimelineFinding,
 )
+from app.services.redactor import detect_pii_patterns
+
+_OFFICIAL_EMAIL_DOMAINS = ("@ojk.go.id", "@afpi.or.id", "@komdigi.go.id", "@polri.go.id")
 
 _PII_ENTITY_TYPES = {"victim", "phone_number", "location"}
 _ENTITY_TYPE_LABELS = {
@@ -61,6 +64,11 @@ def prepare_complaint_plan(
         chronology_lines.append(
             f"Temuan lintas bukti: Terdeteksi {timeline.max_contacts_per_day} kontak penagihan "
             "dalam 1 hari kalender (melebihi batas wajar 3 kali per hari)."
+        )
+    if timeline.out_of_hours_detected:
+        chronology_lines.append(
+            "Temuan lintas bukti: Terdapat indikasi penagihan di luar jam operasional 08:00-20:00 waktu setempat "
+            "(POJK No. 22 Tahun 2023 Pasal 62 ayat (2) huruf e)."
         )
 
     pdf_chronology = "\n".join(chronology_lines) if chronology_lines else "Belum ada kronologi yang dapat disusun."
@@ -121,6 +129,14 @@ def prepare_complaint_plan(
                 if val and val.lower() not in seen_pii:
                     seen_pii.add(val.lower())
                     pii_candidates.append(val)
+
+    for candidate in detect_pii_patterns(f"{pdf_chronology}\n{email_body}"):
+        lowered_cand = candidate.lower()
+        if any(lowered_cand.endswith(domain) for domain in _OFFICIAL_EMAIL_DOMAINS):
+            continue
+        if lowered_cand not in seen_pii:
+            seen_pii.add(lowered_cand)
+            pii_candidates.append(candidate)
 
     return DraftPackage(
         pdf_summary_title=f"Laporan Pengaduan Penagihan - {org_display}",

@@ -26,7 +26,7 @@ from app.schemas import (
 )
 from app.services.case_store import CaseStoreProtocol
 from app.services.email_dispatcher import SandboxEmailDispatcher
-from app.services.redactor import redact_dict, redact_text
+from app.services.redactor import redact_dict, redact_text, redact_unmatched_nik
 from app.tools.complaint_planner import prepare_complaint_plan
 from app.tools.guidance_synthesizer import generate_case_guidance
 from app.tools.ojk_legality import check_ojk_legality
@@ -207,7 +207,10 @@ class InvestigationOrchestrator:
             {"tool_name": "correlate_case_timeline", "detail": "Mengurutkan kronologi & menghitung frekuensi harian"},
         )
         t0 = time.perf_counter()
-        timeline: TimelineFinding = correlate_case_timeline(analyses)
+        timeline: TimelineFinding = correlate_case_timeline(
+            analyses,
+            evidence_texts=[ev.raw_text or "" for ev in evidences],
+        )
         dur_ms = int((time.perf_counter() - t0) * 1000)
         freq_summary = (
             f"Terdeteksi penagihan berulang ({timeline.max_contacts_per_day} kali dalam 1 hari, melampaui batas 3 kali/hari)."
@@ -243,6 +246,7 @@ class InvestigationOrchestrator:
             legality_status=legality.status,
             has_flooding=timeline.flooding_detected,
             query=combined_query,
+            has_out_of_hours=timeline.out_of_hours_detected,
         )
         dur_ms = int((time.perf_counter() - t0) * 1000)
         for analysis in analyses:
@@ -252,6 +256,7 @@ class InvestigationOrchestrator:
                 legality_status=legality.status,
                 has_flooding=timeline.flooding_detected,
                 query=analysis.reason,
+                has_out_of_hours=timeline.out_of_hours_detected,
             )
         rag_summary = (
             f"Ditemukan {len(regulations)} pasal hukum yang relevan dari basis data regulasi RI."
@@ -446,6 +451,10 @@ class InvestigationOrchestrator:
 
         draft_pkg = dict(record["draft_package"])
         redacted_draft_pkg = redact_dict(draft_pkg, unique_redacted)
+        if unique_redacted:
+            for key, val in list(redacted_draft_pkg.items()):
+                if isinstance(val, str):
+                    redacted_draft_pkg[key] = redact_unmatched_nik(val)
         redacted_subject = redacted_draft_pkg["email_subject"]
         redacted_email_body = redacted_draft_pkg["email_body"]
 

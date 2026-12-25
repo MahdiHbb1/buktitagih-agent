@@ -1,5 +1,5 @@
 from app.schemas import EntityItem, EvidenceAnalysis, SeverityLevel, ViolationCategory
-from app.services.redactor import redact_dict, redact_text
+from app.services.redactor import detect_pii_patterns, redact_dict, redact_text, redact_unmatched_nik
 from app.tools.timeline_correlator import correlate_case_timeline
 
 
@@ -104,3 +104,55 @@ def test_redact_dict_masks_nested_structures_without_mutating_input() -> None:
     assert redacted["subject"] == "Pengaduan atas nama [DISENSOR]"
     assert redacted["details"][0] == "Hubungi [DISENSOR]"
     assert redacted["details"][1]["address"] == "[DISENSOR]"
+
+
+def test_detects_out_of_hours_collection_timestamps() -> None:
+    late = correlate_case_timeline([_make_analysis("ev-late", "2026-12-12 22:15")])
+    assert late.out_of_hours_detected is True
+    assert "OUT_OF_HOURS_COLLECTION" in late.cross_evidence_flags
+
+    daytime = correlate_case_timeline([_make_analysis("ev-day", "2026-12-12 14:30")])
+    assert daytime.out_of_hours_detected is False
+    assert "OUT_OF_HOURS_COLLECTION" not in daytime.cross_evidence_flags
+
+
+def test_detect_pii_patterns_and_redact_unmatched_nik() -> None:
+    sample = "NIK 3201123456789012, HP 0812-3456-7890, email korban@contoh.id."
+    found = detect_pii_patterns(sample)
+    assert "3201123456789012" in found
+    assert "0812-3456-7890" in found
+    assert "korban@contoh.id" in found
+
+    masked = redact_unmatched_nik(sample)
+    assert "3201123456789012" not in masked
+    assert "[DISENSOR]" in masked
+
+
+def test_detects_contextual_out_of_hours_clock_without_currency_false_positives() -> None:
+    via_text = correlate_case_timeline(
+        [_make_analysis("ev-1", "12 Nov 2026")],
+        evidence_texts=["Panggilan telepon pukul 21:45 WIB"],
+    )
+    assert via_text.out_of_hours_detected is True
+    assert "OUT_OF_HOURS_COLLECTION" in via_text.cross_evidence_flags
+
+    reason_item = _make_analysis("ev-2", "12 Nov 2026").model_copy(
+        update={"reason": "Pesan kasar jam 23.30"}
+    )
+    via_reason = correlate_case_timeline([reason_item])
+    assert via_reason.out_of_hours_detected is True
+    assert "OUT_OF_HOURS_COLLECTION" in via_reason.cross_evidence_flags
+
+    via_tz = correlate_case_timeline(
+        [_make_analysis("ev-3", "12 Nov 2026")],
+        evidence_texts=["Dihubungi 01:20 WITA"],
+    )
+    assert via_tz.out_of_hours_detected is True
+    assert "OUT_OF_HOURS_COLLECTION" in via_tz.cross_evidence_flags
+
+    daytime_currency = correlate_case_timeline(
+        [_make_analysis("ev-4", "12 Nov 2026")],
+        evidence_texts=["Tagihan Rp 2.500.000 pukul 14:30 WIB", "Nominal 21.500 rupiah"],
+    )
+    assert daytime_currency.out_of_hours_detected is False
+    assert "OUT_OF_HOURS_COLLECTION" not in daytime_currency.cross_evidence_flags
