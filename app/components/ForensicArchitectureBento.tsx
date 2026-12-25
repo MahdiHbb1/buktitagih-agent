@@ -148,8 +148,8 @@ export function ForensicArchitectureBento() {
           <div className={styles.empiricalProof}>
             <IconCheck size={15} />
             <span>
-              <strong>0 / 24 kebocoran PII (0,0%)</strong> terukur pada evaluasi 24 kasus sintetis
-              pasca-sensor.
+              <strong>0 / 40 kebocoran PII (0,0%)</strong> terukur pada evaluasi held-out 40 kasus
+              multimodal pasca-sensor.
             </span>
           </div>
         </article>
@@ -159,9 +159,9 @@ export function ForensicArchitectureBento() {
           <div className={styles.tileTopRow}>
             <h3 className={styles.tileTitle}>
               <IconLawBook size={17} />
-              <span>Hybrid RAG 16 Pasal Hukum RI</span>
+              <span>Hybrid RAG 17 Pasal Hukum RI</span>
             </h3>
-            <span className={styles.monoBadge}>TF-IDF + Metadata</span>
+            <span className={styles.monoBadge}>BM25 + TF-IDF + Metadata</span>
           </div>
 
           <div className={styles.lawTabList} role="tablist" aria-label="Pilih korpus hukum resmi">

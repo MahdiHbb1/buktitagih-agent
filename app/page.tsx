@@ -266,21 +266,21 @@ export default function BerandaPage() {
               <strong className={styles.statValue}>0,0%</strong>
               <div className={styles.statCopy}>
                 <span className={styles.statLabel}>kebocoran data terukur</span>
-                <span className={styles.statHint}>pada 24 kasus sintetis pasca-sensor</span>
+                <span className={styles.statHint}>pada 40 kasus held-out pasca-sensor</span>
               </div>
-              <span className={styles.statSource}>0 DARI 24</span>
+              <span className={styles.statSource}>0 DARI 40</span>
             </article>
             <article className={styles.proofStat}>
-              <strong className={styles.statValue}>85,71%</strong>
+              <strong className={styles.statValue}>97,22%</strong>
               <div className={styles.statCopy}>
                 <span className={styles.statLabel}>akurasi klasifikasi</span>
-                <span className={styles.statHint}>18/21 terbaca · routing OJK 100%</span>
+                <span className={styles.statHint}>35/36 held-out · routing OJK 100%</span>
               </div>
-              <span className={styles.statSource}>UJI INTERNAL</span>
+              <span className={styles.statSource}>UJI HELD-OUT</span>
             </article>
           </div>
           <p className={styles.statsFootnote}>
-            Data pengaduan OJK 2025 dan hasil evaluasi internal pada kasus sintetis; bukan jaminan hasil setiap kasus.
+            Data pengaduan OJK 2025 dan hasil uji held-out 40 kasus multimodal/sintetis (95% CI 85,8-99,5%); bukan jaminan hasil setiap kasus.
           </p>
         </section>
 

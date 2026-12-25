@@ -117,7 +117,7 @@ const SCENARIOS: Record<ScenarioKey, ScenarioPreviewData> = {
         timing: '7ms',
         summary: '4 pasal UU PDP & UU ITE',
         detail:
-          'Hybrid TF-IDF + filter metadata mengembalikan UU ITE Pasal 29 & 27B (pengancaman) serta UU PDP Pasal 65(2) (penyalahgunaan data pribadi).',
+          'Hybrid BM25 + TF-IDF + filter metadata mengembalikan UU ITE Pasal 29 & 27B (pengancaman) serta UU PDP Pasal 65(2) (penyalahgunaan data pribadi).',
       },
       {
         id: 'gate1',
