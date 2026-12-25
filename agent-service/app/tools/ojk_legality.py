@@ -16,8 +16,33 @@ _LEGAL_CHANNELS = ["APPK OJK (Kontak 157)", "AFPI"]
 _ILLEGAL_CHANNELS = ["Satgas PASTI OJK", "Patroli Siber / Komdigi", "LBH"]
 
 
+_NOISE_AFFIXES = {
+    "pt",
+    "tbk",
+    "indonesia",
+    "aplikasi",
+    "app",
+    "pinjol",
+    "resmi",
+    "official",
+    "cs",
+    "admin",
+    "divisi",
+    "penagihan",
+    "desk",
+    "collection",
+    "tim",
+}
+
+
 def _normalize(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def _strip_noise_affixes(name: str) -> str:
+    tokens = re.findall(r"[a-z0-9]+", name.lower())
+    filtered = [tok for tok in tokens if tok not in _NOISE_AFFIXES]
+    return "".join(filtered) or "".join(tokens)
 
 
 @lru_cache(maxsize=1)
@@ -27,17 +52,57 @@ def _load_registry() -> dict:
 
 
 def _find_match(
-    normalized_query: str,
+    raw_query: str,
     entries: list[dict],
 ) -> dict | None:
+    normalized_query = _normalize(raw_query)
     if not normalized_query:
         return None
-    norm_map = {_normalize(item["name"]): item for item in entries}
+    stripped_query = _strip_noise_affixes(raw_query)
+
+    norm_map: dict[str, dict] = {}
+    stripped_map: dict[str, dict] = {}
+    for item in entries:
+        candidates = [item["name"]]
+        if company := item.get("company"):
+            candidates.append(str(company))
+        for cand in candidates:
+            n_key = _normalize(cand)
+            s_key = _strip_noise_affixes(cand)
+            if n_key:
+                norm_map.setdefault(n_key, item)
+            if s_key:
+                stripped_map.setdefault(s_key, item)
+
+    # 1. Exact normalized match against name or company
     if normalized_query in norm_map:
         return norm_map[normalized_query]
-    close = get_close_matches(normalized_query, list(norm_map.keys()), n=1, cutoff=0.84)
-    if close:
-        return norm_map[close[0]]
+
+    # 2. Exact match on affix-stripped query against affix-stripped name or company
+    if stripped_query and stripped_query in stripped_map:
+        return stripped_map[stripped_query]
+
+    # 3. Safe substring containment (only when shorter key len >= 5)
+    for key, item in stripped_map.items():
+        if not key or not stripped_query:
+            continue
+        shorter_len = min(len(key), len(stripped_query))
+        if shorter_len >= 5 and (key in stripped_query or stripped_query in key):
+            return item
+
+    # 4. Fuzzy close match on both raw-normalized and affix-stripped names
+    close_raw = get_close_matches(normalized_query, list(norm_map.keys()), n=1, cutoff=0.84)
+    if close_raw:
+        return norm_map[close_raw[0]]
+    if stripped_query:
+        close_stripped = get_close_matches(
+            stripped_query,
+            list(stripped_map.keys()),
+            n=1,
+            cutoff=0.84,
+        )
+        if close_stripped:
+            return stripped_map[close_stripped[0]]
     return None
 
 
@@ -54,8 +119,7 @@ def check_ojk_legality(organization_names: list[str]) -> LegalityResult:
     cleaned_queries = [name.strip() for name in organization_names if name and name.strip()]
 
     for raw_name in cleaned_queries:
-        norm = _normalize(raw_name)
-        illegal_hit = _find_match(norm, registry.get("illegal_satgas_pasti", []))
+        illegal_hit = _find_match(raw_name, registry.get("illegal_satgas_pasti", []))
         if illegal_hit:
             return LegalityResult(
                 query_names=cleaned_queries,
@@ -69,7 +133,7 @@ def check_ojk_legality(organization_names: list[str]) -> LegalityResult:
                 ),
             )
 
-        legal_hit = _find_match(norm, registry.get("legal_ojk", []))
+        legal_hit = _find_match(raw_name, registry.get("legal_ojk", []))
         if legal_hit:
             return LegalityResult(
                 query_names=cleaned_queries,

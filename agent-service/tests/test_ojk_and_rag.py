@@ -85,7 +85,7 @@ def test_rag_uses_pojk_40_2024_and_kuhp_nasional_2023_never_repealed_laws() -> N
     import json
     from pathlib import Path
 
-    assert get_corpus_size() == 16
+    assert get_corpus_size() == 17
     corpus_path = Path(__file__).resolve().parents[1] / "app" / "data" / "regulations_corpus.json"
     raw_items = json.loads(corpus_path.read_text(encoding="utf-8"))
     assert all("POJK No. 10/POJK.05/2022" not in item["law"] for item in raw_items)
@@ -112,3 +112,41 @@ def test_rag_uses_pojk_40_2024_and_kuhp_nasional_2023_never_repealed_laws() -> N
         "UU No. 1 Tahun 2023" in chunk.law and "Pasal 482" in chunk.article
         for chunk in illegal_chunks
     )
+    assert any(
+        "UU No. 1 Tahun 2023" in chunk.law and "Pasal 391" in chunk.article
+        for chunk in illegal_chunks
+    )
+
+
+def test_ojk_matching_handles_corporate_and_noisy_names() -> None:
+    pt_match = check_ojk_legality(["PT Kredit Pintar Indonesia"])
+    assert pt_match.status == LegalityStatus.LEGAL_OJK
+    assert pt_match.matched_name == "Kredit Pintar"
+
+    cs_match = check_ojk_legality(["CS AdaKami Official"])
+    assert cs_match.status == LegalityStatus.LEGAL_OJK
+    assert cs_match.matched_name == "AdaKami"
+
+    desk_match = check_ojk_legality(["PinjamKilat Abadi Desk Collection"])
+    assert desk_match.status == LegalityStatus.ILEGAL_TERIDENTIFIKASI
+    assert desk_match.matched_name == "PinjamKilat Abadi"
+
+
+def test_rag_slang_expansion_and_out_of_hours_boost() -> None:
+    hits = search_regulations_by_query(
+        "dc galbay blast kondar dan surat panggilan polisi palsu",
+        legality_status=LegalityStatus.ILEGAL_TERIDENTIFIKASI,
+        top_k=6,
+    )
+    chunk_ids = {hit.chunk_id for hit in hits}
+    assert "kuhp-2023-pasal-391" in chunk_ids
+    assert any(cid in chunk_ids for cid in ("uu-pdp-pasal-65-2", "uu-ite-pasal-27a"))
+
+    ooh_chunks = retrieve_regulations(
+        categories=["NORMAL"],
+        legality_status=LegalityStatus.LEGAL_OJK,
+        has_out_of_hours=True,
+        query="panggilan telepon masuk pukul 22:15",
+    )
+    assert ooh_chunks
+    assert ooh_chunks[0].chunk_id == "pojk-22-2023-pasal-62-2e"
