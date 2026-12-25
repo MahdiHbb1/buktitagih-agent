@@ -137,6 +137,10 @@ def _build_deterministic_guidance(
         explained.append(
             "Pesan Berulang / Spam Penagihan: Pola pengiriman pesan berulang yang mengganggu ketenangan konsumen."
         )
+    if timeline.out_of_hours_detected:
+        explained.append(
+            "Penagihan di Luar Jam Operasional: Ditemukan waktu penagihan di luar jam 08.00-20.00 waktu setempat sesuai POJK No. 22 Tahun 2023 Pasal 62 ayat (2) huruf e."
+        )
     if timeline.needs_human_verification_ids:
         explained.append(
             f"Verifikasi Manual Diperlukan: Bukti {', '.join(timeline.needs_human_verification_ids)} memiliki tingkat keyakinan di bawah 75% atau buram sehingga perlu pengecekan Anda di tahap Periksa (Langkah 3)."

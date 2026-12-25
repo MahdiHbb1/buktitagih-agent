@@ -148,6 +148,7 @@ class TimelineFinding(BaseModel):
     contacts_per_day: dict[str, int]
     max_contacts_per_day: int = 0
     flooding_detected: bool = False
+    out_of_hours_detected: bool = False
     cross_evidence_flags: list[str] = Field(default_factory=list)
     needs_human_verification_ids: list[str] = Field(default_factory=list)
     unique_organizations: list[str] = Field(default_factory=list)
