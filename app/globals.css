@@ -340,6 +340,10 @@ textarea:disabled {
 .formalLetter p,
 .formalLetter h1,
 .formalLetter h2,
+.formalLetter h3,
+.formalLetter h4,
+.formalLetter div,
+.formalLetter a,
 .formalLetter dt,
 .formalLetter dd,
 .formalLetter li,
@@ -347,6 +351,11 @@ textarea:disabled {
 .formalLetter td,
 .formalLetter span,
 .formalLetter strong {
+  color: #000000;
+}
+
+[data-theme='dark'] .formalLetter,
+[data-theme='dark'] .formalLetter * {
   color: #000000;
 }
 

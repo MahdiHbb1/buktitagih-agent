@@ -318,6 +318,10 @@ export default function NewCasePage() {
             <i aria-hidden="true" />
             <span>3 sampai 10 bukti · maks. 5 MB per berkas</span>
           </div>
+          <p className={styles.dropHint} style={{ marginTop: '4px', fontSize: '0.78rem' }}>
+            Foto asli hanya dibaca sementara di memori untuk analisis AI, tidak disimpan di server,
+            dan ringkasan kasus terhapus otomatis dalam 24 jam.
+          </p>
           <input
             id="evidence-upload-input"
             ref={fileInputRef}
