@@ -28,7 +28,7 @@ Panduan ini menjawab langsung cara deploy **Vaultmark v2** ke produksi secara st
 Gunakan [`agent-service/Dockerfile`](../agent-service/Dockerfile) dengan **Root Directory = `agent-service`**:
 
 ### Opsi A: Render Web Service (Paling Praktis / Gratis)
-1. Buat **New Web Service** di Render, sambungkan ke repo `MahdiHbb1/buktitagih-agent`.
+1. Buat **New Web Service** di Render, sambungkan ke repo `MahdiHbb1/vaultmark`.
 2. Set:
    - **Root Directory:** `agent-service`
    - **Runtime:** `Docker` (otomatis membaca `agent-service/Dockerfile`)
@@ -52,7 +52,7 @@ Tier gratis Render/hosting tertidur setelah ~15 menit idle. **Selalu buka URL ap
 
 ## Langkah 2 — Deploy Frontend (`Next.js 15`) ke Vercel
 
-1. Masuk ke Vercel → **Add New Project** → impor repo `MahdiHbb1/buktitagih-agent`.
+1. Masuk ke Vercel → **Add New Project** → impor repo `MahdiHbb1/vaultmark`.
 2. Biarkan **Root Directory** pada root repositori (`.`). Vercel otomatis mendeteksi Next.js 15 dan memakai [`vercel.json`](../vercel.json).
 3. Tambahkan **Environment Variable**:
    - `NEXT_PUBLIC_AGENT_API_URL` = `https://<url-backend>.onrender.com` *(tanpa garis miring `/` di akhir)*

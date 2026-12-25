@@ -1,5 +1,5 @@
 /** Generate a non-enumerable anonymous case/session ID (crypto.randomUUID with safe fallback). */
-export function generateCaseId(prefix = 'BT'): string {
+export function generateCaseId(prefix = 'VM'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `${prefix}-${crypto.randomUUID()}`;
   }

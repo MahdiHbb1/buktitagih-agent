@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Vaultmark** (`MahdiHbb1/buktitagih-agent`) are documented in this file.
+All notable changes to **Vaultmark** (`MahdiHbb1/vaultmark`) are documented in this file.
 
 ## [2.1.0] - 2026-12-17
 

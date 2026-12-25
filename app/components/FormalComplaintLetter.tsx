@@ -67,9 +67,10 @@ export function FormalComplaintLetter({
   const targetChannel = drafts.email_recipient_channel || 'Satgas PASTI OJK';
   const recipientTitle = 'Tim Layanan Pengaduan dan Perlindungan Konsumen';
   const cleanedRef = caseId ? caseId.replace(/^(BT|VM)-/i, '') : '';
-  const shortRef = cleanedRef
-    ? `VM/${cleanedRef.length > 14 ? cleanedRef.slice(0, 14).toUpperCase() : cleanedRef.toUpperCase()}`
-    : 'VM/DRAFT';
+  const trimmedRef = (cleanedRef.length > 14 ? cleanedRef.slice(0, 14) : cleanedRef)
+    .replace(/-+$/, '')
+    .toUpperCase();
+  const shortRef = trimmedRef ? `VM/${trimmedRef}` : 'VM/DRAFT';
 
   const entityDisplay = applyPreviewRedaction(
     legality?.matched_name || drafts.pdf_summary_title.replace(/^Laporan Pengaduan Penagihan\s*-\s*/i, ''),

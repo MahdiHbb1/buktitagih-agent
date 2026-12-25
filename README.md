@@ -9,7 +9,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/MahdiHbb1/buktitagih-agent/actions/workflows/ci.yml"><img src="https://github.com/MahdiHbb1/buktitagih-agent/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+    <a href="https://github.com/MahdiHbb1/vaultmark/actions/workflows/ci.yml"><img src="https://github.com/MahdiHbb1/vaultmark/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
     <a href="#getting-started"><img src="docs/badges/nextjs-15.svg" alt="Next.js 15" /></a>
     <a href="#architecture"><img src="docs/badges/fastapi.svg" alt="FastAPI Agent Service" /></a>
     <a href="#hybrid-rag--ai-engineering-highlights"><img src="docs/badges/gemini.svg" alt="Google Gemini" /></a>
@@ -133,8 +133,8 @@ Copy `agent-service/.env.example` to `agent-service/.env`.
 ### 1. Clone & Start the Python Agent Service (`port 8001`)
 
 ```bash
-git clone https://github.com/MahdiHbb1/buktitagih-agent.git
-cd buktitagih-agent/agent-service
+git clone https://github.com/MahdiHbb1/vaultmark.git
+cd vaultmark/agent-service
 
 python -m venv .venv
 # Windows: .venv\Scripts\activate
@@ -195,12 +195,12 @@ npm run build
 
 ```bash
 # 1) Investigate a 100% synthetic demo scenario
-curl -X POST http://127.0.0.1:8001/agent/cases/BT-DEMO-1/investigate \
+curl -X POST http://127.0.0.1:8001/agent/cases/VM-DEMO-1/investigate \
   -H "Content-Type: application/json" \
   -d '{"demo_scenario_id":"demo-illegal-satgas","stream":false}'
 
 # 2) Save Gate 1 edits/redactions
-curl -X POST http://127.0.0.1:8001/agent/cases/BT-DEMO-1/verify \
+curl -X POST http://127.0.0.1:8001/agent/cases/VM-DEMO-1/verify \
   -H "Content-Type: application/json" \
   -d '{"redacted_entity_values":["Sinta Dewi"],"edited_entities":[],"held_evidence_ids":["demo-a-ev-3"]}'
 
@@ -209,7 +209,7 @@ curl -i -X POST http://127.0.0.1:8001/agent/cases/UNKNOWN/execute \
   -H "Content-Type: application/json" -d '{"decision":"APPROVED"}'
 
 # 4) Execute after explicit Gate 2 approval (sandboxed)
-curl -X POST http://127.0.0.1:8001/agent/cases/BT-DEMO-1/execute \
+curl -X POST http://127.0.0.1:8001/agent/cases/VM-DEMO-1/execute \
   -H "Content-Type: application/json" \
   -d '{"decision":"APPROVED","recipient_email":"konsumen@ojk.go.id","redacted_entity_values":["Sinta Dewi","Jl. Kenanga No. 45 Surabaya","+62 811-0000-1122"]}'
 ```
@@ -314,7 +314,7 @@ FastAPI interactive Swagger UI is available at `http://127.0.0.1:8001/docs` when
 ## Repository Structure
 
 ```text
-buktitagih-agent/
+vaultmark/
 ├── agent-service/                  # Python FastAPI 3-layer agentic backend
 │   ├── app/
 │   │   ├── agent/                  # 6-tool SSE orchestrator, HITL guard & Case Co-Pilot

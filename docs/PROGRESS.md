@@ -22,7 +22,7 @@ File ini di-update setiap ada progres baru dan di-commit ke `docs/PROGRESS.md` s
 | Track | Track 1 (Langflow) |
 | Tim | 2 orang: Person A (AI Workflow Engineer), Person B (Product Engineer) |
 | Deadline Submission Stage 1 | 4 Oktober 2026, 23:00 WIB |
-| Repo | github.com/yuzhuruuu/BuktiTagih-AI |
+| Repo | github.com/MahdiHbb1/vaultmark |
 | Lingkungan dev | IBM Bob (fork VSCode), Langflow lokal di `127.0.0.1:7860` |
 | Tools wajib hackathon | Langflow + IBM Bob (bukan watsonx/Granite) |
 | LLM | Gemini API (`gemini-3.5-flash`) |

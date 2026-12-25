@@ -85,7 +85,7 @@ export default function BerandaPage() {
 
   const handleLaunchDemo = (scenarioId: string) => {
     setLaunchingDemoId(scenarioId);
-    const caseId = generateCaseId('BT');
+    const caseId = generateCaseId('VM');
     const url = `/cases/${encodeURIComponent(caseId)}?demo=${encodeURIComponent(scenarioId)}`;
     try {
       window.sessionStorage.setItem('buktitagih_latest_case_id', caseId);

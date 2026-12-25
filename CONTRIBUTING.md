@@ -1,4 +1,4 @@
-# Contributing to Vaultmark (`buktitagih-agent`)
+# Contributing to Vaultmark (`vaultmark`)
 
 Thank you for contributing! This project follows a clean 2-track collaboration structure designed for fast, conflict-free delivery:
 

@@ -28,7 +28,7 @@ Kumpulan Architecture Decision Records (ADR) ini mendokumentasikan pilihan arsit
 
 ## **Keputusan**
 
-Mengadopsi **6-Tool Explicit Orchestrator** di [agent-service/app/agent/orchestrator.py](https://github.com/MahdiHbb1/buktitagih-agent/blob/main/agent-service/app/agent/orchestrator.py):
+Mengadopsi **6-Tool Explicit Orchestrator** di [agent-service/app/agent/orchestrator.py](https://github.com/MahdiHbb1/vaultmark/blob/main/agent-service/app/agent/orchestrator.py):
 
 1. analyze\_evidence\_vision *(AI Probabilistik)*: Ekstraksi teks, entitas, kategori, & confidence score (dengan *blurry guardrail* \<75%).
 
@@ -64,7 +64,7 @@ Mengadopsi **6-Tool Explicit Orchestrator** di [agent-service/app/agent/orchestr
 
 1. **External Managed Vector DB (Pinecone/Qdrant/AstraDB):** Menambah latensi jaringan, biaya/kredensial tambahan, dan ketergantungan layanan eksternal untuk korpus hukum ringkas.
 
-2. **In-Process Hybrid TF-IDF \+ Strict Metadata Filtering (regulation\_rag.py):** Indeks scikit-learn TfidfVectorizer(ngram\_range=(1, 2)) di atas 16 chunk hukum terkurasi dalam [regulations\_corpus.json](https://github.com/MahdiHbb1/buktitagih-agent/blob/main/agent-service/app/data/regulations_corpus.json), dipadukan dengan filter metadata ViolationCategory dan LegalityStatus.
+2. **In-Process Hybrid TF-IDF \+ Strict Metadata Filtering (regulation\_rag.py):** Indeks scikit-learn TfidfVectorizer(ngram\_range=(1, 2)) di atas 16 chunk hukum terkurasi dalam [regulations\_corpus.json](https://github.com/MahdiHbb1/vaultmark/blob/main/agent-service/app/data/regulations_corpus.json), dipadukan dengan filter metadata ViolationCategory dan LegalityStatus.
 
 ## **Keputusan**
 
@@ -100,7 +100,7 @@ Menggunakan **In-Process Hybrid TF-IDF \+ Metadata Filtering**:
 
 ## **Keputusan**
 
-* Halaman awal ([app/page.tsx](https://github.com/MahdiHbb1/buktitagih-agent/blob/main/app/page.tsx)) langsung memberi akses ke upload multi-bukti ter-hash SHA-256 di browser maupun **2 tombol demo 1-klik 100% sintetis** tanpa login.
+* Halaman awal ([app/page.tsx](https://github.com/MahdiHbb1/vaultmark/blob/main/app/page.tsx)) langsung memberi akses ke upload multi-bukti ter-hash SHA-256 di browser maupun **2 tombol demo 1-klik 100% sintetis** tanpa login.
 
 * Setiap kasus memiliki case\_id unik yang dipersistensikan di CaseStore SQLite (data/cases.db).
 
@@ -132,7 +132,7 @@ Menggunakan **In-Process Hybrid TF-IDF \+ Metadata Filtering**:
 
 * Backend menolak eksekusi (HTTP 409 Conflict lewat HitlGuardError) apabila kasus tidak berada pada status pra-persetujuan HITL atau sudah berstatus terminal (EXECUTED / REJECTED).
 
-* UI [ApprovalActionCenter.tsx](https://github.com/MahdiHbb1/buktitagih-agent/blob/main/app/components/ApprovalActionCenter.tsx) mewajibkan 3 centang eksplisit (*fakta diperiksa*, *PII disensor*, *paham pengiriman ke sandbox*) sebelum tombol **Setujui & Eksekusi Laporan** aktif, serta menyediakan aksi **Tolak / Batalkan** yang tercatat permanen di audit\_logs.
+* UI [ApprovalActionCenter.tsx](https://github.com/MahdiHbb1/vaultmark/blob/main/app/components/ApprovalActionCenter.tsx) mewajibkan 3 centang eksplisit (*fakta diperiksa*, *PII disensor*, *paham pengiriman ke sandbox*) sebelum tombol **Setujui & Eksekusi Laporan** aktif, serta menyediakan aksi **Tolak / Batalkan** yang tercatat permanen di audit\_logs.
 
 1. **Transparansi Tahapan Redaksi PII (post-extraction-pre-export):**
 

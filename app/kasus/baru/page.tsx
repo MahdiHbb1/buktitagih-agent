@@ -80,7 +80,7 @@ export default function NewCasePage() {
 
   useEffect(() => {
     // Generate after mount so SSR markup and first client render match (no hydration mismatch).
-    setDraftCaseId((prev) => prev || generateCaseId('BT'));
+    setDraftCaseId((prev) => prev || generateCaseId('VM'));
   }, []);
 
   const toggleIssue = (chip: string) => {
