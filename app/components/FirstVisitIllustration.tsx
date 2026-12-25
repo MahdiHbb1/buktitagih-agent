@@ -103,7 +103,7 @@ function UploadVisual() {
       <g transform="translate(85 345)">
         <rect className={styles.uploadBadge} x="0" y="0" width="178" height="58" rx="29" />
         <path className={styles.uploadArrow} d="M30 40V20m0 0-10 10m10-10 10 10" />
-        <text className={styles.uploadBadgeText} x="58" y="25">5 berkas dipilih</text>
+        <text className={styles.uploadBadgeText} x="58" y="25">3 berkas dipilih</text>
         <text className={styles.uploadBadgeSub} x="58" y="42">Siap diunggah</text>
       </g>
     </>
