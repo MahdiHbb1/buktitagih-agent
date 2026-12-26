@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   IconAlert,
@@ -15,15 +15,28 @@ import {
   IconPrint,
   IconShieldSeal,
 } from './BuktiIcons';
-import { FormalComplaintLetter } from './FormalComplaintLetter';
+import {
+  buildExhibitCode,
+  buildShortCaseRef,
+  ComplaintTrack,
+  EMPTY_LOCAL_LETTER_DETAILS,
+  FormalComplaintLetter,
+  getDefaultComplaintTrack,
+  getTrackMeta,
+  inferCrimeSummary,
+  LocalLetterDetails,
+} from './FormalComplaintLetter';
+import { OjkStatementLetter } from './OjkStatementLetter';
 import {
   AuditRecord,
   CaseStatus,
   DraftPackage,
+  EvidenceAnalysis,
   EvidenceInputPayload,
   ExecutionReceipt,
   LegalityResult,
   RegulationChunk,
+  TimelineFinding,
 } from '../services/agentApi';
 import { formatShortHash } from '../utils/hash';
 import { applyPreviewRedaction } from '../utils/redaction';
@@ -34,6 +47,8 @@ interface ApprovalActionCenterProps {
   status: CaseStatus;
   drafts: DraftPackage | null;
   legality?: LegalityResult | null;
+  analyses?: EvidenceAnalysis[];
+  timeline?: TimelineFinding | null;
   attachmentNames: string[];
   evidences?: EvidenceInputPayload[];
   regulations?: RegulationChunk[];
@@ -80,11 +95,20 @@ function formatAuditTime(iso: string): string {
   }
 }
 
+const TRACK_OPTIONS: { id: ComplaintTrack; label: string }[] = [
+  { id: 'legal_initial', label: 'Penyelenggara (Awal)' },
+  { id: 'legal_ojk', label: 'APPK OJK 157' },
+  { id: 'illegal_satgas', label: 'Satgas PASTI / Komdigi' },
+  { id: 'police_spkt', label: 'SPKT / Siber Polri' },
+];
+
 export function ApprovalActionCenter({
   caseId,
   status,
   drafts,
   legality = null,
+  analyses = [],
+  timeline = null,
   attachmentNames,
   evidences = [],
   regulations = [],
@@ -107,6 +131,16 @@ export function ApprovalActionCenter({
   const [confirmSandbox, setConfirmSandbox] = useState(false);
   const [copiedAppk, setCopiedAppk] = useState(false);
   const [copiedHashKey, setCopiedHashKey] = useState<string | null>(null);
+  const [selectedTrack, setSelectedTrack] = useState<ComplaintTrack>(() =>
+    getDefaultComplaintTrack(legality),
+  );
+  const [trackCustomized, setTrackCustomized] = useState(false);
+  const [letterDetails, setLetterDetails] = useState<LocalLetterDetails>(
+    EMPTY_LOCAL_LETTER_DETAILS,
+  );
+  const [showLocalForm, setShowLocalForm] = useState(false);
+  const [activeDocTab, setActiveDocTab] = useState<'complaint' | 'ojk_statement'>('complaint');
+  const [printTarget, setPrintTarget] = useState<'complaint' | 'ojk_statement'>('complaint');
   const [printDate] = useState(() =>
     new Intl.DateTimeFormat('id-ID', {
       dateStyle: 'long',
@@ -114,10 +148,58 @@ export function ApprovalActionCenter({
     }).format(new Date()),
   );
 
+  useEffect(() => {
+    if (!trackCustomized && legality) {
+      setSelectedTrack(getDefaultComplaintTrack(legality));
+    }
+  }, [legality, trackCustomized]);
+
+  useEffect(() => {
+    if (selectedTrack !== 'legal_ojk' && activeDocTab === 'ojk_statement') {
+      setActiveDocTab('complaint');
+      setPrintTarget('complaint');
+    }
+  }, [selectedTrack, activeDocTab]);
+
+  const updateDetail = <K extends keyof LocalLetterDetails>(
+    key: K,
+    value: LocalLetterDetails[K],
+  ) => {
+    setLetterDetails((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSelectTrack = (track: ComplaintTrack) => {
+    setTrackCustomized(true);
+    setSelectedTrack(track);
+  };
+
+  const triggerPrint = (target: 'complaint' | 'ojk_statement') => {
+    setPrintTarget(target);
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        window.print();
+      }, 60);
+    });
+  };
+
   const isTerminal = status === 'EXECUTED' || status === 'REJECTED';
   const allChecked = confirmFacts && confirmPrivacy && confirmSandbox;
   const targetChannel = drafts?.email_recipient_channel || 'Satgas PASTI / OJK';
-  const recipientTitle = 'Tim Layanan Pengaduan & Perlindungan Konsumen';
+  const shortRef = buildShortCaseRef(caseId);
+  const appNameDisplay = applyPreviewRedaction(
+    legality?.matched_name ||
+      drafts?.pdf_summary_title.replace(/^Laporan Pengaduan Penagihan\s*-\s*/i, '').trim() ||
+      '[Nama Aplikasi]',
+    redactedValues,
+  );
+  const companyNameDisplay = letterDetails.companyName.trim() || appNameDisplay;
+  const crimeSummary = inferCrimeSummary(analyses);
+  const activeTrackMeta = getTrackMeta(
+    selectedTrack,
+    appNameDisplay,
+    companyNameDisplay,
+    crimeSummary,
+  );
 
   const finalDocHash =
     [...auditLogs].reverse().find((item) => Boolean(item.document_hash))?.document_hash ?? null;
@@ -146,27 +228,36 @@ export function ApprovalActionCenter({
       regulations.length > 0
         ? regulations.map((reg) => `- ${reg.law}, ${reg.article}: ${reg.note}`)
         : ['- Tidak ada rujukan pasal spesifik yang cocok otomatis.'];
-    const attachmentLines = attachmentNames.map((name, index) => {
-      const sha = hashByFileName.get(name);
-      return sha ? `${index + 1}. ${name} (sidik jari: ${formatShortHash(sha)})` : `${index + 1}. ${name}`;
-    });
+    const attachmentLines = [
+      `L-01. Identitas pelapor (pindaian KTP${letterDetails.isRepresented ? ' + surat kuasa' : ''})`,
+      ...attachmentNames.map((name, index) => {
+        const sha = hashByFileName.get(name);
+        const code = buildExhibitCode(index);
+        return sha ? `${code}. ${name} (SHA-256: ${formatShortHash(sha)})` : `${code}. ${name}`;
+      }),
+      ...(letterDetails.hasCallRecording ? ['L-03. Rekaman panggilan suara/video'] : []),
+      ...(letterDetails.hasTransactionProof ? ['L-04. Bukti perjanjian/pencairan/mutasi'] : []),
+    ];
+    const cityLabel = letterDetails.city.trim() || '[Kota]';
     const formatted = [
-      'LAPORAN RINGKASAN PENGADUAN',
-      `Tanggal: ${printDate}`,
-      `Yth. ${recipientTitle}`,
-      `Tujuan: ${applyPreviewRedaction(targetChannel, redactedValues)}`,
-      `Perihal: ${applyPreviewRedaction(drafts.pdf_summary_title, redactedValues)}`,
+      `${cityLabel}, ${printDate}`,
+      `Nomor Ref.: ${shortRef}`,
+      `Perihal: ${activeTrackMeta.perihal}`,
+      `Yth. ${activeTrackMeta.addresseeLines.join(', ')}`,
       '',
       'Dengan hormat,',
-      'Saya menyampaikan pengaduan terkait aktivitas penagihan sebagaimana dirangkum berikut ini. Mohon dilakukan peninjauan dan tindak lanjut sesuai kewenangan.',
+      'Saya menyampaikan pengaduan terkait aktivitas penagihan sebagaimana dirangkum berikut ini.',
       '',
-      'KRONOLOGI SINGKAT',
+      'A. RINGKASAN KRONOLOGI',
       redactedChronology,
       '',
-      'DASAR REGULASI TERKAIT',
+      'B. PERMINTAAN PENYELESAIAN',
+      ...activeTrackMeta.demands.map((d, i) => `${i + 1}. ${d}`),
+      '',
+      'C. DASAR REGULASI TERKAIT',
       ...regulationLines,
       '',
-      'LAMPIRAN BUKTI',
+      'D. INDEKS LAMPIRAN BUKTI',
       ...attachmentLines,
       ...(finalDocHash ? ['', `Hash Dokumen Akhir: ${formatShortHash(finalDocHash)}`] : []),
     ].join('\n');
@@ -437,9 +528,17 @@ export function ApprovalActionCenter({
             className="noPrint"
             style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '8px' }}
           >
-            <button type="button" className={styles.primaryBtn} onClick={() => window.print()}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => triggerPrint(activeDocTab)}
+            >
               <IconPrint size={17} />
-              <span>Unduh / Cetak PDF</span>
+              <span>
+                {activeDocTab === 'ojk_statement'
+                  ? 'Cetak Surat Pernyataan (PDF)'
+                  : 'Unduh / Cetak Surat Pengaduan'}
+              </span>
             </button>
             <button
               type="button"
@@ -471,37 +570,373 @@ export function ApprovalActionCenter({
         </div>
       )}
 
-      {/* On-Screen Full-Black A4 Formal Letter Preview */}
+      {/* On-Screen Full-Black A4 Formal Letter Preview (No Kop Surat) */}
       {status === 'EXECUTED' && drafts && (
         <section className={`${styles.card} noPrint`} aria-labelledby="formal-preview-title">
           <div className={styles.calloutTitleRow}>
             <div>
               <h2 id="formal-preview-title" className={styles.cardTitle}>
                 <IconFileText size={18} />
-                <span>Pratinjau surat pengaduan</span>
+                <span>Pratinjau surat pengaduan (A4 tanpa kop)</span>
               </h2>
               <p className={styles.mutedText}>
-                Surat dalam format hitam-putih, lengkap dengan daftar bukti dan kolom pengesahan.
+                Sesuai standar surat warga pribadi (margin kiri 3 cm, sisi lain 2,5 cm) dengan
+                kode lampiran L-01 s.d. L-04.
               </p>
             </div>
-            <button type="button" className={styles.primaryBtn} onClick={() => window.print()}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => triggerPrint(activeDocTab)}
+            >
               <IconPrint size={16} />
-              <span>Unduh / Cetak PDF</span>
+              <span>
+                {activeDocTab === 'ojk_statement'
+                  ? 'Cetak Surat Pernyataan'
+                  : 'Unduh / Cetak PDF'}
+              </span>
             </button>
           </div>
-          <FormalComplaintLetter
-            mode="screen"
-            caseId={caseId}
-            printDate={printDate}
-            drafts={drafts}
-            legality={legality}
-            attachmentNames={attachmentNames}
-            evidences={evidences}
-            regulations={regulations}
-            redactedValues={redactedValues}
-            reviewerNote={reviewerNote}
-            finalDocHash={finalDocHash}
-          />
+
+          {/* 4 Official Track Selector Pills */}
+          <div className={styles.trackRow} role="group" aria-label="Pilih jalur pengaduan resmi">
+            {TRACK_OPTIONS.map((opt) => {
+              const active = selectedTrack === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  className={`${styles.trackBtn} ${active ? styles.trackBtnActive : ''}`}
+                  onClick={() => handleSelectTrack(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Collapsed-by-default 100% Browser-Local Optional Form */}
+          <div>
+            <button
+              type="button"
+              className={styles.localFormToggle}
+              aria-expanded={showLocalForm}
+              onClick={() => setShowLocalForm((prev) => !prev)}
+            >
+              <span>
+                {showLocalForm
+                  ? 'Sembunyikan isian identitas & detail pinjaman'
+                  : 'Lengkapi data surat (opsional, hanya di browser)'}
+              </span>
+            </button>
+
+            {showLocalForm && (
+              <div className={styles.localFormPanel}>
+                <p className={styles.localFormNote}>
+                  Data ini hanya diisi di browser untuk pratinjau/cetak PDF dan tidak pernah
+                  dikirim ke server. Kolom yang kosong otomatis dicetak sebagai garis isian tulis
+                  tangan.
+                </p>
+
+                <div className={styles.localFormGrid}>
+                  <label className={styles.localFormField}>
+                    <span>Kota Surat</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Contoh: Semarang"
+                      value={letterDetails.city}
+                      onChange={(e) => updateDetail('city', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Nama Lengkap Sesuai KTP</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Kosongkan untuk tulis tangan"
+                      value={letterDetails.reporterName}
+                      onChange={(e) => updateDetail('reporterName', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>NIK (16 digit)</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={16}
+                      className={styles.localFormInput}
+                      placeholder="Opsional"
+                      value={letterDetails.reporterNik}
+                      onChange={(e) => updateDetail('reporterNik', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>No. HP / WhatsApp Aktif</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="08xx-xxxx-xxxx"
+                      value={letterDetails.reporterPhone}
+                      onChange={(e) => updateDetail('reporterPhone', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Alamat Domisili Lengkap</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Jalan, RT/RW, Kelurahan, Kota"
+                      value={letterDetails.reporterAddress}
+                      onChange={(e) => updateDetail('reporterAddress', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Email Aktif</span>
+                    <input
+                      type="email"
+                      className={styles.localFormInput}
+                      placeholder="nama@contoh.id"
+                      value={letterDetails.reporterEmail}
+                      onChange={(e) => updateDetail('reporterEmail', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Nama Perusahaan Penyelenggara</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Misal: PT ..."
+                      value={letterDetails.companyName}
+                      onChange={(e) => updateDetail('companyName', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>ID Pinjaman / Nomor Kontrak</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Kosongkan untuk tanda (-)"
+                      value={letterDetails.loanId}
+                      onChange={(e) => updateDetail('loanId', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Tanggal Pencairan</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Contoh: 10 Desember 2026"
+                      value={letterDetails.disbursementDate}
+                      onChange={(e) => updateDetail('disbursementDate', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Nominal Pinjaman (Rp)</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Contoh: 2.500.000"
+                      value={letterDetails.loanAmount}
+                      onChange={(e) => updateDetail('loanAmount', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Tanggal Jatuh Tempo</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Contoh: 10 Januari 2027"
+                      value={letterDetails.dueDate}
+                      onChange={(e) => updateDetail('dueDate', e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.localFormField}>
+                    <span>Kontak / Akun Penagih (Override)</span>
+                    <input
+                      type="text"
+                      className={styles.localFormInput}
+                      placeholder="Otomatis dari bukti bila kosong"
+                      value={letterDetails.collectorContacts}
+                      onChange={(e) => updateDetail('collectorContacts', e.target.value)}
+                    />
+                  </label>
+
+                  {activeTrackMeta.showIllegalFields && (
+                    <label className={`${styles.localFormField} ${styles.localFormSpan2}`}>
+                      <span>Rekening / E-Wallet Penampung atau Tautan Unduhan</span>
+                      <input
+                        type="text"
+                        className={styles.localFormInput}
+                        placeholder="Nomor rekening, e-wallet, atau URL APK ilegal"
+                        value={letterDetails.illegalAccountOrLink}
+                        onChange={(e) => updateDetail('illegalAccountOrLink', e.target.value)}
+                      />
+                    </label>
+                  )}
+
+                  {activeTrackMeta.showPriorReport && (
+                    <>
+                      <label className={styles.localFormField}>
+                        <span>Tanggal Lapor Awal ke Penyelenggara</span>
+                        <input
+                          type="text"
+                          className={styles.localFormInput}
+                          placeholder="Contoh: 20 Desember 2026"
+                          value={letterDetails.priorReportDate}
+                          onChange={(e) => updateDetail('priorReportDate', e.target.value)}
+                        />
+                      </label>
+                      <label className={styles.localFormField}>
+                        <span>Nomor Tiket Pengaduan Awal</span>
+                        <input
+                          type="text"
+                          className={styles.localFormInput}
+                          placeholder="Misal: CS-2026-0912"
+                          value={letterDetails.priorTicketNumber}
+                          onChange={(e) => updateDetail('priorTicketNumber', e.target.value)}
+                        />
+                      </label>
+                      <label className={`${styles.localFormField} ${styles.localFormSpan2}`}>
+                        <span>Status / Jawaban Pengaduan Awal</span>
+                        <input
+                          type="text"
+                          className={styles.localFormInput}
+                          placeholder="Misal: Belum direspons setelah 5 hari kerja"
+                          value={letterDetails.priorReportResult}
+                          onChange={(e) => updateDetail('priorReportResult', e.target.value)}
+                        />
+                      </label>
+                    </>
+                  )}
+                </div>
+
+                <div className={styles.localCheckGroup}>
+                  <label className={styles.localCheckRow}>
+                    <input
+                      type="checkbox"
+                      checked={letterDetails.isRepresented}
+                      onChange={(e) => updateDetail('isRepresented', e.target.checked)}
+                    />
+                    <span>Pengaduan diwakilkan oleh kuasa / wali (sertakan surat kuasa di L-01)</span>
+                  </label>
+                  {letterDetails.isRepresented && (
+                    <div className={styles.localFormGrid}>
+                      <label className={styles.localFormField}>
+                        <span>Nama Kuasa / Wali</span>
+                        <input
+                          type="text"
+                          className={styles.localFormInput}
+                          value={letterDetails.representativeName}
+                          onChange={(e) => updateDetail('representativeName', e.target.value)}
+                        />
+                      </label>
+                      <label className={styles.localFormField}>
+                        <span>NIK Kuasa / Wali</span>
+                        <input
+                          type="text"
+                          maxLength={16}
+                          className={styles.localFormInput}
+                          value={letterDetails.representativeNik}
+                          onChange={(e) => updateDetail('representativeNik', e.target.value)}
+                        />
+                      </label>
+                    </div>
+                  )}
+                  <label className={styles.localCheckRow}>
+                    <input
+                      type="checkbox"
+                      checked={letterDetails.hasCallRecording}
+                      onChange={(e) => updateDetail('hasCallRecording', e.target.checked)}
+                    />
+                    <span>Sertakan L-03 (Rekaman panggilan suara atau video intimidasi)</span>
+                  </label>
+                  <label className={styles.localCheckRow}>
+                    <input
+                      type="checkbox"
+                      checked={letterDetails.hasTransactionProof}
+                      onChange={(e) => updateDetail('hasTransactionProof', e.target.checked)}
+                    />
+                    <span>Sertakan L-04 (Bukti perjanjian, pencairan, atau mutasi pembayaran)</span>
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Standalone Document Switcher for APPK OJK */}
+          {selectedTrack === 'legal_ojk' && (
+            <div className={styles.docTabRow} role="tablist" aria-label="Pilih dokumen APPK OJK">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeDocTab === 'complaint'}
+                className={`${styles.trackBtn} ${activeDocTab === 'complaint' ? styles.trackBtnActive : ''}`}
+                onClick={() => setActiveDocTab('complaint')}
+              >
+                Surat Pengaduan Utama
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeDocTab === 'ojk_statement'}
+                className={`${styles.trackBtn} ${activeDocTab === 'ojk_statement' ? styles.trackBtnActive : ''}`}
+                onClick={() => setActiveDocTab('ojk_statement')}
+              >
+                Surat Pernyataan Bermeterai Rp10.000 (Terpisah)
+              </button>
+            </div>
+          )}
+
+          {activeDocTab === 'ojk_statement' && selectedTrack === 'legal_ojk' ? (
+            <>
+              <OjkStatementLetter
+                mode="screen"
+                printDate={printDate}
+                caseRef={shortRef}
+                appName={appNameDisplay}
+                companyName={companyNameDisplay}
+                details={letterDetails}
+              />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={() => triggerPrint('complaint')}
+                >
+                  <IconPrint size={16} />
+                  <span>Cetak Surat Pengaduan Utama (PDF)</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={() => triggerPrint('ojk_statement')}
+                >
+                  <IconPrint size={16} />
+                  <span>Cetak Surat Pernyataan Bermeterai (PDF Terpisah)</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <FormalComplaintLetter
+              mode="screen"
+              caseId={caseId}
+              printDate={printDate}
+              drafts={drafts}
+              legality={legality}
+              analyses={analyses}
+              timeline={timeline}
+              track={selectedTrack}
+              details={letterDetails}
+              attachmentNames={attachmentNames}
+              evidences={evidences}
+              regulations={regulations}
+              redactedValues={redactedValues}
+              reviewerNote={reviewerNote}
+              finalDocHash={finalDocHash}
+            />
+          )}
         </section>
       )}
 
@@ -622,22 +1057,37 @@ export function ApprovalActionCenter({
         </section>
       )}
 
-      {/* Formal Printable Complaint Document (Full Black Monochrome) */}
-      {status === 'EXECUTED' && drafts && (
-        <FormalComplaintLetter
-          mode="print"
-          caseId={caseId}
-          printDate={printDate}
-          drafts={drafts}
-          legality={legality}
-          attachmentNames={attachmentNames}
-          evidences={evidences}
-          regulations={regulations}
-          redactedValues={redactedValues}
-          reviewerNote={reviewerNote}
-          finalDocHash={finalDocHash}
-        />
-      )}
+      {/* Single Active Printable A4 Document */}
+      {status === 'EXECUTED' &&
+        drafts &&
+        (printTarget === 'ojk_statement' && selectedTrack === 'legal_ojk' ? (
+          <OjkStatementLetter
+            mode="print"
+            printDate={printDate}
+            caseRef={shortRef}
+            appName={appNameDisplay}
+            companyName={companyNameDisplay}
+            details={letterDetails}
+          />
+        ) : (
+          <FormalComplaintLetter
+            mode="print"
+            caseId={caseId}
+            printDate={printDate}
+            drafts={drafts}
+            legality={legality}
+            analyses={analyses}
+            timeline={timeline}
+            track={selectedTrack}
+            details={letterDetails}
+            attachmentNames={attachmentNames}
+            evidences={evidences}
+            regulations={regulations}
+            redactedValues={redactedValues}
+            reviewerNote={reviewerNote}
+            finalDocHash={finalDocHash}
+          />
+        ))}
 
       {!isTerminal && (
         <footer className={styles.stepFooter}>

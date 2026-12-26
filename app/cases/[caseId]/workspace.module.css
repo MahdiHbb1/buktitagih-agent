@@ -1049,3 +1049,142 @@
   backdrop-filter: blur(14px) saturate(140%);
 }
 .msgCopilot { border-color: var(--glass-border); background: var(--glass-bg); box-shadow: var(--glass-shadow); }
+
+/* Complaint track selector & browser-local optional form */
+.trackRow,
+.docTabRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trackBtn {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.trackBtn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.trackBtnActive {
+  border-color: var(--primary);
+  background-color: var(--primary-container);
+  color: var(--primary-on-container);
+}
+
+.localFormToggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.localFormToggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.localFormPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background-color: var(--bg-canvas);
+}
+
+.localFormNote {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.localFormGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.localFormSpan2 {
+  grid-column: span 2;
+}
+
+.localFormField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.localFormInput {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+
+.localFormInput:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.localCheckGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.localCheckRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.localCheckRow input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+
+@media (max-width: 640px) {
+  .localFormGrid {
+    grid-template-columns: 1fr;
+  }
+  .localFormSpan2 {
+    grid-column: span 1;
+  }
+}
